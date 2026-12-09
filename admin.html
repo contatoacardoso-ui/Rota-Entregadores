@@ -94,6 +94,9 @@
             gap: 8px;
             margin-bottom: 18px;
         }
+        .tabs.rotas-oculta {
+            grid-template-columns: minmax(0, 1fr);
+        }
         .tab-btn {
             height: 42px;
             padding: 0 10px;
@@ -279,6 +282,54 @@
         input.upper { text-transform: uppercase; }
         input.upper::placeholder { text-transform: none; }
         input:focus, select:focus { border-color: var(--primary); }
+
+        .global-index-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .global-index-info {
+            flex: 1;
+            min-width: 180px;
+        }
+        .global-index-info strong {
+            display: block;
+            font-size: 0.86rem;
+            color: var(--text);
+        }
+        .global-index-info span {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .btn-toggle-index-rotas {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1px solid transparent;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+        .btn-toggle-index-rotas.visivel {
+            background: rgba(16, 185, 129, 0.16);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        .btn-toggle-index-rotas.oculto {
+            background: rgba(245, 158, 11, 0.16);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
 
         .perm-section-box {
             background: rgba(15, 23, 42, 0.65);
@@ -1357,7 +1408,7 @@
             </div>
         </div>
 
-        <div class="tabs">
+        <div class="tabs" id="barraAbasAdmin">
             <button class="tab-btn ativa" id="btnTabFila" onclick="trocarAba('fila')">
                 <span>📋 Bipagem</span>
                 <span class="tab-count" id="badgeFilaAtiva">(0)</span>
@@ -1490,8 +1541,18 @@
             <button class="btn-modal-x" onclick="fecharModalFuncionarios()" title="Fechar">✕</button>
         </div>
 
+        <div class="global-index-box">
+            <div class="global-index-info">
+                <strong>Aba "Rotas" no Index (Geral)</strong>
+                <span id="statusIndexRotasTexto">Visível para todos os usuários no index.html</span>
+            </div>
+            <button type="button" class="btn-toggle-index-rotas visivel" id="btnToggleIndexRotasGlobal" onclick="alternarVisibilidadeIndexRotasGlobal()">
+                👁️ Visível no Index
+            </button>
+        </div>
+
         <div class="func-header-bar">
-            <p>Gerencie os acessos cadastrados no sistema.</p>
+            <p>Gerencie os acessos e a aba Rotas por usuário.</p>
             <button type="button" class="btn-novo-func-popup" onclick="abrirModalNovoPerfil()">➕ Novo Funcionário</button>
         </div>
 
@@ -1582,6 +1643,10 @@
         <div class="perm-section-box" style="margin-bottom: 6px;">
             <div class="perm-section-title">🚚 Rotas</div>
             <div class="perms-grid">
+                <label class="perm-check-card" for="permVerRotasAdmin" style="grid-column: span 2;">
+                    <input type="checkbox" id="permVerRotasAdmin" checked>
+                    <span>👁️ Exibir Aba "Rotas" no Admin para este usuário</span>
+                </label>
                 <label class="perm-check-card" for="permCadastrarRotas">
                     <input type="checkbox" id="permCadastrarRotas" checked>
                     <span>➕ Cadastrar Rotas</span>
@@ -2052,6 +2117,7 @@
     const filaRef = db.ref('fila_bipagem');
     const funcionariosRef = db.ref('funcionarios');
     const masterConfigRef = db.ref('config/master');
+    const indexRotasVisivelRef = db.ref('config/index_rotas_visivel');
 
     const MASTER_LOGIN_PADRAO = "MASTER";
     const MASTER_SENHA_PADRAO = "1234";
@@ -2061,6 +2127,7 @@
     let filaItens = [];
     let funcionarios = [];
     let senhaMasterBanco = null;
+    let indexRotasVisivelGlobal = true;
     let usuarioLogado = null;
     let entregadoresExpandidos = new Set();
     let erroBancoRotas = false;
@@ -2071,6 +2138,12 @@
 
     function normalizar(texto) {
         return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : "";
+    }
+
+    function ehPerfilMasterPrincipal(obj) {
+        if (!obj) return false;
+        const loginNorm = normalizar(obj.login || obj.nome || '');
+        return loginNorm === normalizar(MASTER_LOGIN_PADRAO);
     }
 
     function obterSenhaMasterAtual() {
@@ -2093,6 +2166,7 @@
                 podeMarcarPrioridadeFila: true,
                 podeEditarMotoristaFila: true,
                 podeExcluirMotoristaFila: true,
+                podeVerRotasAdmin: true,
                 podeCadastrarRotas: true,
                 podeEditarRotas: true,
                 podeExcluirRotas: true
@@ -2105,6 +2179,7 @@
             podeMarcarPrioridadeFila: true,
             podeEditarMotoristaFila: true,
             podeExcluirMotoristaFila: true,
+            podeVerRotasAdmin: true,
             podeCadastrarRotas: true,
             podeEditarRotas: true,
             podeExcluirRotas: true
@@ -2123,6 +2198,7 @@
             podeMarcarPrioridadeFila: p.podeMarcarPrioridadeFila !== false,
             podeEditarMotoristaFila: p.podeEditarMotoristaFila !== false,
             podeExcluirMotoristaFila: p.podeExcluirMotoristaFila !== false,
+            podeVerRotasAdmin: p.podeVerRotasAdmin !== false,
             podeCadastrarRotas: p.podeCadastrarRotas !== false,
             podeEditarRotas: p.podeEditarRotas !== false,
             podeExcluirRotas: p.podeExcluirRotas !== false
@@ -2131,9 +2207,58 @@
 
     function temPermissao(chave) {
         if (!usuarioLogado) return false;
-        if (usuarioLogado.role === 'master') return true;
+        if (usuarioLogado.role === 'master' || ehPerfilMasterPrincipal(usuarioLogado)) return true;
         const perms = normalizarPermissoes(usuarioLogado.perms, usuarioLogado.role);
         return Boolean(perms[chave]);
+    }
+
+    function renderizarControleGlobalIndexRotas() {
+        const btn = document.getElementById('btnToggleIndexRotasGlobal');
+        const txt = document.getElementById('statusIndexRotasTexto');
+        if (!btn || !txt) return;
+
+        if (indexRotasVisivelGlobal) {
+            btn.className = 'btn-toggle-index-rotas visivel';
+            btn.innerText = '👁️ Visível no Index';
+            txt.innerText = 'Todos que abrirem o index.html veem a aba Rotas.';
+        } else {
+            btn.className = 'btn-toggle-index-rotas oculto';
+            btn.innerText = '🙈 Oculto no Index';
+            txt.innerText = 'Aba Rotas oculta de modo geral para todos no index.html.';
+        }
+    }
+
+    async function alternarVisibilidadeIndexRotasGlobal() {
+        if (!usuarioLogado || usuarioLogado.role !== 'master') return;
+        const novoEstado = !indexRotasVisivelGlobal;
+        indexRotasVisivelGlobal = novoEstado;
+        renderizarControleGlobalIndexRotas();
+        try {
+            await indexRotasVisivelRef.set(novoEstado);
+        } catch (err) {
+            console.error('Erro ao atualizar visibilidade da aba Rotas no index:', err);
+        }
+    }
+
+    function aplicarVisibilidadeAbasAdmin() {
+        const barraAbas = document.getElementById('barraAbasAdmin');
+        const btnTabLista = document.getElementById('btnTabLista');
+        const abaLista = document.getElementById('abaLista');
+        const podeVerRotas = usuarioLogado ? temPermissao('podeVerRotasAdmin') : true;
+
+        if (barraAbas) {
+            barraAbas.classList.toggle('rotas-oculta', !podeVerRotas);
+        }
+        if (btnTabLista) {
+            btnTabLista.style.display = podeVerRotas ? 'flex' : 'none';
+        }
+        if (!podeVerRotas && usuarioLogado) {
+            if (abaLista && abaLista.classList.contains('ativa')) {
+                trocarAba('fila', true);
+            } else {
+                sessionStorage.setItem(CHAVE_ABA_ATIVA, 'fila');
+            }
+        }
     }
 
     function obterDataHojeIso(dataObj = new Date()) {
@@ -2466,7 +2591,9 @@
         }
 
         const funcEncontrado = funcionarios.find(f =>
-            normalizar(f.login) === loginNorm && String(f.senha || '') === senha
+            !ehPerfilMasterPrincipal(f) &&
+            normalizar(f.login) === loginNorm &&
+            String(f.senha || '') === senha
         );
 
         if (!funcEncontrado) return null;
@@ -2486,14 +2613,18 @@
 
     function sincronizarSessaoComBanco() {
         if (!usuarioLogado) return;
-        if (usuarioLogado.login === MASTER_LOGIN_PADRAO && usuarioLogado.role === 'master' && !usuarioLogado.id) {
+        if (ehPerfilMasterPrincipal(usuarioLogado)) {
+            usuarioLogado.id = null;
+            usuarioLogado.login = MASTER_LOGIN_PADRAO;
             usuarioLogado.nome = MASTER_LOGIN_PADRAO;
+            usuarioLogado.role = 'master';
             usuarioLogado.perms = obterPermissoesPadrao('master');
             return;
         }
         const atualizado = funcionarios.find(f =>
-            (usuarioLogado.id && f.id === usuarioLogado.id) ||
-            normalizar(f.login) === normalizar(usuarioLogado.login)
+            !ehPerfilMasterPrincipal(f) &&
+            ((usuarioLogado.id && f.id === usuarioLogado.id) ||
+            normalizar(f.login) === normalizar(usuarioLogado.login))
         );
         if (atualizado) {
             if (atualizado.ativo === false) {
@@ -2567,13 +2698,16 @@
         if (btnNovoCad) {
             btnNovoCad.style.display = temPermissao('podeCadastrarRotas') ? 'flex' : 'none';
         }
+
+        aplicarVisibilidadeAbasAdmin();
     }
 
     function mostrarPainelLogado() {
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appScreen').style.display = 'block';
         aplicarPermissoesSessao();
-        trocarAba(obterAbaSalva(), false);
+        const abaInicial = temPermissao('podeVerRotasAdmin') ? obterAbaSalva() : 'fila';
+        trocarAba(abaInicial, false);
         renderizarLista();
         renderizarFila();
     }
@@ -2717,7 +2851,7 @@
             return;
         }
 
-        const isMasterPadrao = usuarioLogado.login === MASTER_LOGIN_PADRAO && !usuarioLogado.id;
+        const isMasterPadrao = ehPerfilMasterPrincipal(usuarioLogado) && !usuarioLogado.id;
         if (isMasterPadrao) {
             if (senhaAtual !== obterSenhaMasterAtual()) {
                 setStatusTrocaSenha('Senha atual do Master incorreta.', 'erro');
@@ -2742,8 +2876,9 @@
         }
 
         const funcRegistro = funcionarios.find(f =>
-            (usuarioLogado.id && f.id === usuarioLogado.id) ||
-            normalizar(f.login) === normalizar(usuarioLogado.login)
+            !ehPerfilMasterPrincipal(f) &&
+            ((usuarioLogado.id && f.id === usuarioLogado.id) ||
+            normalizar(f.login) === normalizar(usuarioLogado.login))
         );
 
         if (!funcRegistro) {
@@ -2785,6 +2920,7 @@
         'permMarcarPrioridadeFila',
         'permEditarMotoristaFila',
         'permExcluirMotoristaFila',
+        'permVerRotasAdmin',
         'permCadastrarRotas',
         'permEditarRotas',
         'permExcluirRotas'
@@ -2839,6 +2975,7 @@
 
     function abrirModalFuncionarios() {
         if (!usuarioLogado || usuarioLogado.role !== 'master') return;
+        renderizarControleGlobalIndexRotas();
         renderizarListaFuncionarios();
         document.getElementById('modalFuncionarios').classList.add('aberto');
     }
@@ -2851,7 +2988,7 @@
     function editarFuncionario(id) {
         if (!usuarioLogado || usuarioLogado.role !== 'master') return;
         const func = funcionarios.find(f => f.id === id);
-        if (!func) return;
+        if (!func || ehPerfilMasterPrincipal(func)) return;
         const isMasterFunc = func.role === 'master';
         const perms = normalizarPermissoes(func.perms, func.role);
         const loginExibicao = func.login || func.nome || '';
@@ -2868,6 +3005,7 @@
         document.getElementById('permMarcarPrioridadeFila').checked = perms.podeMarcarPrioridadeFila;
         document.getElementById('permEditarMotoristaFila').checked = perms.podeEditarMotoristaFila;
         document.getElementById('permExcluirMotoristaFila').checked = perms.podeExcluirMotoristaFila;
+        document.getElementById('permVerRotasAdmin').checked = perms.podeVerRotasAdmin;
         document.getElementById('permCadastrarRotas').checked = perms.podeCadastrarRotas;
         document.getElementById('permEditarRotas').checked = perms.podeEditarRotas;
         document.getElementById('permExcluirRotas').checked = perms.podeExcluirRotas;
@@ -2884,6 +3022,14 @@
         if (!usuarioLogado || usuarioLogado.role !== 'master') return;
 
         const editId = document.getElementById('funcEditId').value.trim();
+        if (editId) {
+            const funcAtual = funcionarios.find(f => f.id === editId);
+            if (funcAtual && ehPerfilMasterPrincipal(funcAtual)) {
+                setStatusFunc('O perfil MASTER principal não pode ser modificado.', 'erro');
+                return;
+            }
+        }
+
         const login = document.getElementById('funcLoginInput').value.toUpperCase().trim();
         const senha = document.getElementById('funcSenhaInput').value.trim();
         const ativo = document.getElementById('funcAtivoSelect').value === 'true';
@@ -2895,7 +3041,7 @@
         }
 
         if (normalizar(login) === normalizar(MASTER_LOGIN_PADRAO)) {
-            setStatusFunc('Este login é reservado para o acesso MASTER.', 'erro');
+            setStatusFunc('Este login é reservado para o acesso MASTER principal e não pode ser modificado.', 'erro');
             return;
         }
 
@@ -2917,6 +3063,7 @@
                 podeMarcarPrioridadeFila: document.getElementById('permMarcarPrioridadeFila').checked,
                 podeEditarMotoristaFila: document.getElementById('permEditarMotoristaFila').checked,
                 podeExcluirMotoristaFila: document.getElementById('permExcluirMotoristaFila').checked,
+                podeVerRotasAdmin: document.getElementById('permVerRotasAdmin').checked,
                 podeCadastrarRotas: document.getElementById('permCadastrarRotas').checked,
                 podeEditarRotas: document.getElementById('permEditarRotas').checked,
                 podeExcluirRotas: document.getElementById('permExcluirRotas').checked
@@ -2949,6 +3096,18 @@
 
     async function excluirFuncionario(id, nomeFunc) {
         if (!usuarioLogado || usuarioLogado.role !== 'master') return;
+        const funcAlvo = funcionarios.find(f => f.id === id);
+        if ((funcAlvo && ehPerfilMasterPrincipal(funcAlvo)) || normalizar(nomeFunc) === normalizar(MASTER_LOGIN_PADRAO)) {
+            await abrirPopup({
+                tipo: 'warning',
+                icone: '🛡️',
+                titulo: 'Ação Bloqueada',
+                mensagem: 'O perfil <strong>MASTER</strong> principal é protegido e não pode ser excluído.',
+                textoConfirmar: 'Entendi',
+                somenteOk: true
+            });
+            return;
+        }
 
         const confirmado = await abrirPopup({
             tipo: 'danger',
@@ -2972,25 +3131,28 @@
         const badge = document.getElementById('funcQtdBadge');
         if (!container) return;
 
-        if (badge) badge.innerText = funcionarios.length;
+        const gerenciaveis = funcionarios.filter(f => !ehPerfilMasterPrincipal(f));
+        if (badge) badge.innerText = gerenciaveis.length;
 
-        if (funcionarios.length === 0) {
-            container.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.84rem; padding:14px 0;">Nenhum perfil cadastrado ainda.</p>`;
+        if (gerenciaveis.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.84rem; padding:14px 0;">Nenhum perfil de funcionário cadastrado ainda.</p>`;
             return;
         }
 
-        const ordenados = [...funcionarios].sort((a, b) => (a.login || '').localeCompare(b.login || ''));
+        const ordenados = [...gerenciaveis].sort((a, b) => (a.login || '').localeCompare(b.login || ''));
         container.innerHTML = ordenados.map(f => {
             const ativo = f.ativo !== false;
             const isMasterFunc = f.role === 'master';
+            const perms = normalizarPermissoes(f.perms, f.role);
             const nomeExibicao = f.login || f.nome || '';
             const nomeEscapado = nomeExibicao.replace(/'/g, "\\'");
+            const infoRotasAdmin = perms.podeVerRotasAdmin ? 'Aba Rotas: Visível' : 'Aba Rotas: Oculta';
 
             return `
                 <div class="func-item-card">
                     <div class="func-item-info">
                         <strong>${nomeExibicao} ${isMasterFunc ? '👑' : ''}</strong>
-                        <span>Senha: <strong>${f.senha}</strong></span>
+                        <span>Senha: <strong>${f.senha}</strong> · ${infoRotasAdmin}</span>
                         <span class="${ativo ? '' : 'func-status-inativo'}">${ativo ? '● Ativo' : '● Inativo / Bloqueado'}</span>
                     </div>
                     <div class="item-actions">
@@ -3004,11 +3166,18 @@
 
     function obterAbaSalva() {
         const salva = sessionStorage.getItem(CHAVE_ABA_ATIVA);
-        return salva === 'lista' ? 'lista' : 'fila';
+        if (salva === 'lista' && temPermissao('podeVerRotasAdmin')) {
+            return 'lista';
+        }
+        return 'fila';
     }
 
     function trocarAba(aba, persistir = true) {
-        const abaValida = aba === 'lista' ? 'lista' : 'fila';
+        let abaValida = aba === 'lista' ? 'lista' : 'fila';
+        if (abaValida === 'lista' && usuarioLogado && !temPermissao('podeVerRotasAdmin')) {
+            abaValida = 'fila';
+            persistir = false;
+        }
 
         if (persistir) {
             sessionStorage.setItem(CHAVE_ABA_ATIVA, abaValida);
@@ -3054,6 +3223,12 @@
         if (val && typeof val === 'object' && val.senha) {
             senhaMasterBanco = String(val.senha).trim();
         }
+    });
+
+    indexRotasVisivelRef.on('value', (snapshot) => {
+        const val = snapshot.val();
+        indexRotasVisivelGlobal = val === null || val === undefined ? true : Boolean(val);
+        renderizarControleGlobalIndexRotas();
     });
 
     funcionariosRef.on('value', (snapshot) => {
@@ -3375,7 +3550,7 @@
         const elFunc = document.getElementById('backupQtdFunc');
         if (elRotas) elRotas.innerText = registros.length;
         if (elFila) elFila.innerText = filaItens.length;
-        if (elFunc) elFunc.innerText = funcionarios.length;
+        if (elFunc) elFunc.innerText = funcionarios.filter(f => !ehPerfilMasterPrincipal(f)).length;
     }
 
     function setStatusBackup(texto, tipo = 'ok') {
@@ -3404,11 +3579,20 @@
 
     async function exportarBackupJson() {
         try {
-            const [snapRotas, snapFila, snapFunc] = await Promise.all([
+            const [snapRotas, snapFila, snapFunc, snapIndexVis] = await Promise.all([
                 rotasRef.once('value'),
                 filaRef.once('value'),
-                funcionariosRef.once('value')
+                funcionariosRef.once('value'),
+                indexRotasVisivelRef.once('value')
             ]);
+
+            const rawFunc = snapFunc.val() || {};
+            const funcFiltrados = {};
+            Object.entries(rawFunc).forEach(([k, v]) => {
+                if (v && typeof v === 'object' && !ehPerfilMasterPrincipal(v)) {
+                    funcFiltrados[k] = v;
+                }
+            });
 
             const payload = {
                 sistema: 'rota-entregadores-admin',
@@ -3418,7 +3602,8 @@
                 dados: {
                     rotas: snapRotas.val() || {},
                     fila_bipagem: snapFila.val() || {},
-                    funcionarios: snapFunc.val() || {}
+                    funcionarios: funcFiltrados,
+                    index_rotas_visivel: snapIndexVis.val() === null || snapIndexVis.val() === undefined ? true : Boolean(snapIndexVis.val())
                 }
             };
 
@@ -3454,7 +3639,8 @@
             return {
                 rotas: parsed.dados.rotas && typeof parsed.dados.rotas === 'object' ? parsed.dados.rotas : {},
                 fila_bipagem: parsed.dados.fila_bipagem && typeof parsed.dados.fila_bipagem === 'object' ? parsed.dados.fila_bipagem : {},
-                funcionarios: parsed.dados.funcionarios && typeof parsed.dados.funcionarios === 'object' ? parsed.dados.funcionarios : {}
+                funcionarios: parsed.dados.funcionarios && typeof parsed.dados.funcionarios === 'object' ? parsed.dados.funcionarios : {},
+                index_rotas_visivel: parsed.dados.index_rotas_visivel
             };
         }
 
@@ -3462,7 +3648,8 @@
             return {
                 rotas: parsed.rotas && typeof parsed.rotas === 'object' ? parsed.rotas : {},
                 fila_bipagem: parsed.fila_bipagem && typeof parsed.fila_bipagem === 'object' ? parsed.fila_bipagem : {},
-                funcionarios: parsed.funcionarios && typeof parsed.funcionarios === 'object' ? parsed.funcionarios : {}
+                funcionarios: parsed.funcionarios && typeof parsed.funcionarios === 'object' ? parsed.funcionarios : {},
+                index_rotas_visivel: parsed.index_rotas_visivel
             };
         }
 
@@ -3487,9 +3674,16 @@
             const modoInput = document.querySelector('input[name="modoImportacao"]:checked');
             const modo = modoInput ? modoInput.value : 'merge';
 
+            const funcLimpos = {};
+            Object.entries(estrutura.funcionarios).forEach(([k, v]) => {
+                if (v && typeof v === 'object' && !ehPerfilMasterPrincipal(v)) {
+                    funcLimpos[k] = v;
+                }
+            });
+
             const qtdRotas = Object.keys(estrutura.rotas).length;
             const qtdFila = Object.keys(estrutura.fila_bipagem).length;
-            const qtdFunc = Object.keys(estrutura.funcionarios).length;
+            const qtdFunc = Object.keys(funcLimpos).length;
 
             const avisoModo = modo === 'replace'
                 ? '<strong>ATENÇÃO:</strong> Os dados atuais de <strong>rotas</strong>, <strong>fila_bipagem</strong> e <strong>Perfis</strong> no banco conectado serão <strong>substituídos</strong> pelos do arquivo.'
@@ -3510,11 +3704,15 @@
             }
 
             if (modo === 'replace') {
-                await db.ref().update({
+                const payloadReplace = {
                     rotas: Object.keys(estrutura.rotas).length > 0 ? estrutura.rotas : null,
                     fila_bipagem: Object.keys(estrutura.fila_bipagem).length > 0 ? estrutura.fila_bipagem : null,
-                    funcionarios: Object.keys(estrutura.funcionarios).length > 0 ? estrutura.funcionarios : null
-                });
+                    funcionarios: Object.keys(funcLimpos).length > 0 ? funcLimpos : null
+                };
+                if (typeof estrutura.index_rotas_visivel === 'boolean') {
+                    payloadReplace['config/index_rotas_visivel'] = estrutura.index_rotas_visivel;
+                }
+                await db.ref().update(payloadReplace);
             } else {
                 const updates = {};
                 Object.entries(estrutura.rotas).forEach(([k, v]) => {
@@ -3523,9 +3721,12 @@
                 Object.entries(estrutura.fila_bipagem).forEach(([k, v]) => {
                     if (v && typeof v === 'object') updates[`fila_bipagem/${k}`] = v;
                 });
-                Object.entries(estrutura.funcionarios).forEach(([k, v]) => {
+                Object.entries(funcLimpos).forEach(([k, v]) => {
                     if (v && typeof v === 'object') updates[`funcionarios/${k}`] = v;
                 });
+                if (typeof estrutura.index_rotas_visivel === 'boolean') {
+                    updates['config/index_rotas_visivel'] = estrutura.index_rotas_visivel;
+                }
                 if (Object.keys(updates).length > 0) {
                     await db.ref().update(updates);
                 }
