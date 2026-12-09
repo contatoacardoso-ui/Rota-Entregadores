@@ -29,7 +29,8 @@
         header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
 
         .tabs {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 12px;
@@ -37,8 +38,11 @@
             margin-bottom: 16px;
             gap: 4px;
         }
+        .tabs.rotas-oculta {
+            grid-template-columns: minmax(0, 1fr);
+        }
         .tab-btn {
-            flex: 1;
+            width: 100%;
             padding: 11px 8px;
             border: none;
             border-radius: 9px;
@@ -335,7 +339,7 @@
         <p id="subtituloHeader">Acompanhe sua ordem de bipagem</p>
     </header>
 
-    <div class="tabs">
+    <div class="tabs" id="barraAbas">
         <button class="tab-btn ativa" id="btnTabFila" onclick="trocarAba('fila')">
             📋 Bipagem <span class="tab-badge" id="badgeFilaMotoristas">0</span>
         </button>
@@ -391,6 +395,7 @@
 <script>
     const CHAVE_ABA_CONSULTA = "abaConsultaAtiva";
     let eventoInstalacaoPendente = null;
+    let rotasVisivelGlobal = true;
 
     function jaEstaInstalado() {
         return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
@@ -624,8 +629,30 @@
         return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
+    function aplicarVisibilidadeRotasGlobal(visivel) {
+        rotasVisivelGlobal = Boolean(visivel);
+        const barraAbas = document.getElementById('barraAbas');
+        const btnConsulta = document.getElementById('btnTabConsulta');
+        const abaConsulta = document.getElementById('abaConsulta');
+
+        if (barraAbas) {
+            barraAbas.classList.toggle('rotas-oculta', !rotasVisivelGlobal);
+        }
+        if (btnConsulta) {
+            btnConsulta.style.display = rotasVisivelGlobal ? 'flex' : 'none';
+        }
+        if (!rotasVisivelGlobal) {
+            if (abaConsulta) abaConsulta.classList.remove('ativa');
+            trocarAba('fila', false);
+        }
+    }
+
     function trocarAba(aba, persistir = true) {
-        const abaValida = aba === 'consulta' ? 'consulta' : 'fila';
+        let abaValida = aba === 'consulta' ? 'consulta' : 'fila';
+        if (abaValida === 'consulta' && !rotasVisivelGlobal) {
+            abaValida = 'fila';
+            persistir = false;
+        }
 
         if (persistir) {
             try {
@@ -675,6 +702,12 @@
     }
 
     verificarAbaInicial();
+
+    db.ref('config/index_rotas_visivel').on('value', (snapshot) => {
+        const val = snapshot.val();
+        const visivel = val === null || val === undefined ? true : Boolean(val);
+        aplicarVisibilidadeRotasGlobal(visivel);
+    });
 
     function normalizar(texto) {
         return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : "";
