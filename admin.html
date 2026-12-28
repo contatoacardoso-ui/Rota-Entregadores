@@ -90,12 +90,9 @@
 
         .tabs {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: minmax(0, 1fr);
             gap: 8px;
             margin-bottom: 18px;
-        }
-        .tabs.rotas-oculta {
-            grid-template-columns: minmax(0, 1fr);
         }
         .tab-btn {
             height: 42px;
@@ -235,41 +232,6 @@
             cursor: pointer;
         }
 
-        .entregadores-topbar {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-            align-items: stretch;
-        }
-        .entregadores-topbar input {
-            flex: 1;
-            min-width: 0;
-        }
-        .btn-novo-cadastro {
-            padding: 0 14px;
-            border: none;
-            border-radius: 8px;
-            background: var(--primary);
-            color: #fff;
-            font-weight: 700;
-            font-size: 0.86rem;
-            cursor: pointer;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            box-shadow: 0 3px 10px rgba(59, 130, 246, 0.3);
-            transition: filter 0.15s;
-        }
-        .btn-novo-cadastro:active {
-            filter: brightness(0.92);
-        }
-        body.device-desktop .btn-novo-cadastro {
-            padding: 0 18px;
-            font-size: 0.92rem;
-        }
-
         .form-group { margin-bottom: 12px; position: relative; text-align: left; }
         label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
         input, select {
@@ -282,54 +244,6 @@
         input.upper { text-transform: uppercase; }
         input.upper::placeholder { text-transform: none; }
         input:focus, select:focus { border-color: var(--primary); }
-
-        .global-index-box {
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(59, 130, 246, 0.35);
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .global-index-info {
-            flex: 1;
-            min-width: 180px;
-        }
-        .global-index-info strong {
-            display: block;
-            font-size: 0.86rem;
-            color: var(--text);
-        }
-        .global-index-info span {
-            display: block;
-            font-size: 0.74rem;
-            color: var(--muted);
-            margin-top: 2px;
-        }
-        .btn-toggle-index-rotas {
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            font-weight: 800;
-            cursor: pointer;
-            border: 1px solid transparent;
-            white-space: nowrap;
-            transition: all 0.15s;
-        }
-        .btn-toggle-index-rotas.visivel {
-            background: rgba(16, 185, 129, 0.16);
-            color: var(--success);
-            border-color: rgba(16, 185, 129, 0.4);
-        }
-        .btn-toggle-index-rotas.oculto {
-            background: rgba(245, 158, 11, 0.16);
-            color: var(--warning);
-            border-color: rgba(245, 158, 11, 0.4);
-        }
 
         .perm-section-box {
             background: rgba(15, 23, 42, 0.65);
@@ -381,108 +295,6 @@
             flex-shrink: 0;
         }
 
-        .combobox-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .combobox-wrap input {
-            padding-right: 40px;
-        }
-        .btn-toggle-combo {
-            position: absolute;
-            right: 6px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 30px;
-            height: 30px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            background: var(--card);
-            color: var(--muted);
-            font-size: 0.78rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.15s;
-        }
-        .btn-toggle-combo:hover,
-        .btn-toggle-combo.aberto {
-            color: var(--primary);
-            border-color: var(--primary);
-            background: rgba(59, 130, 246, 0.12);
-        }
-        .btn-toggle-combo.aberto {
-            transform: translateY(-50%) rotate(180deg);
-        }
-        .combobox-dropdown {
-            display: none;
-            position: absolute;
-            top: calc(100% + 4px);
-            left: 0;
-            right: 0;
-            background: #0f172a;
-            border: 1px solid var(--primary);
-            border-radius: 10px;
-            max-height: 195px;
-            overflow-y: auto;
-            z-index: 1050;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-        }
-        .combobox-dropdown.aberto {
-            display: block;
-            animation: fadeIn 0.14s ease;
-        }
-        .combobox-header {
-            padding: 7px 12px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--muted);
-            background: rgba(30, 41, 59, 0.85);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-        }
-        .combobox-option {
-            padding: 10px 12px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--text);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            border-bottom: 1px solid rgba(51, 65, 85, 0.45);
-            transition: background 0.12s;
-        }
-        .combobox-option:last-child {
-            border-bottom: none;
-        }
-        .combobox-option:hover,
-        .combobox-option.destaque {
-            background: rgba(59, 130, 246, 0.16);
-            color: var(--primary);
-        }
-        .combobox-badge {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--muted);
-            background: rgba(30, 41, 59, 0.9);
-            padding: 2px 7px;
-            border-radius: 6px;
-            white-space: nowrap;
-        }
-        .combobox-empty {
-            padding: 11px 12px;
-            font-size: 0.82rem;
-            color: var(--muted);
-            text-align: center;
-        }
-
         button.action-btn {
             flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 600;
             font-size: 0.95rem; cursor: pointer; transition: 0.2s; color: #fff;
@@ -500,125 +312,6 @@
             text-align: center;
         }
 
-        .entregador-group {
-            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-            margin-bottom: 10px; overflow: hidden; transition: border-color 0.2s;
-        }
-        .entregador-group.aberto {
-            border-color: var(--primary);
-        }
-        .entregador-header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 14px 16px; cursor: pointer; user-select: none;
-            transition: background-color 0.15s;
-        }
-        body.device-desktop .entregador-header {
-            padding: 16px 20px;
-        }
-        .entregador-header:active {
-            background-color: rgba(255, 255, 255, 0.04);
-        }
-        .entregador-title-wrap {
-            display: flex; align-items: center; gap: 8px;
-        }
-        .entregador-header h3 { font-size: 0.98rem; color: var(--text); font-weight: 700; }
-        .entregador-group.aberto .entregador-header h3 { color: var(--primary); }
-        .entregador-meta {
-            display: flex; align-items: center; gap: 10px;
-        }
-        .entregador-count {
-            font-size: 0.75rem; background: rgba(59, 130, 246, 0.15); color: var(--primary);
-            padding: 3px 8px; border-radius: 12px; font-weight: 600;
-        }
-        .chevron {
-            font-size: 0.8rem; color: var(--muted); transition: transform 0.2s ease;
-        }
-        .entregador-group.aberto .chevron {
-            transform: rotate(180deg); color: var(--primary);
-        }
-        .entregador-body {
-            display: none;
-            padding: 0 16px 12px 16px;
-            border-top: 1px solid var(--border);
-            background: rgba(15, 23, 42, 0.35);
-        }
-        body.device-desktop .entregador-body {
-            padding: 0 20px 16px 20px;
-        }
-        .entregador-group.aberto .entregador-body {
-            display: block;
-            animation: slideDown 0.18s ease;
-        }
-
-        .entregador-bulk-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 4px;
-            align-items: center;
-        }
-        .btn-add-rua-ent {
-            flex: 1 1 100%;
-            padding: 7px 10px;
-            font-size: 0.78rem;
-            line-height: 1.2;
-            font-weight: 700;
-            border-radius: 7px;
-            border: 1px solid rgba(16, 185, 129, 0.4);
-            background: rgba(16, 185, 129, 0.14);
-            color: var(--success);
-            cursor: pointer;
-            transition: 0.15s;
-        }
-        .btn-add-rua-ent:hover {
-            background: rgba(16, 185, 129, 0.22);
-        }
-        .btn-bulk {
-            flex: 1;
-            padding: 6px 8px;
-            font-size: 0.75rem;
-            line-height: 1.2;
-            font-weight: 700;
-            border-radius: 6px;
-            border: 1px solid transparent;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-        body.device-desktop .entregador-bulk-actions {
-            justify-content: space-between;
-        }
-        body.device-desktop .btn-add-rua-ent {
-            flex: 0 1 auto;
-            padding: 6px 12px;
-        }
-        body.device-desktop .btn-bulk {
-            flex: 0 1 125px;
-        }
-        .btn-rename-ent {
-            background: rgba(59, 130, 246, 0.15);
-            color: var(--primary);
-            border-color: rgba(59, 130, 246, 0.35);
-        }
-        .btn-del-ent {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--danger);
-            border-color: rgba(239, 68, 68, 0.35);
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .rua-row {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-            padding: 10px 0; border-bottom: 1px dashed #2d3b4e;
-        }
-        .rua-row:last-child { border-bottom: none; padding-bottom: 4px; }
-        .rua-details { flex: 1; }
-        .rua-details p { font-size: 0.88rem; font-weight: 600; color: var(--text); }
-        .rua-details span { font-size: 0.76rem; color: var(--success); display: block; margin-top: 2px; font-weight: 600; }
         .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
         .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; }
         .btn-edit { background: var(--warning); color: #000; }
@@ -1217,7 +910,7 @@
 
         .backup-stats {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
             margin-bottom: 14px;
         }
@@ -1413,10 +1106,6 @@
                 <span>📋 Bipagem</span>
                 <span class="tab-count" id="badgeFilaAtiva">(0)</span>
             </button>
-            <button class="tab-btn" id="btnTabLista" onclick="trocarAba('lista')">
-                <span>🚚 Rotas</span>
-                <span class="tab-count" id="badgeTotalEntregadores">(0)</span>
-            </button>
         </div>
 
         <div id="abaFila" class="tab-content ativa">
@@ -1424,22 +1113,13 @@
                 <div class="fila-qr-bar">
                     <div class="fila-qr-info">
                         <p>Entrada na fila via QR Code</p>
-                        <span>QR Code valido para o dia.</span>
+                        <span>QR Code válido para o dia.</span>
                     </div>
                     <button type="button" class="btn-qr-dia" id="btnQrDiario" onclick="abrirModalQrDiario()">📱 QR Code do Dia</button>
                 </div>
             </div>
 
             <div id="conteudoFila"><p style="text-align:center; color:var(--muted); margin-top:24px;">Carregando fila de bipagem...</p></div>
-        </div>
-
-        <div id="abaLista" class="tab-content">
-            <div class="entregadores-topbar">
-                <input type="text" id="filtroAdmin" class="upper" placeholder="🔍 Buscar rua ou entregador..." oninput="aoFiltrar()">
-                <button class="btn-novo-cadastro" id="btnNovoCadastroTopo" onclick="abrirModalCadastro()">➕ Cadastrar</button>
-            </div>
-
-            <div id="listaRegistros"><p style="text-align:center; color:var(--muted); margin-top:24px;">Carregando rotas...</p></div>
         </div>
     </div>
 
@@ -1541,18 +1221,8 @@
             <button class="btn-modal-x" onclick="fecharModalFuncionarios()" title="Fechar">✕</button>
         </div>
 
-        <div class="global-index-box">
-            <div class="global-index-info">
-                <strong>Aba "Rotas" no Index (Geral)</strong>
-                <span id="statusIndexRotasTexto">Visível para todos os usuários no index.html</span>
-            </div>
-            <button type="button" class="btn-toggle-index-rotas visivel" id="btnToggleIndexRotasGlobal" onclick="alternarVisibilidadeIndexRotasGlobal()">
-                👁️ Visível no Index
-            </button>
-        </div>
-
         <div class="func-header-bar">
-            <p>Gerencie os acessos e a aba Rotas por usuário.</p>
+            <p>Gerencie os acessos e permissões da bipagem por usuário.</p>
             <button type="button" class="btn-novo-func-popup" onclick="abrirModalNovoPerfil()">➕ Novo Funcionário</button>
         </div>
 
@@ -1604,11 +1274,11 @@
         <div style="margin-bottom: 10px;">
             <label class="perm-check-card" for="permFuncMaster">
                 <input type="checkbox" id="permFuncMaster" onchange="aoMudarCheckboxMasterFunc()">
-                <span>👑 Função Master (Acesso Total a Bipagem e Rotas)</span>
+                <span>👑 Função Master (Acesso Total à Bipagem)</span>
             </label>
         </div>
 
-        <div class="perm-section-box">
+        <div class="perm-section-box" style="margin-bottom: 6px;">
             <div class="perm-section-title">📋 Bipagem</div>
             <div class="perms-grid">
                 <label class="perm-check-card" for="permGerarQr">
@@ -1636,29 +1306,6 @@
                 <label class="perm-check-card" for="permExcluirMotoristaFila">
                     <input type="checkbox" id="permExcluirMotoristaFila" checked>
                     <span>✕ Excluir da Fila</span>
-                </label>
-            </div>
-        </div>
-
-        <div class="perm-section-box" style="margin-bottom: 6px;">
-            <div class="perm-section-title">🚚 Rotas</div>
-            <div class="perms-grid">
-                <label class="perm-check-card" for="permVerRotasAdmin" style="grid-column: span 2;">
-                    <input type="checkbox" id="permVerRotasAdmin" checked>
-                    <span>👁️ Exibir Aba "Rotas" no Admin para este usuário</span>
-                </label>
-                <label class="perm-check-card" for="permCadastrarRotas">
-                    <input type="checkbox" id="permCadastrarRotas" checked>
-                    <span>➕ Cadastrar Rotas</span>
-                </label>
-                <label class="perm-check-card" for="permEditarRotas">
-                    <input type="checkbox" id="permEditarRotas" checked>
-                    <span>✏️ Editar Rotas</span>
-                </label>
-
-                <label class="perm-check-card" for="permExcluirRotas" style="grid-column: span 2;">
-                    <input type="checkbox" id="permExcluirRotas" checked>
-                    <span>🗑️ Excluir Rotas</span>
                 </label>
             </div>
         </div>
@@ -1752,10 +1399,6 @@
 
         <div class="backup-stats">
             <div class="backup-stat-card">
-                <span>Rotas</span>
-                <strong id="backupQtdRotas">0</strong>
-            </div>
-            <div class="backup-stat-card">
                 <span>Fila</span>
                 <strong id="backupQtdFila">0</strong>
             </div>
@@ -1767,7 +1410,7 @@
 
         <div class="backup-section">
             <h4>📤 Exportar Backup (.JSON)</h4>
-            <p>Salva rotas, fila de bipagem e perfis de acesso em um arquivo JSON para guardar ou subir em outro banco Firebase.</p>
+            <p>Salva fila de bipagem e perfis de acesso em um arquivo JSON para guardar ou subir em outro banco Firebase.</p>
             <button class="btn-export-json" onclick="exportarBackupJson()">⬇️ Baixar Backup JSON</button>
         </div>
 
@@ -1793,50 +1436,6 @@
 
         <div class="modal-footer">
             <button class="btn-modal-cancel" onclick="fecharModalBackup()">Fechar</button>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Cadastro / Edição -->
-<div id="modalCadastro" class="modal-backdrop" onclick="if(event.target===this) fecharModalCadastro()">
-    <div class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon" id="cadastroModalIcon">➕</div>
-                <h3 id="formTitle">Novo Cadastro</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalCadastro()" title="Fechar">✕</button>
-        </div>
-
-        <input type="hidden" id="editId">
-
-        <div class="form-group" id="grupoEntregadorCombo">
-            <label>Nome do Entregador * <span style="font-size:0.74rem; color:var(--primary);">(digite novo ou escolha na lista)</span></label>
-            <div class="combobox-wrap">
-                <input type="text" id="entregador" class="upper" placeholder="Digite novo nome ou toque para ver cadastrados" autocomplete="off" onfocus="abrirListaEntregadoresCombo()" oninput="aoDigitarEntregadorCombo()">
-                <button type="button" class="btn-toggle-combo" id="btnToggleCombo" onclick="alternarListaEntregadoresCombo(event)" title="Mostrar/ocultar entregadores cadastrados">▼</button>
-            </div>
-            <div class="combobox-dropdown" id="dropdownEntregadores"></div>
-        </div>
-
-        <datalist id="listaEntregadores"></datalist>
-
-        <div class="form-group">
-            <label>Nome da Rua / Avenida *</label>
-            <input type="text" id="rua" class="upper" placeholder="Ex: RUA DAS ACÁCIAS" list="listaRuas" onfocus="fecharListaEntregadoresCombo()">
-            <datalist id="listaRuas"></datalist>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 4px;">
-            <label>Numeração Atendida (Deixe vazio para "TODA A RUA")</label>
-            <input type="text" id="numeracao" class="upper" placeholder="Ex: 100 AO 450 | ou | 12, 34, 90" onfocus="fecharListaEntregadoresCombo()" onkeydown="if(event.key==='Enter') prepararSalvamento()">
-        </div>
-
-        <div id="feedbackMsg" class="feedback-msg"></div>
-
-        <div class="modal-footer">
-            <button class="btn-modal-cancel" onclick="fecharModalCadastro()">Fechar</button>
-            <button class="btn-modal-confirm" id="btnSalvar" onclick="prepararSalvamento()">Salvar Cadastro</button>
         </div>
     </div>
 </div>
@@ -2113,24 +1712,18 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
-    const rotasRef = db.ref('rotas');
     const filaRef = db.ref('fila_bipagem');
     const funcionariosRef = db.ref('funcionarios');
     const masterConfigRef = db.ref('config/master');
-    const indexRotasVisivelRef = db.ref('config/index_rotas_visivel');
 
     const MASTER_LOGIN_PADRAO = "MASTER";
     const MASTER_SENHA_PADRAO = "1234";
     const CHAVE_MASTER_SENHA_LOCAL = "adminMasterSenhaOverride";
 
-    let registros = [];
     let filaItens = [];
     let funcionarios = [];
     let senhaMasterBanco = null;
-    let indexRotasVisivelGlobal = true;
     let usuarioLogado = null;
-    let entregadoresExpandidos = new Set();
-    let erroBancoRotas = false;
     let erroBancoFila = false;
 
     const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
@@ -2157,38 +1750,20 @@
         return MASTER_SENHA_PADRAO;
     }
 
-    function obterPermissoesPadrao(role = 'operador') {
-        if (role === 'master') {
-            return {
-                podeGerarQr: true,
-                podeLimparBipados: true,
-                podeZerarFila: true,
-                podeMarcarPrioridadeFila: true,
-                podeEditarMotoristaFila: true,
-                podeExcluirMotoristaFila: true,
-                podeVerRotasAdmin: true,
-                podeCadastrarRotas: true,
-                podeEditarRotas: true,
-                podeExcluirRotas: true
-            };
-        }
+    function obterPermissoesPadrao() {
         return {
             podeGerarQr: true,
             podeLimparBipados: true,
             podeZerarFila: true,
             podeMarcarPrioridadeFila: true,
             podeEditarMotoristaFila: true,
-            podeExcluirMotoristaFila: true,
-            podeVerRotasAdmin: true,
-            podeCadastrarRotas: true,
-            podeEditarRotas: true,
-            podeExcluirRotas: true
+            podeExcluirMotoristaFila: true
         };
     }
 
     function normalizarPermissoes(rawPerms, role) {
         if (role === 'master') {
-            return obterPermissoesPadrao('master');
+            return obterPermissoesPadrao();
         }
         const p = rawPerms && typeof rawPerms === 'object' ? rawPerms : {};
         return {
@@ -2197,11 +1772,7 @@
             podeZerarFila: p.podeZerarFila !== false,
             podeMarcarPrioridadeFila: p.podeMarcarPrioridadeFila !== false,
             podeEditarMotoristaFila: p.podeEditarMotoristaFila !== false,
-            podeExcluirMotoristaFila: p.podeExcluirMotoristaFila !== false,
-            podeVerRotasAdmin: p.podeVerRotasAdmin !== false,
-            podeCadastrarRotas: p.podeCadastrarRotas !== false,
-            podeEditarRotas: p.podeEditarRotas !== false,
-            podeExcluirRotas: p.podeExcluirRotas !== false
+            podeExcluirMotoristaFila: p.podeExcluirMotoristaFila !== false
         };
     }
 
@@ -2210,55 +1781,6 @@
         if (usuarioLogado.role === 'master' || ehPerfilMasterPrincipal(usuarioLogado)) return true;
         const perms = normalizarPermissoes(usuarioLogado.perms, usuarioLogado.role);
         return Boolean(perms[chave]);
-    }
-
-    function renderizarControleGlobalIndexRotas() {
-        const btn = document.getElementById('btnToggleIndexRotasGlobal');
-        const txt = document.getElementById('statusIndexRotasTexto');
-        if (!btn || !txt) return;
-
-        if (indexRotasVisivelGlobal) {
-            btn.className = 'btn-toggle-index-rotas visivel';
-            btn.innerText = '👁️ Visível no Index';
-            txt.innerText = 'Todos que abrirem o index.html veem a aba Rotas.';
-        } else {
-            btn.className = 'btn-toggle-index-rotas oculto';
-            btn.innerText = '🙈 Oculto no Index';
-            txt.innerText = 'Aba Rotas oculta de modo geral para todos no index.html.';
-        }
-    }
-
-    async function alternarVisibilidadeIndexRotasGlobal() {
-        if (!usuarioLogado || usuarioLogado.role !== 'master') return;
-        const novoEstado = !indexRotasVisivelGlobal;
-        indexRotasVisivelGlobal = novoEstado;
-        renderizarControleGlobalIndexRotas();
-        try {
-            await indexRotasVisivelRef.set(novoEstado);
-        } catch (err) {
-            console.error('Erro ao atualizar visibilidade da aba Rotas no index:', err);
-        }
-    }
-
-    function aplicarVisibilidadeAbasAdmin() {
-        const barraAbas = document.getElementById('barraAbasAdmin');
-        const btnTabLista = document.getElementById('btnTabLista');
-        const abaLista = document.getElementById('abaLista');
-        const podeVerRotas = usuarioLogado ? temPermissao('podeVerRotasAdmin') : true;
-
-        if (barraAbas) {
-            barraAbas.classList.toggle('rotas-oculta', !podeVerRotas);
-        }
-        if (btnTabLista) {
-            btnTabLista.style.display = podeVerRotas ? 'flex' : 'none';
-        }
-        if (!podeVerRotas && usuarioLogado) {
-            if (abaLista && abaLista.classList.contains('ativa')) {
-                trocarAba('fila', true);
-            } else {
-                sessionStorage.setItem(CHAVE_ABA_ATIVA, 'fila');
-            }
-        }
     }
 
     function obterDataHojeIso(dataObj = new Date()) {
@@ -2586,7 +2108,7 @@
                 login: MASTER_LOGIN_PADRAO,
                 nome: MASTER_LOGIN_PADRAO,
                 role: 'master',
-                perms: obterPermissoesPadrao('master')
+                perms: obterPermissoesPadrao()
             };
         }
 
@@ -2618,7 +2140,7 @@
             usuarioLogado.login = MASTER_LOGIN_PADRAO;
             usuarioLogado.nome = MASTER_LOGIN_PADRAO;
             usuarioLogado.role = 'master';
-            usuarioLogado.perms = obterPermissoesPadrao('master');
+            usuarioLogado.perms = obterPermissoesPadrao();
             return;
         }
         const atualizado = funcionarios.find(f =>
@@ -2663,7 +2185,6 @@
         const badgeEl = document.getElementById('sessaoBadgePerfil');
         const btnGear = document.getElementById('btnEngrenagemAjustes');
         const btnQr = document.getElementById('btnQrDiario');
-        const btnNovoCad = document.getElementById('btnNovoCadastroTopo');
 
         if (!usuarioLogado) {
             barra.style.display = 'none';
@@ -2695,20 +2216,13 @@
         if (btnQr) {
             btnQr.style.display = temPermissao('podeGerarQr') ? 'inline-flex' : 'none';
         }
-        if (btnNovoCad) {
-            btnNovoCad.style.display = temPermissao('podeCadastrarRotas') ? 'flex' : 'none';
-        }
-
-        aplicarVisibilidadeAbasAdmin();
     }
 
     function mostrarPainelLogado() {
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appScreen').style.display = 'block';
         aplicarPermissoesSessao();
-        const abaInicial = temPermissao('podeVerRotasAdmin') ? obterAbaSalva() : 'fila';
-        trocarAba(abaInicial, false);
-        renderizarLista();
+        trocarAba('fila', false);
         renderizarFila();
     }
 
@@ -2919,11 +2433,7 @@
         'permZerarFila',
         'permMarcarPrioridadeFila',
         'permEditarMotoristaFila',
-        'permExcluirMotoristaFila',
-        'permVerRotasAdmin',
-        'permCadastrarRotas',
-        'permEditarRotas',
-        'permExcluirRotas'
+        'permExcluirMotoristaFila'
     ];
 
     function aoMudarCheckboxMasterFunc() {
@@ -2975,7 +2485,6 @@
 
     function abrirModalFuncionarios() {
         if (!usuarioLogado || usuarioLogado.role !== 'master') return;
-        renderizarControleGlobalIndexRotas();
         renderizarListaFuncionarios();
         document.getElementById('modalFuncionarios').classList.add('aberto');
     }
@@ -3005,10 +2514,6 @@
         document.getElementById('permMarcarPrioridadeFila').checked = perms.podeMarcarPrioridadeFila;
         document.getElementById('permEditarMotoristaFila').checked = perms.podeEditarMotoristaFila;
         document.getElementById('permExcluirMotoristaFila').checked = perms.podeExcluirMotoristaFila;
-        document.getElementById('permVerRotasAdmin').checked = perms.podeVerRotasAdmin;
-        document.getElementById('permCadastrarRotas').checked = perms.podeCadastrarRotas;
-        document.getElementById('permEditarRotas').checked = perms.podeEditarRotas;
-        document.getElementById('permExcluirRotas').checked = perms.podeExcluirRotas;
         aoMudarCheckboxMasterFunc();
 
         document.getElementById('funcFormIcon').innerText = '✏️';
@@ -3055,18 +2560,14 @@
 
         const roleFinal = promoverMaster ? 'master' : 'operador';
         const permsFinal = promoverMaster
-            ? obterPermissoesPadrao('master')
+            ? obterPermissoesPadrao()
             : {
                 podeGerarQr: document.getElementById('permGerarQr').checked,
                 podeLimparBipados: document.getElementById('permLimparBipados').checked,
                 podeZerarFila: document.getElementById('permZerarFila').checked,
                 podeMarcarPrioridadeFila: document.getElementById('permMarcarPrioridadeFila').checked,
                 podeEditarMotoristaFila: document.getElementById('permEditarMotoristaFila').checked,
-                podeExcluirMotoristaFila: document.getElementById('permExcluirMotoristaFila').checked,
-                podeVerRotasAdmin: document.getElementById('permVerRotasAdmin').checked,
-                podeCadastrarRotas: document.getElementById('permCadastrarRotas').checked,
-                podeEditarRotas: document.getElementById('permEditarRotas').checked,
-                podeExcluirRotas: document.getElementById('permExcluirRotas').checked
+                podeExcluirMotoristaFila: document.getElementById('permExcluirMotoristaFila').checked
             };
 
         const payload = {
@@ -3143,16 +2644,14 @@
         container.innerHTML = ordenados.map(f => {
             const ativo = f.ativo !== false;
             const isMasterFunc = f.role === 'master';
-            const perms = normalizarPermissoes(f.perms, f.role);
             const nomeExibicao = f.login || f.nome || '';
             const nomeEscapado = nomeExibicao.replace(/'/g, "\\'");
-            const infoRotasAdmin = perms.podeVerRotasAdmin ? 'Aba Rotas: Visível' : 'Aba Rotas: Oculta';
 
             return `
                 <div class="func-item-card">
                     <div class="func-item-info">
                         <strong>${nomeExibicao} ${isMasterFunc ? '👑' : ''}</strong>
-                        <span>Senha: <strong>${f.senha}</strong> · ${infoRotasAdmin}</span>
+                        <span>Senha: <strong>${f.senha}</strong></span>
                         <span class="${ativo ? '' : 'func-status-inativo'}">${ativo ? '● Ativo' : '● Inativo / Bloqueado'}</span>
                     </div>
                     <div class="item-actions">
@@ -3164,49 +2663,13 @@
         }).join('');
     }
 
-    function obterAbaSalva() {
-        const salva = sessionStorage.getItem(CHAVE_ABA_ATIVA);
-        if (salva === 'lista' && temPermissao('podeVerRotasAdmin')) {
-            return 'lista';
-        }
-        return 'fila';
-    }
-
     function trocarAba(aba, persistir = true) {
-        let abaValida = aba === 'lista' ? 'lista' : 'fila';
-        if (abaValida === 'lista' && usuarioLogado && !temPermissao('podeVerRotasAdmin')) {
-            abaValida = 'fila';
-            persistir = false;
-        }
-
         if (persistir) {
-            sessionStorage.setItem(CHAVE_ABA_ATIVA, abaValida);
+            sessionStorage.setItem(CHAVE_ABA_ATIVA, 'fila');
         }
-
-        document.getElementById('btnTabLista').classList.remove('ativa');
-        document.getElementById('btnTabFila').classList.remove('ativa');
-
-        document.getElementById('abaLista').classList.remove('ativa');
-        document.getElementById('abaFila').classList.remove('ativa');
-
-        if (abaValida === 'lista') {
-            document.getElementById('btnTabLista').classList.add('ativa');
-            document.getElementById('abaLista').classList.add('ativa');
-            renderizarLista();
-        } else {
-            document.getElementById('btnTabFila').classList.add('ativa');
-            document.getElementById('abaFila').classList.add('ativa');
-            renderizarFila();
-        }
-    }
-
-    function mostrarFeedback(texto) {
-        const el = document.getElementById('feedbackMsg');
-        el.innerText = texto;
-        el.style.display = 'block';
-        setTimeout(() => {
-            el.style.display = 'none';
-        }, 2600);
+        document.getElementById('btnTabFila').classList.add('ativa');
+        document.getElementById('abaFila').classList.add('ativa');
+        renderizarFila();
     }
 
     document.querySelectorAll('input.upper').forEach(input => {
@@ -3223,12 +2686,6 @@
         if (val && typeof val === 'object' && val.senha) {
             senhaMasterBanco = String(val.senha).trim();
         }
-    });
-
-    indexRotasVisivelRef.on('value', (snapshot) => {
-        const val = snapshot.val();
-        indexRotasVisivelGlobal = val === null || val === undefined ? true : Boolean(val);
-        renderizarControleGlobalIndexRotas();
     });
 
     funcionariosRef.on('value', (snapshot) => {
@@ -3254,50 +2711,11 @@
         atualizarResumoBackup();
         if (usuarioLogado) {
             aplicarPermissoesSessao();
-            renderizarLista();
             renderizarFila();
         }
         if (document.getElementById('modalFuncionarios').classList.contains('aberto')) {
             renderizarListaFuncionarios();
         }
-    });
-
-    rotasRef.on('value', (snapshot) => {
-        erroBancoRotas = false;
-        registros = [];
-        const data = snapshot.val();
-        const entregadoresUnicos = new Set();
-        const ruasUnicas = new Set();
-
-        if (data && typeof data === 'object') {
-            Object.keys(data).forEach(id => {
-                const raw = data[id];
-                if (!raw || typeof raw !== 'object') return;
-                const item = {
-                    id,
-                    entregador: String(raw.entregador || "").toUpperCase().trim(),
-                    rua: String(raw.rua || "").toUpperCase().trim(),
-                    numeracao: String(raw.numeracao || "TODA A RUA").toUpperCase().trim()
-                };
-                if (item.entregador || item.rua) {
-                    registros.push(item);
-                    if (item.entregador) entregadoresUnicos.add(item.entregador);
-                    if (item.rua) ruasUnicas.add(item.rua);
-                }
-            });
-        }
-
-        document.getElementById('badgeTotalEntregadores').innerText = `(${entregadoresUnicos.size})`;
-        document.getElementById('listaEntregadores').innerHTML = [...entregadoresUnicos].sort().map(e => `<option value="${e}">`).join('');
-        document.getElementById('listaRuas').innerHTML = [...ruasUnicas].sort().map(r => `<option value="${r}">`).join('');
-
-        renderizarOpcoesEntregadoresCombo(document.getElementById('entregador').value);
-        atualizarResumoBackup();
-        renderizarLista();
-    }, (err) => {
-        erroBancoRotas = true;
-        console.error('Erro ao ler rotas:', err);
-        renderizarLista();
     });
 
     filaRef.on('value', (snapshot) => {
@@ -3352,203 +2770,9 @@
 
     inicializarLogin();
 
-    function obterListaEntregadoresComContagem() {
-        const mapa = new Map();
-        registros.forEach(r => {
-            if (!r.entregador) return;
-            mapa.set(r.entregador, (mapa.get(r.entregador) || 0) + 1);
-        });
-        return [...mapa.entries()]
-            .sort((a, b) => a[0].localeCompare(b[0]))
-            .map(([nome, qtd]) => ({ nome, qtd }));
-    }
-
-    function renderizarOpcoesEntregadoresCombo(filtroTexto = '') {
-        const dropdown = document.getElementById('dropdownEntregadores');
-        if (!dropdown) return;
-
-        const termo = normalizar(filtroTexto);
-        const lista = obterListaEntregadoresComContagem().filter(item =>
-            !termo || normalizar(item.nome).includes(termo)
-        );
-
-        let html = `<div class="combobox-header">Entregadores cadastrados (toque para adicionar nova rua)</div>`;
-
-        if (lista.length === 0) {
-            html += `<div class="combobox-empty">Nenhum entregador encontrado. Digite para cadastrar como novo.</div>`;
-        } else {
-            html += lista.map(item => {
-                const nomeEscapado = item.nome.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                const atual = document.getElementById('entregador').value.toUpperCase().trim();
-                const destaque = atual && normalizar(atual) === normalizar(item.nome) ? 'destaque' : '';
-                return `
-                    <div class="combobox-option ${destaque}" onmousedown="event.preventDefault(); selecionarEntregadorCombo('${nomeEscapado}')">
-                        <span>🚚 ${item.nome}</span>
-                        <span class="combobox-badge">${item.qtd} ${item.qtd === 1 ? 'rua' : 'ruas'}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        dropdown.innerHTML = html;
-    }
-
-    function abrirListaEntregadoresCombo() {
-        const inputEnt = document.getElementById('entregador');
-        if (inputEnt.readOnly) return;
-        renderizarOpcoesEntregadoresCombo(inputEnt.value);
-        document.getElementById('dropdownEntregadores').classList.add('aberto');
-        document.getElementById('btnToggleCombo').classList.add('aberto');
-    }
-
-    function fecharListaEntregadoresCombo() {
-        const dropdown = document.getElementById('dropdownEntregadores');
-        const btn = document.getElementById('btnToggleCombo');
-        if (dropdown) dropdown.classList.remove('aberto');
-        if (btn) btn.classList.remove('aberto');
-    }
-
-    function alternarListaEntregadoresCombo(event) {
-        event.stopPropagation();
-        const inputEnt = document.getElementById('entregador');
-        if (inputEnt.readOnly) return;
-        const dropdown = document.getElementById('dropdownEntregadores');
-        if (dropdown.classList.contains('aberto')) {
-            fecharListaEntregadoresCombo();
-        } else {
-            inputEnt.focus();
-            abrirListaEntregadoresCombo();
-        }
-    }
-
-    function aoDigitarEntregadorCombo() {
-        const inputEnt = document.getElementById('entregador');
-        if (inputEnt.readOnly) return;
-        renderizarOpcoesEntregadoresCombo(inputEnt.value);
-        document.getElementById('dropdownEntregadores').classList.add('aberto');
-        document.getElementById('btnToggleCombo').classList.add('aberto');
-    }
-
-    function selecionarEntregadorCombo(nomeEntregador) {
-        const inputEnt = document.getElementById('entregador');
-        inputEnt.value = nomeEntregador;
-        fecharListaEntregadoresCombo();
-        document.getElementById('rua').focus();
-    }
-
-    document.addEventListener('click', (e) => {
-        const grupo = document.getElementById('grupoEntregadorCombo');
-        if (grupo && !grupo.contains(e.target)) {
-            fecharListaEntregadoresCombo();
-        }
-    });
-
-    async function abrirModalCadastro(opcoes = null) {
-        const isEdit = Boolean(opcoes && opcoes.itemEdicao);
-        if (isEdit && !temPermissao('podeEditarRotas')) {
-            await abrirPopup({
-                tipo: 'warning',
-                icone: '🔒',
-                titulo: 'Função Desabilitada',
-                mensagem: 'Seu login não tem permissão para <strong>Editar Rotas</strong>.',
-                textoConfirmar: 'Entendi',
-                somenteOk: true
-            });
-            return;
-        }
-        if (!isEdit && !temPermissao('podeCadastrarRotas')) {
-            await abrirPopup({
-                tipo: 'warning',
-                icone: '🔒',
-                titulo: 'Função Desabilitada',
-                mensagem: 'Seu login não tem permissão para <strong>Cadastrar Rotas</strong>.',
-                textoConfirmar: 'Entendi',
-                somenteOk: true
-            });
-            return;
-        }
-
-        document.getElementById('feedbackMsg').style.display = 'none';
-        fecharListaEntregadoresCombo();
-
-        const inputEnt = document.getElementById('entregador');
-        const btnToggle = document.getElementById('btnToggleCombo');
-
-        if (opcoes && opcoes.itemEdicao) {
-            const itemEdicao = opcoes.itemEdicao;
-            document.getElementById('editId').value = itemEdicao.id;
-            inputEnt.value = itemEdicao.entregador;
-            inputEnt.readOnly = false;
-            btnToggle.style.display = 'flex';
-            document.getElementById('rua').value = itemEdicao.rua;
-            document.getElementById('numeracao').value = itemEdicao.numeracao === "TODA A RUA" ? "" : itemEdicao.numeracao;
-
-            document.getElementById('cadastroModalIcon').innerText = "✏️";
-            document.getElementById('formTitle').innerText = "Editando Cadastro";
-            document.getElementById('btnSalvar').innerText = "Atualizar";
-
-            document.getElementById('modalCadastro').classList.add('aberto');
-            setTimeout(() => document.getElementById('numeracao').focus(), 50);
-            return;
-        }
-
-        if (opcoes && opcoes.entregadorPredefinido) {
-            document.getElementById('editId').value = '';
-            inputEnt.value = opcoes.entregadorPredefinido.toUpperCase().trim();
-            inputEnt.readOnly = true;
-            btnToggle.style.display = 'none';
-            document.getElementById('rua').value = '';
-            document.getElementById('numeracao').value = '';
-
-            document.getElementById('cadastroModalIcon').innerText = "🛣️";
-            document.getElementById('formTitle').innerText = `Nova Rua — ${inputEnt.value}`;
-            document.getElementById('btnSalvar').innerText = "Adicionar Rua";
-
-            document.getElementById('modalCadastro').classList.add('aberto');
-            setTimeout(() => document.getElementById('rua').focus(), 50);
-            return;
-        }
-
-        document.getElementById('editId').value = '';
-        inputEnt.value = '';
-        inputEnt.readOnly = false;
-        btnToggle.style.display = 'flex';
-        document.getElementById('rua').value = '';
-        document.getElementById('numeracao').value = '';
-
-        document.getElementById('cadastroModalIcon').innerText = "➕";
-        document.getElementById('formTitle').innerText = "Cadastro / Nova Rua";
-        document.getElementById('btnSalvar').innerText = "Salvar Cadastro";
-
-        document.getElementById('modalCadastro').classList.add('aberto');
-        setTimeout(() => {
-            inputEnt.focus();
-            abrirListaEntregadoresCombo();
-        }, 60);
-    }
-
-    function abrirModalNovaRuaParaEntregador(nomeEntregador) {
-        abrirModalCadastro({ entregadorPredefinido: nomeEntregador, adicionarNovaRua: true });
-    }
-
-    function fecharModalCadastro() {
-        fecharListaEntregadoresCombo();
-        document.getElementById('modalCadastro').classList.remove('aberto');
-        document.getElementById('editId').value = '';
-        const inputEnt = document.getElementById('entregador');
-        inputEnt.value = '';
-        inputEnt.readOnly = false;
-        document.getElementById('btnToggleCombo').style.display = 'flex';
-        document.getElementById('rua').value = '';
-        document.getElementById('numeracao').value = '';
-        document.getElementById('feedbackMsg').style.display = 'none';
-    }
-
     function atualizarResumoBackup() {
-        const elRotas = document.getElementById('backupQtdRotas');
         const elFila = document.getElementById('backupQtdFila');
         const elFunc = document.getElementById('backupQtdFunc');
-        if (elRotas) elRotas.innerText = registros.length;
         if (elFila) elFila.innerText = filaItens.length;
         if (elFunc) elFunc.innerText = funcionarios.filter(f => !ehPerfilMasterPrincipal(f)).length;
     }
@@ -3579,11 +2803,9 @@
 
     async function exportarBackupJson() {
         try {
-            const [snapRotas, snapFila, snapFunc, snapIndexVis] = await Promise.all([
-                rotasRef.once('value'),
+            const [snapFila, snapFunc] = await Promise.all([
                 filaRef.once('value'),
-                funcionariosRef.once('value'),
-                indexRotasVisivelRef.once('value')
+                funcionariosRef.once('value')
             ]);
 
             const rawFunc = snapFunc.val() || {};
@@ -3595,15 +2817,13 @@
             });
 
             const payload = {
-                sistema: 'rota-entregadores-admin',
-                versao: 2,
+                sistema: 'bipagem-admin',
+                versao: 3,
                 exportadoEm: new Date().toISOString(),
                 bancoOrigem: firebaseConfig.databaseURL,
                 dados: {
-                    rotas: snapRotas.val() || {},
                     fila_bipagem: snapFila.val() || {},
-                    funcionarios: funcFiltrados,
-                    index_rotas_visivel: snapIndexVis.val() === null || snapIndexVis.val() === undefined ? true : Boolean(snapIndexVis.val())
+                    funcionarios: funcFiltrados
                 }
             };
 
@@ -3613,7 +2833,7 @@
 
             const agora = new Date();
             const pad = (n) => String(n).padStart(2, '0');
-            const nomeArquivo = `backup-rotas-${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}_${pad(agora.getHours())}-${pad(agora.getMinutes())}.json`;
+            const nomeArquivo = `backup-bipagem-${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}_${pad(agora.getHours())}-${pad(agora.getMinutes())}.json`;
 
             const link = document.createElement('a');
             link.href = url;
@@ -3623,10 +2843,9 @@
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-            const qtdRotas = Object.keys(payload.dados.rotas).length;
             const qtdFila = Object.keys(payload.dados.fila_bipagem).length;
             const qtdFunc = Object.keys(payload.dados.funcionarios).length;
-            setStatusBackup(`✓ Exportado (${qtdRotas} rotas, ${qtdFila} fila, ${qtdFunc} Perfis): ${nomeArquivo}`, 'ok');
+            setStatusBackup(`✓ Exportado (${qtdFila} fila, ${qtdFunc} Perfis): ${nomeArquivo}`, 'ok');
         } catch (err) {
             setStatusBackup(`✕ Erro ao exportar: ${err.message || err}`, 'erro');
         }
@@ -3637,19 +2856,15 @@
 
         if (parsed.dados && typeof parsed.dados === 'object') {
             return {
-                rotas: parsed.dados.rotas && typeof parsed.dados.rotas === 'object' ? parsed.dados.rotas : {},
                 fila_bipagem: parsed.dados.fila_bipagem && typeof parsed.dados.fila_bipagem === 'object' ? parsed.dados.fila_bipagem : {},
-                funcionarios: parsed.dados.funcionarios && typeof parsed.dados.funcionarios === 'object' ? parsed.dados.funcionarios : {},
-                index_rotas_visivel: parsed.dados.index_rotas_visivel
+                funcionarios: parsed.dados.funcionarios && typeof parsed.dados.funcionarios === 'object' ? parsed.dados.funcionarios : {}
             };
         }
 
-        if (parsed.rotas || parsed.fila_bipagem || parsed.funcionarios) {
+        if (parsed.fila_bipagem || parsed.funcionarios) {
             return {
-                rotas: parsed.rotas && typeof parsed.rotas === 'object' ? parsed.rotas : {},
                 fila_bipagem: parsed.fila_bipagem && typeof parsed.fila_bipagem === 'object' ? parsed.fila_bipagem : {},
-                funcionarios: parsed.funcionarios && typeof parsed.funcionarios === 'object' ? parsed.funcionarios : {},
-                index_rotas_visivel: parsed.index_rotas_visivel
+                funcionarios: parsed.funcionarios && typeof parsed.funcionarios === 'object' ? parsed.funcionarios : {}
             };
         }
 
@@ -3666,7 +2881,7 @@
             const estrutura = extrairEstruturaBackup(parsed);
 
             if (!estrutura) {
-                setStatusBackup('✕ Arquivo JSON inválido ou sem dados de rotas/fila.', 'erro');
+                setStatusBackup('✕ Arquivo JSON inválido ou sem dados de fila/perfis.', 'erro');
                 event.target.value = '';
                 return;
             }
@@ -3681,19 +2896,18 @@
                 }
             });
 
-            const qtdRotas = Object.keys(estrutura.rotas).length;
             const qtdFila = Object.keys(estrutura.fila_bipagem).length;
             const qtdFunc = Object.keys(funcLimpos).length;
 
             const avisoModo = modo === 'replace'
-                ? '<strong>ATENÇÃO:</strong> Os dados atuais de <strong>rotas</strong>, <strong>fila_bipagem</strong> e <strong>Perfis</strong> no banco conectado serão <strong>substituídos</strong> pelos do arquivo.'
+                ? '<strong>ATENÇÃO:</strong> Os dados atuais de <strong>fila_bipagem</strong> e <strong>Perfis</strong> no banco conectado serão <strong>substituídos</strong> pelos do arquivo.'
                 : 'Os registros do arquivo serão <strong>mesclados/atualizados</strong> no banco conectado.';
 
             const confirmado = await abrirPopup({
                 tipo: modo === 'replace' ? 'warning' : 'info',
                 icone: '📥',
                 titulo: 'Confirmar Importação',
-                mensagem: `Importar backup com <strong>${qtdRotas} rotas</strong>, <strong>${qtdFila} itens de fila</strong> e <strong>${qtdFunc} Perfis</strong>?<br><br>${avisoModo}`,
+                mensagem: `Importar backup com <strong>${qtdFila} itens de fila</strong> e <strong>${qtdFunc} Perfis</strong>?<br><br>${avisoModo}`,
                 textoConfirmar: modo === 'replace' ? 'Substituir e Importar' : 'Importar Dados',
                 textoCancelar: 'Cancelar'
             });
@@ -3704,611 +2918,29 @@
             }
 
             if (modo === 'replace') {
-                const payloadReplace = {
-                    rotas: Object.keys(estrutura.rotas).length > 0 ? estrutura.rotas : null,
+                await db.ref().update({
                     fila_bipagem: Object.keys(estrutura.fila_bipagem).length > 0 ? estrutura.fila_bipagem : null,
                     funcionarios: Object.keys(funcLimpos).length > 0 ? funcLimpos : null
-                };
-                if (typeof estrutura.index_rotas_visivel === 'boolean') {
-                    payloadReplace['config/index_rotas_visivel'] = estrutura.index_rotas_visivel;
-                }
-                await db.ref().update(payloadReplace);
+                });
             } else {
                 const updates = {};
-                Object.entries(estrutura.rotas).forEach(([k, v]) => {
-                    if (v && typeof v === 'object') updates[`rotas/${k}`] = v;
-                });
                 Object.entries(estrutura.fila_bipagem).forEach(([k, v]) => {
                     if (v && typeof v === 'object') updates[`fila_bipagem/${k}`] = v;
                 });
                 Object.entries(funcLimpos).forEach(([k, v]) => {
                     if (v && typeof v === 'object') updates[`funcionarios/${k}`] = v;
                 });
-                if (typeof estrutura.index_rotas_visivel === 'boolean') {
-                    updates['config/index_rotas_visivel'] = estrutura.index_rotas_visivel;
-                }
                 if (Object.keys(updates).length > 0) {
                     await db.ref().update(updates);
                 }
             }
 
-            setStatusBackup(`✓ Importado com sucesso (${qtdRotas} rotas, ${qtdFila} fila, ${qtdFunc} Perfis)!`, 'ok');
+            setStatusBackup(`✓ Importado com sucesso (${qtdFila} fila, ${qtdFunc} Perfis)!`, 'ok');
         } catch (err) {
             setStatusBackup(`✕ Falha ao ler/importar JSON: ${err.message || err}`, 'erro');
         } finally {
             event.target.value = '';
         }
-    }
-
-    function extrairFaixasENumeros(regraTexto) {
-        const regra = normalizar(regraTexto);
-        const faixas = [];
-        const avulsos = new Set();
-
-        if (!regra || regra.includes("TODA")) {
-            return { todaRua: true, faixas, avulsos };
-        }
-
-        const regexFaixa = /(\d+)\s*(?:AO|A|ATE|-)\s*(\d+)/g;
-        let m;
-        while ((m = regexFaixa.exec(regra)) !== null) {
-            const n1 = parseInt(m[1], 10);
-            const n2 = parseInt(m[2], 10);
-            faixas.push({ min: Math.min(n1, n2), max: Math.max(n1, n2) });
-        }
-
-        const semFaixas = regra.replace(/(\d+)\s*(?:AO|A|ATE|-)\s*(\d+)/g, " ");
-        const nums = semFaixas.match(/\d+/g);
-        if (nums) {
-            nums.forEach(n => avulsos.add(parseInt(n, 10)));
-        }
-
-        return { todaRua: false, faixas, avulsos };
-    }
-
-    function mesclarNumeracaoMesmoMotorista(numeracaoExistente, numeracaoNova) {
-        const atual = (numeracaoExistente || "TODA A RUA").toUpperCase().trim();
-        const nova = (numeracaoNova || "TODA A RUA").toUpperCase().trim();
-
-        if (normalizar(atual).includes("TODA") || normalizar(nova).includes("TODA")) {
-            return "TODA A RUA";
-        }
-
-        const partes = [];
-        const vistas = new Set();
-
-        [atual, nova].forEach(bloco => {
-            bloco.split(",").forEach(trecho => {
-                const limpo = trecho.trim();
-                const chave = normalizar(limpo).replace(/\s+/g, " ");
-                if (chave && !vistas.has(chave)) {
-                    vistas.add(chave);
-                    partes.push(limpo);
-                }
-            });
-        });
-
-        return partes.join(", ") || "TODA A RUA";
-    }
-
-    function buscarRegistroMesmoMotoristaRua(editId, entregador, rua) {
-        const entNorm = normalizar(entregador);
-        const ruaNorm = normalizar(rua);
-
-        return registros.find(item => {
-            if (editId && item.id === editId) return false;
-            return normalizar(item.entregador) === entNorm && normalizar(item.rua) === ruaNorm;
-        });
-    }
-
-    function haSobreposicaoNumerica(regraA, regraB) {
-        const a = extrairFaixasENumeros(regraA);
-        const b = extrairFaixasENumeros(regraB);
-
-        if (a.todaRua || b.todaRua) return true;
-
-        const aSemNum = a.faixas.length === 0 && a.avulsos.size === 0;
-        const bSemNum = b.faixas.length === 0 && b.avulsos.size === 0;
-        if (aSemNum && bSemNum) return true;
-
-        for (const fA of a.faixas) {
-            for (const fB of b.faixas) {
-                if (fA.min <= fB.max && fB.min <= fA.max) return true;
-            }
-            for (const avB of b.avulsos) {
-                if (avB >= fA.min && avB <= fA.max) return true;
-            }
-        }
-
-        for (const fB of b.faixas) {
-            for (const avA of a.avulsos) {
-                if (avA >= fB.min && avA <= fB.max) return true;
-            }
-        }
-
-        for (const avA of a.avulsos) {
-            if (b.avulsos.has(avA)) return true;
-        }
-
-        return false;
-    }
-
-    function numeroPertenceARegraNova(numero, regraNovaObj) {
-        if (regraNovaObj.todaRua) return true;
-        if (regraNovaObj.avulsos.has(numero)) return true;
-        for (const f of regraNovaObj.faixas) {
-            if (numero >= f.min && numero <= f.max) return true;
-        }
-        return false;
-    }
-
-    function calcularAjusteConflito(registroAntigo, numeracaoNova) {
-        const antigo = extrairFaixasENumeros(registroAntigo.numeracao);
-        const novo = extrairFaixasENumeros(numeracaoNova);
-
-        if (novo.todaRua || (novo.faixas.length === 0 && novo.avulsos.size === 0)) {
-            return { tipo: 'remover', novaNumeracao: null };
-        }
-
-        if (antigo.todaRua || (antigo.faixas.length === 0 && antigo.avulsos.size === 0)) {
-            return { tipo: 'remover', novaNumeracao: null };
-        }
-
-        const faixasRestantes = [];
-        for (const f of antigo.faixas) {
-            let segmentos = [{ min: f.min, max: f.max }];
-
-            for (const nF of novo.faixas) {
-                const proximo = [];
-                for (const seg of segmentos) {
-                    if (nF.max < seg.min || nF.min > seg.max) {
-                        proximo.push(seg);
-                    } else {
-                        if (nF.min > seg.min) {
-                            proximo.push({ min: seg.min, max: nF.min - 1 });
-                        }
-                        if (nF.max < seg.max) {
-                            proximo.push({ min: nF.max + 1, max: seg.max });
-                        }
-                    }
-                }
-                segmentos = proximo;
-            }
-
-            for (const av of novo.avulsos) {
-                const proximo = [];
-                for (const seg of segmentos) {
-                    if (av < seg.min || av > seg.max) {
-                        proximo.push(seg);
-                    } else {
-                        if (av > seg.min) {
-                            proximo.push({ min: seg.min, max: av - 1 });
-                        }
-                        if (av < seg.max) {
-                            proximo.push({ min: av + 1, max: seg.max });
-                        }
-                    }
-                }
-                segmentos = proximo;
-            }
-
-            faixasRestantes.push(...segmentos);
-        }
-
-        const avulsosRestantes = [...antigo.avulsos].filter(av => !numeroPertenceARegraNova(av, novo));
-
-        const partesFormatadas = [];
-        faixasRestantes.forEach(f => {
-            if (f.min === f.max) {
-                partesFormatadas.push(`${f.min}`);
-            } else {
-                partesFormatadas.push(`${f.min} AO ${f.max}`);
-            }
-        });
-        avulsosRestantes.sort((a, b) => a - b).forEach(n => {
-            partesFormatadas.push(`${n}`);
-        });
-
-        if (partesFormatadas.length === 0) {
-            return { tipo: 'remover', novaNumeracao: null };
-        }
-
-        return {
-            tipo: 'atualizar',
-            novaNumeracao: partesFormatadas.join(', ')
-        };
-    }
-
-    function buscarConflitosOutroMotorista(editId, entregadorNovo, ruaNova, numeracaoNova) {
-        const ruaNorm = normalizar(ruaNova);
-        const entNovoNorm = normalizar(entregadorNovo);
-
-        return registros
-            .filter(item => {
-                if (editId && item.id === editId) return false;
-                if (normalizar(item.entregador) === entNovoNorm) return false;
-                if (normalizar(item.rua) !== ruaNorm) return false;
-                return haSobreposicaoNumerica(item.numeracao, numeracaoNova);
-            })
-            .map(item => ({
-                ...item,
-                acao: calcularAjusteConflito(item, numeracaoNova)
-            }));
-    }
-
-    async function prepararSalvamento() {
-        const id = document.getElementById('editId').value;
-        if (id && !temPermissao('podeEditarRotas')) return;
-        if (!id && !temPermissao('podeCadastrarRotas')) return;
-
-        const entregador = document.getElementById('entregador').value.toUpperCase().trim();
-        const rua = document.getElementById('rua').value.toUpperCase().trim();
-        let numeracao = document.getElementById('numeracao').value.toUpperCase().trim();
-
-        if (!entregador || !rua) {
-            await abrirPopup({
-                tipo: 'warning',
-                icone: '📝',
-                titulo: 'Campos Obrigatórios',
-                mensagem: 'Preencha o <strong>Nome do Entregador</strong> e o <strong>Nome da Rua / Avenida</strong> antes de salvar.',
-                textoConfirmar: 'Entendi',
-                somenteOk: true
-            });
-            return;
-        }
-
-        if (!numeracao) numeracao = "TODA A RUA";
-
-        const registroExistenteMesmoMotorista = buscarRegistroMesmoMotoristaRua(id, entregador, rua);
-        const numeracaoFinal = registroExistenteMesmoMotorista
-            ? mesclarNumeracaoMesmoMotorista(registroExistenteMesmoMotorista.numeracao, numeracao)
-            : numeracao;
-
-        const conflitos = buscarConflitosOutroMotorista(id, entregador, rua, numeracaoFinal);
-
-        const dadosSalvar = {
-            id,
-            entregador,
-            rua,
-            numeracao: numeracaoFinal,
-            registroExistenteId: registroExistenteMesmoMotorista ? registroExistenteMesmoMotorista.id : null,
-            conflitos
-        };
-
-        if (conflitos.length > 0) {
-            const detalhesConflitos = conflitos.map(c => {
-                const resumoAcao = c.acao.tipo === 'atualizar'
-                    ? `<p>Será ajustado para: <strong>${c.acao.novaNumeracao}</strong></p>`
-                    : `<p>Será removido de: <strong>${c.entregador}</strong></p>`;
-
-                return `
-                    <div class="modal-highlight-box">
-                        <p>Motorista atual: <strong>🚚 ${c.entregador}</strong></p>
-                        <p>Endereço: <strong>${c.rua}</strong></p>
-                        <p>Numeração atual: <strong>${c.numeracao}</strong></p>
-                        ${resumoAcao}
-                    </div>
-                `;
-            }).join('');
-
-            const confirmado = await abrirPopup({
-                tipo: 'warning',
-                icone: '⚠️',
-                titulo: 'Endereço Já Cadastrado',
-                mensagem: `O endereço <strong>${rua}</strong> (<strong>${numeracaoFinal}</strong>) já está cadastrado para outro motorista:
-                    ${detalhesConflitos}
-                    Deseja confirmar a alteração para <strong>${entregador}</strong>?`,
-                textoConfirmar: 'Confirmar Alteração',
-                textoCancelar: 'Cancelar'
-            });
-
-            if (!confirmado) return;
-        }
-
-        executarSalvamento(dadosSalvar);
-    }
-
-    function executarSalvamento({ id, entregador, rua, numeracao, registroExistenteId, conflitos }) {
-        const payload = { entregador, rua, numeracao };
-
-        const alvoId = id || registroExistenteId;
-        const foiAtualizacaoExistente = Boolean(alvoId);
-
-        const operacaoPrincipal = alvoId
-            ? rotasRef.child(alvoId).update(payload)
-            : rotasRef.push(payload);
-
-        operacaoPrincipal.then(() => {
-            if (conflitos && conflitos.length > 0) {
-                const alteracoes = {};
-                conflitos.forEach(c => {
-                    if (c.acao.tipo === 'atualizar') {
-                        alteracoes[`${c.id}/numeracao`] = c.acao.novaNumeracao;
-                    } else {
-                        alteracoes[c.id] = null;
-                    }
-                });
-                rotasRef.update(alteracoes);
-            }
-
-            entregadoresExpandidos.clear();
-            entregadoresExpandidos.add(entregador);
-
-            if (id) {
-                fecharModalCadastro();
-            } else {
-                document.getElementById('rua').value = '';
-                document.getElementById('numeracao').value = '';
-                document.getElementById('rua').focus();
-                mostrarFeedback(
-                    foiAtualizacaoExistente
-                        ? `✓ NUMERAÇÃO ADICIONADA EM ${rua} PARA ${entregador}`
-                        : `✓ RUA SALVA PARA ${entregador}`
-                );
-            }
-        });
-    }
-
-    function editarRegistro(id) {
-        if (!temPermissao('podeEditarRotas')) return;
-        const item = registros.find(r => r.id === id);
-        if (!item) return;
-        abrirModalCadastro({ itemEdicao: item });
-    }
-
-    async function excluirRegistro(id, rua, entregador) {
-        if (!temPermissao('podeExcluirRotas')) return;
-        const confirmado = await abrirPopup({
-            tipo: 'danger',
-            icone: '🗑️',
-            titulo: 'Remover Endereço',
-            mensagem: `Deseja remover <strong>${entregador}</strong> da <strong>${rua}</strong>?`,
-            textoConfirmar: 'Excluir',
-            textoCancelar: 'Cancelar'
-        });
-
-        if (confirmado) {
-            rotasRef.child(id).remove();
-        }
-    }
-
-    async function renomearEntregador(nomeAtual) {
-        if (!temPermissao('podeEditarRotas')) return;
-        const novoNome = await abrirPopup({
-            tipo: 'info',
-            icone: '✏️',
-            titulo: 'Renomear Entregador',
-            mensagem: `Digite o novo nome para <strong>${nomeAtual}</strong>:`,
-            textoConfirmar: 'Salvar Nome',
-            textoCancelar: 'Cancelar',
-            comInput: true,
-            valorInicial: nomeAtual,
-            placeholderInput: 'NOVO NOME DO ENTREGADOR'
-        });
-
-        if (novoNome === null) return;
-
-        if (!novoNome) {
-            await abrirPopup({
-                tipo: 'warning',
-                icone: '⚠️',
-                titulo: 'Nome Inválido',
-                mensagem: 'O nome do entregador não pode ficar vazio.',
-                textoConfirmar: 'Entendi',
-                somenteOk: true
-            });
-            return;
-        }
-        if (novoNome === nomeAtual) return;
-
-        const itensDoEntregador = registros.filter(r => r.entregador === nomeAtual);
-        if (itensDoEntregador.length === 0) return;
-
-        const atualizacoes = {};
-        itensDoEntregador.forEach(item => {
-            atualizacoes[`${item.id}/entregador`] = novoNome;
-        });
-
-        rotasRef.update(atualizacoes).then(() => {
-            entregadoresExpandidos.delete(nomeAtual);
-            entregadoresExpandidos.add(novoNome);
-        });
-    }
-
-    async function excluirEntregadorCompleto(nomeEntregador) {
-        if (!temPermissao('podeExcluirRotas')) return;
-        const itensDoEntregador = registros.filter(r => r.entregador === nomeEntregador);
-        const qtd = itensDoEntregador.length;
-
-        const confirmado = await abrirPopup({
-            tipo: 'danger',
-            icone: '🗑️',
-            titulo: 'Excluir Entregador',
-            mensagem: `Deseja excluir <strong>${nomeEntregador}</strong> e todos os seus <strong>${qtd} ${qtd === 1 ? 'endereço cadastrado' : 'endereços cadastrados'}</strong>? Essa ação não pode ser desfeita.`,
-            textoConfirmar: 'Excluir Tudo',
-            textoCancelar: 'Cancelar'
-        });
-
-        if (!confirmado) return;
-
-        const remocoes = {};
-        itensDoEntregador.forEach(item => {
-            remocoes[item.id] = null;
-        });
-
-        rotasRef.update(remocoes).then(() => {
-            entregadoresExpandidos.delete(nomeEntregador);
-        });
-    }
-
-    function extrairBuscaEndereco(entrada) {
-        const limpo = normalizar(entrada);
-        const match = limpo.match(/^(.*?)(?:[\s,]+(?:N[º°O.]*\s*)?(\d+))$/);
-        if (match && match[1].trim().length >= 2) {
-            return {
-                textoRua: match[1].trim(),
-                numeroBuscado: parseInt(match[2], 10)
-            };
-        }
-        return {
-            textoRua: limpo,
-            numeroBuscado: null
-        };
-    }
-
-    function numeroAtendido(regraNumeracao, numeroBuscado) {
-        if (numeroBuscado === null) return true;
-        const regra = normalizar(regraNumeracao);
-        if (!regra || regra.includes("TODA")) return true;
-
-        const regexFaixa = /(\d+)\s*(?:AO|A|ATE|-)\s*(\d+)/g;
-        let m;
-        let temFaixa = false;
-        while ((m = regexFaixa.exec(regra)) !== null) {
-            temFaixa = true;
-            const n1 = parseInt(m[1], 10);
-            const n2 = parseInt(m[2], 10);
-            if (numeroBuscado >= Math.min(n1, n2) && numeroBuscado <= Math.max(n1, n2)) {
-                return true;
-            }
-        }
-
-        const semFaixas = regra.replace(/(\d+)\s*(?:AO|A|ATE|-)\s*(\d+)/g, "");
-        const avulsos = semFaixas.match(/\d+/g);
-        if (avulsos) {
-            for (const n of avulsos) {
-                if (parseInt(n, 10) === numeroBuscado) return true;
-            }
-        }
-
-        if (!temFaixa && !avulsos) return true;
-        return false;
-    }
-
-    function alternarEntregador(nomeEntregador) {
-        if (entregadoresExpandidos.has(nomeEntregador)) {
-            entregadoresExpandidos.delete(nomeEntregador);
-        } else {
-            entregadoresExpandidos.clear();
-            entregadoresExpandidos.add(nomeEntregador);
-        }
-        renderizarLista();
-    }
-
-    function aoFiltrar() {
-        renderizarLista();
-    }
-
-    function renderizarLista() {
-        const filtroBruto = document.getElementById('filtroAdmin').value.toUpperCase().trim();
-        const container = document.getElementById('listaRegistros');
-        if (!container) return;
-
-        if (erroBancoRotas) {
-            container.innerHTML = '<p style="text-align:center; color:var(--danger); margin-top:24px;">Erro de acesso ao banco Firebase em <strong>rotas</strong>. Verifique as Regras do Realtime Database.</p>';
-            return;
-        }
-
-        if (registros.length === 0) {
-            container.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:24px;">Nenhum registro encontrado.</p>';
-            return;
-        }
-
-        let itensExibidos = registros;
-        let expandirPorBusca = new Set();
-
-        if (filtroBruto.length > 0) {
-            const { textoRua, numeroBuscado } = extrairBuscaEndereco(filtroBruto);
-
-            let matchesEndereco = registros.filter(r => {
-                const bateRua = normalizar(r.rua).includes(textoRua);
-                if (!bateRua) return false;
-                return numeroAtendido(r.numeracao, numeroBuscado);
-            });
-
-            if (matchesEndereco.length === 0) {
-                matchesEndereco = registros.filter(r => normalizar(r.entregador).includes(filtroBruto));
-            }
-
-            itensExibidos = matchesEndereco;
-
-            const motoristasUnicos = new Set(itensExibidos.map(i => i.entregador));
-            if (motoristasUnicos.size > 1) {
-                motoristasUnicos.forEach(m => expandirPorBusca.add(m));
-            } else if (motoristasUnicos.size === 1) {
-                expandirPorBusca.add([...motoristasUnicos][0]);
-            }
-        }
-
-        if (itensExibidos.length === 0) {
-            container.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:24px;">Nenhum registro encontrado.</p>';
-            return;
-        }
-
-        const agrupadoPorEntregador = {};
-        itensExibidos.forEach(item => {
-            if (!agrupadoPorEntregador[item.entregador]) {
-                agrupadoPorEntregador[item.entregador] = [];
-            }
-            agrupadoPorEntregador[item.entregador].push(item);
-        });
-
-        const nomesOrdenados = Object.keys(agrupadoPorEntregador).sort((a, b) => a.localeCompare(b));
-
-        const podeCadastrar = temPermissao('podeCadastrarRotas');
-        const podeEditar = temPermissao('podeEditarRotas');
-        const podeExcluir = temPermissao('podeExcluirRotas');
-
-        container.innerHTML = nomesOrdenados.map(nomeEntregador => {
-            const ruasDoEntregador = agrupadoPorEntregador[nomeEntregador].sort((a, b) => a.rua.localeCompare(b.rua));
-            const totalRuas = ruasDoEntregador.length;
-
-            const estaAberto = filtroBruto.length > 0
-                ? expandirPorBusca.has(nomeEntregador)
-                : entregadoresExpandidos.has(nomeEntregador);
-
-            const nomeEscapado = nomeEntregador.replace(/'/g, "\\'");
-
-            const linhasRuas = ruasDoEntregador.map(item => `
-                <div class="rua-row">
-                    <div class="rua-details">
-                        <p>${item.rua}</p>
-                        <span>NUMERAÇÃO: ${item.numeracao}</span>
-                    </div>
-                    <div class="item-actions">
-                        ${podeEditar ? `<button class="btn-sm btn-edit" onclick="editarRegistro('${item.id}')">Editar</button>` : ''}
-                        ${podeExcluir ? `<button class="btn-sm btn-del" onclick="excluirRegistro('${item.id}', '${item.rua.replace(/'/g, "\\'")}', '${nomeEscapado}')">Excluir</button>` : ''}
-                    </div>
-                </div>
-            `).join('');
-
-            const temAcoesGrupo = podeCadastrar || podeEditar || podeExcluir;
-            const bulkActionsHtml = temAcoesGrupo ? `
-                <div class="entregador-bulk-actions">
-                    ${podeCadastrar ? `<button type="button" class="btn-add-rua-ent" onclick="abrirModalNovaRuaParaEntregador('${nomeEscapado}')">➕ Nova Rua</button>` : ''}
-                    ${podeEditar ? `<button type="button" class="btn-bulk btn-rename-ent" onclick="renomearEntregador('${nomeEscapado}')">✏️ Renomear</button>` : ''}
-                    ${podeExcluir ? `<button type="button" class="btn-bulk btn-del-ent" onclick="excluirEntregadorCompleto('${nomeEscapado}')">🗑️ Excluir</button>` : ''}
-                </div>
-            ` : '';
-
-            return `
-                <div class="entregador-group ${estaAberto ? 'aberto' : ''}">
-                    <div class="entregador-header" onclick="alternarEntregador('${nomeEscapado}')">
-                        <div class="entregador-title-wrap">
-                            <h3>🚚 ${nomeEntregador}</h3>
-                        </div>
-                        <div class="entregador-meta">
-                            <span class="entregador-count">${totalRuas} ${totalRuas === 1 ? 'RUA' : 'RUAS'}</span>
-                            <span class="chevron">▼</span>
-                        </div>
-                    </div>
-                    <div class="entregador-body">
-                        ${bulkActionsHtml}
-                        ${linhasRuas}
-                    </div>
-                </div>
-            `;
-        }).join('');
     }
 
     async function alternarPrioridadeFila(id, estadoAtual) {
