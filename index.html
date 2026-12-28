@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Rotas & Bipagem">
-    <title>Consulta de Rotas e Fila de Bipagem</title>
+    <meta name="apple-mobile-web-app-title" content="Fila de Bipagem">
+    <title>Fila de Bipagem</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -30,36 +30,27 @@
 
         .tabs {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: minmax(0, 1fr);
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 4px;
             margin-bottom: 16px;
-            gap: 4px;
-        }
-        .tabs.rotas-oculta {
-            grid-template-columns: minmax(0, 1fr);
         }
         .tab-btn {
             width: 100%;
             padding: 11px 8px;
             border: none;
             border-radius: 9px;
-            background: transparent;
-            color: var(--muted);
+            background: var(--primary);
+            color: #fff;
             font-weight: 700;
-            font-size: 0.86rem;
-            cursor: pointer;
-            transition: all 0.2s;
+            font-size: 0.88rem;
+            cursor: default;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-        }
-        .tab-btn.ativa {
-            background: var(--primary);
-            color: #fff;
             box-shadow: 0 2px 6px rgba(59, 130, 246, 0.35);
         }
         .tab-badge {
@@ -70,32 +61,11 @@
             color: inherit;
         }
         .tab-content {
-            display: none;
+            display: block;
             animation: fadeIn 0.18s ease;
         }
-        .tab-content.ativa {
-            display: block;
-        }
 
-        .search-box { position: sticky; top: 10px; z-index: 10; background: var(--bg); padding-bottom: 12px; }
-        input[type="text"] {
-            width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border);
-            background: var(--card); color: var(--text); font-size: 1rem; outline: none; transition: 0.2s;
-            text-transform: uppercase;
-        }
-        input[type="text"]::placeholder { text-transform: none; }
-        input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
         .status { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 30px; }
-        .filtro-info { font-size: 0.8rem; color: var(--highlight); margin-bottom: 10px; text-align: center; font-weight: 600; }
-        .card {
-            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-            padding: 16px; margin-bottom: 12px; animation: fadeIn 0.2s ease;
-        }
-        .rua-title { font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-        .entregador-item { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px dashed #2d3b4e; }
-        .entregador-item:last-child { border-bottom: none; padding-bottom: 0; }
-        .entregador-nome { font-weight: 700; font-size: 0.95rem; color: var(--text); display: flex; align-items: center; gap: 6px; }
-        .badge { background: rgba(16, 185, 129, 0.15); color: var(--accent); font-size: 0.8rem; padding: 3px 8px; border-radius: 6px; margin-top: 4px; display: inline-block; width: fit-content; font-weight: 600; }
 
         /* Fila de Bipagem */
         .fila-section-title {
@@ -340,27 +310,14 @@
     </header>
 
     <div class="tabs" id="barraAbas">
-        <button class="tab-btn ativa" id="btnTabFila" onclick="trocarAba('fila')">
+        <button type="button" class="tab-btn ativa" id="btnTabFila">
             📋 Bipagem <span class="tab-badge" id="badgeFilaMotoristas">0</span>
-        </button>
-        <button class="tab-btn" id="btnTabConsulta" onclick="trocarAba('consulta')">
-            🔍 Rotas
         </button>
     </div>
 
     <div id="abaFila" class="tab-content ativa">
         <div id="conteudoFilaMotoristas">
             <div class="status">Carregando fila de bipagem...</div>
-        </div>
-    </div>
-
-    <div id="abaConsulta" class="tab-content">
-        <div class="search-box">
-            <input type="text" id="campoBusca" placeholder="Ex: Rua das Flores 250 ou Av. Brasil..." autocomplete="off">
-        </div>
-
-        <div id="resultados">
-            <div class="status">Conectando ao banco de dados...</div>
         </div>
     </div>
 
@@ -393,9 +350,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script>
-    const CHAVE_ABA_CONSULTA = "abaConsultaAtiva";
     let eventoInstalacaoPendente = null;
-    let rotasVisivelGlobal = true;
 
     function jaEstaInstalado() {
         return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
@@ -551,8 +506,8 @@
         }
 
         const manifestObj = {
-            name: "Consulta de Rotas e Fila de Bipagem",
-            short_name: "Rotas & Bipagem",
+            name: "Fila de Bipagem",
+            short_name: "Bipagem",
             start_url: urlLimpa,
             scope: urlLimpa.substring(0, urlLimpa.lastIndexOf('/') + 1),
             display: "standalone",
@@ -606,7 +561,6 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    let baseDados = [];
     let filaMotoristas = [];
 
     function extrairTimestampFirebasePush(pushId) {
@@ -628,151 +582,6 @@
         const pad = (n) => String(n).padStart(2, '0');
         return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
-
-    function aplicarVisibilidadeRotasGlobal(visivel) {
-        rotasVisivelGlobal = Boolean(visivel);
-        const barraAbas = document.getElementById('barraAbas');
-        const btnConsulta = document.getElementById('btnTabConsulta');
-        const abaConsulta = document.getElementById('abaConsulta');
-
-        if (barraAbas) {
-            barraAbas.classList.toggle('rotas-oculta', !rotasVisivelGlobal);
-        }
-        if (btnConsulta) {
-            btnConsulta.style.display = rotasVisivelGlobal ? 'flex' : 'none';
-        }
-        if (!rotasVisivelGlobal) {
-            if (abaConsulta) abaConsulta.classList.remove('ativa');
-            trocarAba('fila', false);
-        }
-    }
-
-    function trocarAba(aba, persistir = true) {
-        let abaValida = aba === 'consulta' ? 'consulta' : 'fila';
-        if (abaValida === 'consulta' && !rotasVisivelGlobal) {
-            abaValida = 'fila';
-            persistir = false;
-        }
-
-        if (persistir) {
-            try {
-                sessionStorage.setItem(CHAVE_ABA_CONSULTA, abaValida);
-            } catch (err) {}
-        }
-
-        document.getElementById('btnTabConsulta').classList.remove('ativa');
-        document.getElementById('btnTabFila').classList.remove('ativa');
-        document.getElementById('abaConsulta').classList.remove('ativa');
-        document.getElementById('abaFila').classList.remove('ativa');
-
-        if (abaValida === 'consulta') {
-            document.getElementById('btnTabConsulta').classList.add('ativa');
-            document.getElementById('abaConsulta').classList.add('ativa');
-            document.getElementById('tituloHeader').innerText = "Consultar Rota";
-            document.getElementById('subtituloHeader').innerText = "Digite a rua ou rua + número (ex: Rua das Flores 250)";
-        } else {
-            document.getElementById('btnTabFila').classList.add('ativa');
-            document.getElementById('abaFila').classList.add('ativa');
-            document.getElementById('tituloHeader').innerText = "Fila de Bipagem";
-            document.getElementById('subtituloHeader').innerText = "Acompanhe sua ordem de bipagem";
-            renderizarFilaMotoristas();
-        }
-    }
-
-    function verificarAbaInicial() {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('aba') === 'fila') {
-            trocarAba('fila', true);
-            return;
-        }
-        if (params.get('aba') === 'consulta') {
-            trocarAba('consulta', true);
-            return;
-        }
-
-        let abaSalva = 'fila';
-        try {
-            const valor = sessionStorage.getItem(CHAVE_ABA_CONSULTA);
-            if (valor === 'fila' || valor === 'consulta') {
-                abaSalva = valor;
-            }
-        } catch (err) {}
-
-        trocarAba(abaSalva, false);
-    }
-
-    verificarAbaInicial();
-
-    db.ref('config/index_rotas_visivel').on('value', (snapshot) => {
-        const val = snapshot.val();
-        const visivel = val === null || val === undefined ? true : Boolean(val);
-        aplicarVisibilidadeRotasGlobal(visivel);
-    });
-
-    function normalizar(texto) {
-        return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : "";
-    }
-
-    function extrairRuaENumero(entrada) {
-        const limpo = normalizar(entrada);
-        const match = limpo.match(/^(.*?)(?:[\s,]+(?:N[º°O.]*\s*)?(\d+))$/);
-        if (match && match[1].trim().length >= 2) {
-            return {
-                textoRua: match[1].trim(),
-                numeroBuscado: parseInt(match[2], 10)
-            };
-        }
-        return {
-            textoRua: limpo,
-            numeroBuscado: null
-        };
-    }
-
-    function numeroAtendido(regraNumeracao, numeroBuscado) {
-        if (numeroBuscado === null) return true;
-        const regra = normalizar(regraNumeracao);
-
-        if (!regra || regra.includes("TODA")) return true;
-
-        const regexFaixa = /(\d+)\s*(?:AO|A|ATE|-)\s*(\d+)/g;
-        let m;
-        let temFaixa = false;
-        while ((m = regexFaixa.exec(regra)) !== null) {
-            temFaixa = true;
-            const inicio = parseInt(m[1], 10);
-            const fim = parseInt(m[2], 10);
-            const min = Math.min(inicio, fim);
-            const max = Math.max(inicio, fim);
-            if (numeroBuscado >= min && numeroBuscado <= max) {
-                return true;
-            }
-        }
-
-        const semFaixas = regra.replace(/(\d+)\s*(?:AO|A|ATE|-)\s*(\d+)/g, "");
-        const avulsos = semFaixas.match(/\d+/g);
-        if (avulsos) {
-            for (const n of avulsos) {
-                if (parseInt(n, 10) === numeroBuscado) return true;
-            }
-        }
-
-        if (!temFaixa && !avulsos) return true;
-
-        return false;
-    }
-
-    db.ref('rotas').on('value', (snapshot) => {
-        baseDados = [];
-        const data = snapshot.val();
-        if (data) {
-            Object.keys(data).forEach(id => {
-                baseDados.push({ id, ...data[id] });
-            });
-        }
-        filtrarRuas();
-    }, () => {
-        document.getElementById('resultados').innerHTML = `<div class="status" style="color:#ef4444;">Erro de permissão no Firebase: verifique as Regras do Realtime Database.</div>`;
-    });
 
     db.ref('fila_bipagem').on('value', (snapshot) => {
         filaMotoristas = [];
@@ -796,77 +605,9 @@
         const qtdAguardando = filaMotoristas.filter(f => !f.bipado).length;
         document.getElementById('badgeFilaMotoristas').innerText = qtdAguardando;
         renderizarFilaMotoristas();
+    }, () => {
+        document.getElementById('conteudoFilaMotoristas').innerHTML = `<div class="status" style="color:#ef4444;">Erro de permissão no Firebase: verifique as Regras do Realtime Database.</div>`;
     });
-
-    const campoBusca = document.getElementById('campoBusca');
-    const divResultados = document.getElementById('resultados');
-
-    campoBusca.addEventListener('input', filtrarRuas);
-
-    function filtrarRuas() {
-        const { textoRua, numeroBuscado } = extrairRuaENumero(campoBusca.value);
-
-        if (baseDados.length === 0) {
-            divResultados.innerHTML = '<div class="status">Nenhuma rua cadastrada no sistema.</div>';
-            return;
-        }
-
-        if (textoRua.length < 2) {
-            divResultados.innerHTML = '<div class="status">Digite pelo menos 2 letras do nome da rua...</div>';
-            return;
-        }
-
-        const porRua = baseDados.filter(item => normalizar(item.rua).includes(textoRua));
-
-        if (porRua.length === 0) {
-            divResultados.innerHTML = '<div class="status">Nenhum entregador encontrado para esta rua.</div>';
-            return;
-        }
-
-        let filtrados = porRua.filter(item => numeroAtendido(item.numeracao, numeroBuscado));
-        let avisoNumero = '';
-
-        if (numeroBuscado !== null) {
-            if (filtrados.length > 0) {
-                avisoNumero = `<div class="filtro-info">Filtrando atendimentos para o Nº ${numeroBuscado}</div>`;
-            } else {
-                filtrados = porRua;
-                avisoNumero = `<div class="filtro-info">Nº ${numeroBuscado} fora das faixas específicas — exibindo todos da rua:</div>`;
-            }
-        }
-
-        const agrupadoPorRua = {};
-        filtrados.forEach(item => {
-            const chaveRua = normalizar(item.rua);
-            if (!agrupadoPorRua[chaveRua]) {
-                agrupadoPorRua[chaveRua] = {
-                    nomeExibicao: item.rua.toUpperCase(),
-                    entregadores: []
-                };
-            }
-            agrupadoPorRua[chaveRua].entregadores.push({
-                nome: item.entregador.toUpperCase(),
-                numeracao: (item.numeracao || "TODA A RUA").toUpperCase()
-            });
-        });
-
-        let html = avisoNumero;
-        Object.values(agrupadoPorRua).forEach(grupo => {
-            html += `<div class="card">
-                        <div class="rua-title">${grupo.nomeExibicao}</div>`;
-            
-            grupo.entregadores.forEach(ent => {
-                html += `<div class="entregador-item">
-                            <span class="entregador-nome">🚚 ${ent.nome}</span>
-                            <span class="badge">NUMERAÇÃO: ${ent.numeracao}</span>
-                         </div>`;
-            });
-
-            html += `</div>`;
-        });
-
-        divResultados.innerHTML = html;
-    }
 
     function renderizarFilaMotoristas() {
         const container = document.getElementById('conteudoFilaMotoristas');
