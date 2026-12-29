@@ -332,33 +332,19 @@
             const agora = Date.now();
             const tokenRef = tokensRef.child(tokenSessaoId);
 
-            let erroTransacao = null;
-            const txResult = await tokenRef.transaction((atual) => {
-                if (!atual) return;
-                if (atual.status !== 'ativo') return;
-                if (atual.dataDia !== hojeIso) return;
-                if (Number(atual.expiraEm || 0) < agora) return;
-                return {
-                    ...atual,
-                    status: 'usado',
-                    usadoEm: agora,
-                    motorista: nome
-                };
-            }, (error) => {
-                if (error) erroTransacao = error;
-            }, false);
+            const snapToken = await tokenRef.once('value');
+            const atual = snapToken.val();
 
-            if (erroTransacao) {
-                console.error('Erro na transação tokens_fila:', erroTransacao);
-                mostrarMensagem(`Bloqueio no banco (tokens_fila): ${erroTransacao.code || erroTransacao.message}`, true);
-                btn.disabled = false;
-                return;
-            }
-
-            if (!txResult.committed || !txResult.snapshot.exists() || txResult.snapshot.val().status !== 'usado') {
+            if (!atual || atual.status !== 'ativo' || atual.dataDia !== hojeIso || Number(atual.expiraEm || 0) < agora) {
                 bloquearTela('Este link de uso único já foi utilizado ou expirou. Escaneie o QR Code no galpão novamente.');
                 return;
             }
+
+            await tokenRef.update({
+                status: 'usado',
+                usadoEm: agora,
+                motorista: nome
+            });
 
             const snapFila = await filaRef.once('value');
             const dadosFila = snapFila.val() || {};
