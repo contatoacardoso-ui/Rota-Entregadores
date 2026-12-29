@@ -158,10 +158,10 @@
 <div class="card" id="telaValida">
     <div>
         <span class="badge-dia" id="labelDataHoje">📅 Hoje</span>
-        <span class="token-pill" id="labelTokenStatus">1 por vez</span>
+        <span class="token-pill" id="labelTokenStatus">Ingresso único</span>
     </div>
     <h1>Fila de Bipagem</h1>
-    <p class="sub" id="subDescricao">Validando seu ingresso temporário...</p>
+    <p class="sub" id="subDescricao">Gerando e validando seu ingresso único...</p>
 
     <label for="nomeMotorista">Nome do Motorista *</label>
     <input type="text" id="nomeMotorista" class="upper" placeholder="Ex: CARLOS SILVA" autocomplete="off" disabled onkeydown="if(event.key==='Enter') enviarParaFila()">
@@ -178,7 +178,7 @@
 
 <div class="card bloqueado" id="telaBloqueada" style="display:none;">
     <h1 id="tituloBloqueio">Acesso Bloqueado</h1>
-    <p class="sub" id="motivoBloqueio">Este QR Code não é válido para o dia de hoje.</p>
+    <p class="sub" id="motivoBloqueio">Este ingresso não é válido ou já foi utilizado.</p>
     <div class="link-fila-wrap">
         <button type="button" class="btn-reset-local" id="btnLiberarAparelho" style="display:none;" onclick="solicitarLiberacaoAoAdmin()">
             📡 Solicitar liberação ao painel admin
@@ -194,7 +194,7 @@
 <script>
     const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
     const ARQUIVO_INDEX_FILA = "index.html?aba=fila";
-    const TTL_SLOT_MS = 5 * 60 * 1000;
+    const TTL_TICKET_MS = 10 * 60 * 1000;
 
     function construirUrlListaIndex() {
         const baseAtual = window.location.href.split('#')[0].split('?')[0];
@@ -217,7 +217,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const filaRef = db.ref('fila_bipagem');
-    const tokensRef = db.ref('tokens_fila');
+    const ticketsRef = db.ref('tickets_fila');
     const liberacoesRef = db.ref('liberacoes_aparelho');
 
     function obterDataHojeIso() {
@@ -263,6 +263,7 @@
     const params = new URLSearchParams(window.location.search);
     const diaParam = (params.get('dia') || '').trim();
     const tkParam = (params.get('tk') || '').trim();
+    const ticketParam = (params.get('ticket') || '').trim();
     const hojeIso = obterDataHojeIso();
     const tokenEsperadoHoje = gerarTokenDia(hojeIso);
     const deviceId = obterDeviceId();
@@ -271,8 +272,8 @@
         && diaParam === hojeIso
         && tkParam === tokenEsperadoHoje;
 
-    let slotAtualId = null;
-    let slotConsumido = false;
+    let ticketAtualId = null;
+    let ticketConsumido = false;
 
     function mostrarMensagem(texto, isErro = false) {
         const msg = document.getElementById('msgSucesso');
@@ -291,9 +292,11 @@
 
     async function aplicarLiberacaoEfetiva() {
         localStorage.removeItem(`fila_token_usado_${hojeIso}`);
-        sessionStorage.removeItem(`fila_slot_${hojeIso}`);
+        sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
         await liberacoesRef.child(deviceId).remove().catch(() => {});
-        window.location.reload();
+        const baseSemQuery = window.location.href.split('?')[0];
+        const urlNovoTicket = `${baseSemQuery}?dia=${encodeURIComponent(hojeIso)}&tk=${encodeURIComponent(tokenEsperadoHoje)}`;
+        window.location.replace(urlNovoTicket);
     }
 
     async function solicitarLiberacaoAoAdmin() {
@@ -307,6 +310,7 @@
             await liberacoesRef.child(deviceId).set({
                 deviceId,
                 dataDia: hojeIso,
+                ticketId: ticketAtualId || ticketParam || '',
                 status: 'pendente',
                 solicitadoEm: Date.now()
             });
@@ -342,34 +346,56 @@
         }
     });
 
-    async function criarNovoSlot() {
-        const slotId = `s_${gerarIdUnico()}`;
-        const agora = Date.now();
-        await tokensRef.child(slotId).set({
-            dataDia: hojeIso,
-            status: 'ativo',
-            criadoEm: agora,
-            expiraEm: agora + TTL_SLOT_MS
+    function reservarTicketTransaction(ref, agora) {
+        return new Promise((resolve, reject) => {
+            ref.transaction((atual) => {
+                if (!atual || typeof atual !== 'object') return atual;
+                if (atual.dataDia !== hojeIso) return;
+                if (atual.status === 'usado') return;
+                if (Number(atual.expiraEm || 0) < agora) return;
+                if (atual.status === 'aberto' && atual.deviceId && atual.deviceId !== deviceId) return;
+
+                return {
+                    ...atual,
+                    status: 'aberto',
+                    deviceId,
+                    abertoEm: atual.abertoEm || agora
+                };
+            }, (error, committed, snapshot) => {
+                if (error) reject(error);
+                else resolve({ committed, dados: snapshot ? snapshot.val() : null });
+            }, false);
         });
-        sessionStorage.setItem(`fila_slot_${hojeIso}`, slotId);
-        return slotId;
     }
 
-    async function inicializarSlotUnico() {
-        if (!qrValidoHoje) {
-            bloquearTela(
-                'QR Code Inválido ou Expirado',
-                diaParam && diaParam !== hojeIso
-                    ? `Este QR Code pertence ao dia ${formatarDataBr(diaParam)} e já expirou. Hoje é ${formatarDataBr(hojeIso)}.`
-                    : 'QR Code inválido ou expirado. Escaneie o QR Code atualizado do dia no galpão.'
-            );
-            return;
-        }
+    function consumirTicketTransaction(ref, nome, agora) {
+        return new Promise((resolve, reject) => {
+            ref.transaction((atual) => {
+                if (!atual || typeof atual !== 'object') return atual;
+                if (atual.dataDia !== hojeIso) return;
+                if (atual.status === 'usado') return;
+                if (Number(atual.expiraEm || 0) < agora) return;
+                if (atual.deviceId && atual.deviceId !== deviceId) return;
 
+                return {
+                    ...atual,
+                    status: 'usado',
+                    deviceId,
+                    usadoEm: agora,
+                    motorista: nome
+                };
+            }, (error, committed, snapshot) => {
+                if (error) reject(error);
+                else resolve({ committed, dados: snapshot ? snapshot.val() : null });
+            }, false);
+        });
+    }
+
+    async function inicializarIngressoUnico() {
         document.getElementById('labelDataHoje').innerText = `📅 Fila válida hoje: ${formatarDataBr(hojeIso)}`;
 
         const chaveUsoHoje = `fila_token_usado_${hojeIso}`;
-        if (localStorage.getItem(chaveUsoHoje) === '1') {
+        if (!ticketParam && localStorage.getItem(chaveUsoHoje) === '1') {
             bloquearTela(
                 'Entrada Já Registrada Hoje',
                 'Este aparelho já colocou um motorista na fila hoje. Para incluir outro motorista, solicite liberação ao painel admin.',
@@ -379,30 +405,69 @@
         }
 
         try {
-            const chaveSessao = `fila_slot_${hojeIso}`;
-            let slotId = sessionStorage.getItem(chaveSessao);
+            const agora = Date.now();
+            let ticketId = ticketParam;
 
-            if (slotId) {
-                const snap = await tokensRef.child(slotId).once('value');
-                const dados = snap.val();
-                const expirado = !dados || dados.status !== 'ativo' || dados.dataDia !== hojeIso || Number(dados.expiraEm || 0) < Date.now();
-                if (expirado) {
-                    sessionStorage.removeItem(chaveSessao);
-                    slotId = null;
+            if (!ticketId) {
+                if (!qrValidoHoje) {
+                    bloquearTela(
+                        'QR Code Inválido ou Expirado',
+                        diaParam && diaParam !== hojeIso
+                            ? `Este QR Code pertence ao dia ${formatarDataBr(diaParam)} e já expirou. Hoje é ${formatarDataBr(hojeIso)}.`
+                            : 'QR Code inválido ou expirado. Escaneie o QR Code atualizado do dia no galpão.'
+                    );
+                    return;
                 }
+
+                ticketId = `t_${gerarIdUnico().slice(0, 18)}`;
+                await ticketsRef.child(ticketId).set({
+                    dataDia: hojeIso,
+                    status: 'novo',
+                    criadoEm: agora,
+                    expiraEm: agora + TTL_TICKET_MS
+                });
+
+                const novaUrl = `${window.location.href.split('?')[0]}?ticket=${encodeURIComponent(ticketId)}`;
+                window.history.replaceState({}, '', novaUrl);
             }
 
-            if (!slotId) slotId = await criarNovoSlot();
+            const ref = ticketsRef.child(ticketId);
+            const snap = await ref.once('value');
+            const dados = snap.val();
 
-            slotAtualId = slotId;
-            document.getElementById('labelTokenStatus').innerText = `Slot #${slotId.slice(-6).toUpperCase()}`;
-            document.getElementById('subDescricao').innerText = 'Slot temporário de 5 min: apenas 1 nome por leitura.';
+            if (!dados || dados.dataDia !== hojeIso) {
+                bloquearTela('Ingresso Inválido', 'Este link não pertence à fila de hoje.', false);
+                return;
+            }
+            if (dados.status === 'usado') {
+                bloquearTela('Link Já Utilizado', 'Este ingresso único já foi usado e não pode ser repassado.', true);
+                return;
+            }
+            if (Number(dados.expiraEm || 0) < agora) {
+                bloquearTela('Ingresso Expirado', 'O tempo deste ingresso expirou. Solicite liberação ao painel admin.', true);
+                return;
+            }
+            if (dados.status === 'aberto' && dados.deviceId && dados.deviceId !== deviceId) {
+                bloquearTela('Link Vinculado a Outro Aparelho', 'Este link já foi aberto em outro celular/navegador e não pode ser compartilhado.', true);
+                return;
+            }
+
+            const reserva = await reservarTicketTransaction(ref, agora);
+            if (!reserva.committed) {
+                bloquearTela('Link Indisponível', 'Este ingresso único já foi reservado ou utilizado.', true);
+                return;
+            }
+
+            ticketAtualId = ticketId;
+            sessionStorage.setItem(`fila_ticket_${hojeIso}`, ticketId);
+            document.getElementById('labelTokenStatus').innerText = `Ticket #${ticketId.slice(-6).toUpperCase()}`;
+            document.getElementById('subDescricao').innerText = 'Link único vinculado a este aparelho (válido por 10 min, 1 uso).';
             document.getElementById('nomeMotorista').disabled = false;
             document.getElementById('btnEnviarFila').disabled = false;
         } catch (err) {
-            console.error('Erro ao iniciar slot:', err);
-            document.getElementById('subDescricao').innerText = 'Não foi possível validar o slot no banco.';
-            mostrarMensagem(`Erro em tokens_fila: ${err.code || err.message || err}`, true);
+            console.error('Erro ao validar ingresso:', err);
+            document.getElementById('subDescricao').innerText = 'Não foi possível validar o ingresso no banco.';
+            mostrarMensagem(`Erro em tickets_fila: ${err.code || err.message || err}`, true);
         }
     }
 
@@ -415,9 +480,9 @@
     });
 
     async function enviarParaFila() {
-        if (slotConsumido || !slotAtualId) return;
-        if (!qrValidoHoje || obterDataHojeIso() !== hojeIso) {
-            bloquearTela('QR Code Expirado', 'A validade diária do QR Code expirou.');
+        if (ticketConsumido || !ticketAtualId) return;
+        if (obterDataHojeIso() !== hojeIso) {
+            bloquearTela('Dia Encerrado', 'A validade diária da fila expirou.');
             return;
         }
 
@@ -432,24 +497,13 @@
 
         try {
             const agora = Date.now();
-            const slotRef = tokensRef.child(slotAtualId);
-            const snapSlot = await slotRef.once('value');
-            const atual = snapSlot.val();
+            const ref = ticketsRef.child(ticketAtualId);
+            const consumo = await consumirTicketTransaction(ref, nome, agora);
 
-            if (atual && atual.status === 'usado') {
-                bloquearTela('Slot Já Utilizado', 'Este ingresso já foi consumido. Solicite liberação ao painel admin.', true);
+            if (!consumo.committed) {
+                bloquearTela('Ingresso Já Consumido', 'Este link único já foi utilizado.', true);
                 return;
             }
-
-            if (!atual || atual.dataDia !== hojeIso || Number(atual.expiraEm || 0) < agora) {
-                slotAtualId = await criarNovoSlot();
-            }
-
-            await tokensRef.child(slotAtualId).update({
-                status: 'usado',
-                usadoEm: agora,
-                motorista: nome
-            });
 
             const snapFila = await filaRef.once('value');
             const dadosFila = snapFila.val() || {};
@@ -465,18 +519,18 @@
                 bipadoEm: 0,
                 criadoEm: agora,
                 dataFila: hojeIso,
-                origem: 'qrcode-slot',
-                tokenId: slotAtualId,
+                origem: 'qrcode-ticket-unico',
+                tokenId: ticketAtualId,
                 deviceId
             });
 
-            slotConsumido = true;
-            sessionStorage.removeItem(`fila_slot_${hojeIso}`);
+            ticketConsumido = true;
+            sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
             localStorage.setItem(`fila_token_usado_${hojeIso}`, '1');
 
             inputNome.value = '';
             inputNome.disabled = true;
-            mostrarMensagem(`✓ ${nome} entrou na fila de hoje! Slot encerrado.`, false);
+            mostrarMensagem(`✓ ${nome} entrou na fila de hoje! Link encerrado.`, false);
         } catch (err) {
             console.error('Erro ao enviar para fila:', err);
             mostrarMensagem(`Erro ao registrar na fila: ${err.code || err.message || err}`, true);
@@ -484,7 +538,7 @@
         }
     }
 
-    inicializarSlotUnico();
+    inicializarIngressoUnico();
 </script>
 </body>
 </html>
