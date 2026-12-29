@@ -691,6 +691,18 @@
             font-size: 0.86rem;
             cursor: pointer;
         }
+        .btn-qr-reset {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--warning);
+            font-weight: 800;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
 
         #areaImpressaoQr {
             display: none;
@@ -750,12 +762,10 @@
             display: flex;
             animation: fadeIn 0.16s ease;
         }
-        #modalPerfilForm {
-            z-index: 1040;
-        }
-        #modalPopup {
-            z-index: 1060;
-        }
+        #modalPerfilForm { z-index: 1040; }
+        #modalResetIngresso { z-index: 1050; }
+        #modalPopup { z-index: 1060; }
+
         .modal-card {
             width: 100%;
             max-width: 440px;
@@ -831,15 +841,9 @@
             margin-top: 8px;
             color: var(--muted);
         }
-        .modal-body li {
-            margin-bottom: 6px;
-        }
-        .modal-body strong {
-            color: var(--text);
-        }
-        .modal-input-wrap {
-            margin-top: 12px;
-        }
+        .modal-body li { margin-bottom: 6px; }
+        .modal-body strong { color: var(--text); }
+        .modal-input-wrap { margin-top: 12px; }
         .modal-highlight-box {
             background: #0f172a;
             border: 1px solid var(--border);
@@ -848,16 +852,9 @@
             margin: 12px 0;
             font-size: 0.85rem;
         }
-        .modal-highlight-box p {
-            margin-bottom: 4px;
-            color: var(--muted);
-        }
-        .modal-highlight-box p:last-child {
-            margin-bottom: 0;
-        }
-        .modal-highlight-box strong {
-            color: var(--text);
-        }
+        .modal-highlight-box p { margin-bottom: 4px; color: var(--muted); }
+        .modal-highlight-box p:last-child { margin-bottom: 0; }
+        .modal-highlight-box strong { color: var(--text); }
 
         .backup-stats {
             display: grid;
@@ -892,17 +889,8 @@
             padding: 14px;
             margin-bottom: 12px;
         }
-        .backup-section h4 {
-            font-size: 0.9rem;
-            color: var(--text);
-            margin-bottom: 5px;
-        }
-        .backup-section p {
-            font-size: 0.8rem;
-            color: var(--muted);
-            line-height: 1.4;
-            margin-bottom: 10px;
-        }
+        .backup-section h4 { font-size: 0.9rem; color: var(--text); margin-bottom: 5px; }
+        .backup-section p { font-size: 0.8rem; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
         .btn-export-json {
             width: 100%;
             padding: 11px 14px;
@@ -937,11 +925,7 @@
             color: var(--text);
             cursor: pointer;
         }
-        .mode-option input {
-            width: auto;
-            margin: 0;
-            accent-color: var(--primary);
-        }
+        .mode-option input { width: auto; margin: 0; accent-color: var(--primary); }
         .btn-import-json {
             width: 100%;
             padding: 11px 14px;
@@ -979,11 +963,7 @@
             border: 1px solid rgba(239, 68, 68, 0.35);
         }
 
-        .modal-footer {
-            display: flex;
-            gap: 10px;
-            margin-top: 14px;
-        }
+        .modal-footer { display: flex; gap: 10px; margin-top: 14px; }
         .btn-modal-cancel {
             flex: 1;
             padding: 11px;
@@ -1057,7 +1037,7 @@
                 <div class="fila-qr-bar">
                     <div class="fila-qr-info">
                         <p>Entrada na fila via QR Code</p>
-                        <span>QR Code válido para o dia.</span>
+                        <span>QR Code diário com ingresso de uso único.</span>
                     </div>
                     <button type="button" class="btn-qr-dia" id="btnQrDiario" onclick="abrirModalQrDiario()">📱 QR Code do Dia</button>
                 </div>
@@ -1092,6 +1072,11 @@
         </div>
 
         <div class="ajustes-menu-list">
+            <button type="button" class="btn-ajuste-item" onclick="fecharModalAjustes(); abrirModalResetIngresso();">
+                <span>🎟️ Resetar Ingresso do Dia</span>
+                <span class="ajuste-sub">PIN do galpão</span>
+            </button>
+
             <button type="button" class="btn-ajuste-item" onclick="fecharModalAjustes(); abrirModalTrocarSenha();">
                 <span>🔑 Trocar Minha Senha</span>
                 <span class="ajuste-sub">Alterar senha</span>
@@ -1119,7 +1104,41 @@
     </div>
 </div>
 
-<!-- Modal Trocar Própria Senha (Todos os Usuários, incluindo Master) -->
+<!-- Modal Resetar Ingresso Único (Protegido por PIN do Galpão) -->
+<div id="modalResetIngresso" class="modal-backdrop" onclick="if(event.target===this) fecharModalResetIngresso()">
+    <div class="modal-card tipo-warning">
+        <div class="modal-header">
+            <div class="modal-header-left">
+                <div class="modal-icon">🎟️</div>
+                <h3>Resetar Ingresso do Dia</h3>
+            </div>
+            <button class="btn-modal-x" onclick="fecharModalResetIngresso()" title="Fechar">✕</button>
+        </div>
+
+        <div class="modal-body" style="margin-bottom: 10px;">
+            Libera este dispositivo caso um motorista sem celular precise usar o aparelho novamente hoje, e opcionalmente invalida um ticket específico em <strong>tokens_fila</strong>.
+        </div>
+
+        <div class="form-group">
+            <label for="resetPinGalpaoInput">PIN / Senha do Galpão *</label>
+            <input type="password" id="resetPinGalpaoInput" placeholder="Digite a senha do Master ou funcionário ativo" onkeydown="if(event.key==='Enter') confirmarResetIngresso()">
+        </div>
+
+        <div class="form-group">
+            <label for="resetTicketIdInput">ID do Ticket (opcional)</label>
+            <input type="text" id="resetTicketIdInput" placeholder="Ex: t_abc123... (deixe vazio para só liberar aparelho)">
+        </div>
+
+        <div id="resetIngressoStatusMsg" class="backup-status-msg"></div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-cancel" onclick="fecharModalResetIngresso()">Cancelar</button>
+            <button type="button" class="btn-modal-confirm" onclick="confirmarResetIngresso()">Resetar Ingresso</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Trocar Própria Senha -->
 <div id="modalTrocarSenha" class="modal-backdrop" onclick="if(event.target===this) fecharModalTrocarSenha()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
@@ -1301,7 +1320,7 @@
         <div style="text-align:center;">
             <span class="qr-data-badge" id="qrBadgeData">Válido apenas hoje</span>
             <p style="font-size:0.82rem; color:var(--muted);">
-                Imprima e deixe no galpão. O código muda automaticamente todo dia e bloqueia QR Codes de dias anteriores.
+                Imprima e deixe no galpão. Cada leitura gera um ingresso de uso único e o código muda todo dia.
             </p>
         </div>
 
@@ -1313,10 +1332,11 @@
             <button type="button" class="btn-qr-print" onclick="imprimirQrDiario()">🖨️ Imprimir QR</button>
             <button type="button" class="btn-qr-copy" onclick="copiarLinkQrDiario()">📋 Copiar Link</button>
         </div>
+        <button type="button" class="btn-qr-reset" onclick="fecharModalQrDiario(); abrirModalResetIngresso();">🎟️ Resetar Ingresso (PIN do Galpão)</button>
         <div id="qrStatusFeedback" class="feedback-msg"></div>
 
         <div class="modal-footer">
-            <button class="btn-modal-cancel" onclick="fecharModalQrDiario()">Fechar</button>
+            <button type="button" class="btn-modal-cancel" onclick="fecharModalQrDiario()">Fechar</button>
         </div>
     </div>
 </div>
@@ -1326,7 +1346,7 @@
     <p class="sub" id="qrPrintDataLabel"></p>
     <div class="qr-print-frame" id="qrContainerPrint"></div>
     <p class="aviso">
-        Escaneie com a câmera do celular para incluir seu nome na fila de bipagem de hoje. QR Code válido exclusivamente na data impressa.
+        Escaneie com a câmera do celular para gerar seu ingresso único e entrar na fila de hoje. QR Code válido exclusivamente na data impressa.
     </p>
 </div>
 
@@ -1657,6 +1677,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const filaRef = db.ref('fila_bipagem');
+    const tokensRef = db.ref('tokens_fila');
     const funcionariosRef = db.ref('funcionarios');
     const masterConfigRef = db.ref('config/master');
 
@@ -1706,9 +1727,7 @@
     }
 
     function normalizarPermissoes(rawPerms, role) {
-        if (role === 'master') {
-            return obterPermissoesPadrao();
-        }
+        if (role === 'master') return obterPermissoesPadrao();
         const p = rawPerms && typeof rawPerms === 'object' ? rawPerms : {};
         return {
             podeGerarQr: p.podeGerarQr !== false,
@@ -1763,6 +1782,83 @@
         const partes = (isoDate || '').split('-');
         if (partes.length !== 3) return isoDate;
         return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function validarPinGalpao(pinDigitado) {
+        const pin = String(pinDigitado || '').trim();
+        if (!pin) return null;
+
+        if (pin === obterSenhaMasterAtual()) {
+            return { autorizado: true, responsavel: MASTER_LOGIN_PADRAO };
+        }
+
+        const funcValido = funcionarios.find(f =>
+            !ehPerfilMasterPrincipal(f) &&
+            f.ativo !== false &&
+            String(f.senha || '').trim() === pin
+        );
+        if (funcValido) {
+            return { autorizado: true, responsavel: funcValido.login || funcValido.nome || 'FUNCIONÁRIO' };
+        }
+
+        return null;
+    }
+
+    function setStatusResetIngresso(texto, tipo = 'ok') {
+        const el = document.getElementById('resetIngressoStatusMsg');
+        if (!el) return;
+        el.className = `backup-status-msg ${tipo}`;
+        el.innerText = texto;
+    }
+
+    function abrirModalResetIngresso(ticketSugerido = '') {
+        document.getElementById('resetPinGalpaoInput').value = '';
+        document.getElementById('resetTicketIdInput').value = ticketSugerido || '';
+        const el = document.getElementById('resetIngressoStatusMsg');
+        el.className = 'backup-status-msg';
+        el.innerText = '';
+        document.getElementById('modalResetIngresso').classList.add('aberto');
+        setTimeout(() => document.getElementById('resetPinGalpaoInput').focus(), 50);
+    }
+
+    function fecharModalResetIngresso() {
+        document.getElementById('modalResetIngresso').classList.remove('aberto');
+    }
+
+    async function confirmarResetIngresso() {
+        const pin = document.getElementById('resetPinGalpaoInput').value.trim();
+        const ticketId = document.getElementById('resetTicketIdInput').value.trim();
+
+        const auth = validarPinGalpao(pin);
+        if (!auth) {
+            setStatusResetIngresso('✕ PIN do galpão inválido ou inativo.', 'erro');
+            return;
+        }
+
+        const hojeIso = obterDataHojeIso();
+        let acoes = [];
+
+        try {
+            // Libera o bloqueio local do dispositivo para o dia atual (se o admin estiver no mesmo aparelho)
+            localStorage.removeItem(`fila_token_usado_${hojeIso}`);
+            sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
+            acoes.push('bloqueio local deste aparelho liberado');
+
+            if (ticketId) {
+                const snap = await tokensRef.child(ticketId).once('value');
+                if (!snap.exists()) {
+                    setStatusResetIngresso(`✕ Ticket "${ticketId}" não encontrado em tokens_fila.`, 'erro');
+                    return;
+                }
+                await tokensRef.child(ticketId).remove();
+                acoes.push(`ticket ${ticketId} resetado no banco`);
+            }
+
+            setStatusResetIngresso(`✓ Autorizado por ${auth.responsavel}: ${acoes.join(' e ')}.`, 'ok');
+            setTimeout(() => fecharModalResetIngresso(), 1400);
+        } catch (err) {
+            setStatusResetIngresso(`✕ Erro ao resetar ingresso: ${err.message || err}`, 'erro');
+        }
     }
 
     let timerResetMeiaNoite = null;
@@ -2188,9 +2284,7 @@
         const pinInput = document.getElementById('pinInput');
         const checkSalvar = document.getElementById('salvarSenhaCheck');
 
-        if (loginSalvo) {
-            loginInput.value = loginSalvo;
-        }
+        if (loginSalvo) loginInput.value = loginSalvo;
         if (pinSalvo) {
             pinInput.value = pinSalvo;
             checkSalvar.checked = true;
@@ -2296,12 +2390,10 @@
             setStatusTrocaSenha('Preencha todos os campos.', 'erro');
             return;
         }
-
         if (novaSenha.length < 4) {
             setStatusTrocaSenha('A nova senha deve ter pelo menos 4 caracteres.', 'erro');
             return;
         }
-
         if (novaSenha !== confirmarSenha) {
             setStatusTrocaSenha('A confirmação da nova senha não confere.', 'erro');
             return;
@@ -2341,7 +2433,6 @@
             setStatusTrocaSenha('Usuário não encontrado no banco.', 'erro');
             return;
         }
-
         if (String(funcRegistro.senha || '') !== senhaAtual) {
             setStatusTrocaSenha('Senha atual incorreta.', 'erro');
             return;
@@ -2486,15 +2577,11 @@
             setStatusFunc('Preencha o nome/login e a senha.', 'erro');
             return;
         }
-
         if (normalizar(login) === normalizar(MASTER_LOGIN_PADRAO)) {
             setStatusFunc('Este login é reservado para o acesso MASTER principal e não pode ser modificado.', 'erro');
             return;
         }
-
-        const loginDuplicado = funcionarios.some(f =>
-            f.id !== editId && normalizar(f.login) === normalizar(login)
-        );
+        const loginDuplicado = funcionarios.some(f => f.id !== editId && normalizar(f.login) === normalizar(login));
         if (loginDuplicado) {
             setStatusFunc(`O login "${login}" já está em uso por outro perfil.`, 'erro');
             return;
@@ -2681,6 +2768,7 @@
                     criadoEm: tsCriacao,
                     dataFila: dataItem,
                     origem: raw.origem || 'qrcode',
+                    tokenId: String(raw.tokenId || '').trim(),
                     prioridade: Boolean(raw.prioridade)
                 });
             });
@@ -2886,9 +2974,7 @@
             });
             return;
         }
-        filaRef.child(id).update({
-            prioridade: !estadoAtual
-        });
+        filaRef.child(id).update({ prioridade: !estadoAtual });
     }
 
     async function editarMotoristaFila(id, nomeAtual) {
@@ -2917,7 +3003,6 @@
         });
 
         if (novoNome === null) return;
-
         if (!novoNome) {
             await abrirPopup({
                 tipo: 'warning',
