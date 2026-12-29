@@ -130,83 +130,27 @@
         }
         .btn-reset-local {
             width: 100%;
-            padding: 10px 12px;
+            padding: 11px 12px;
             border-radius: 9px;
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.14);
             color: var(--warning);
-            font-size: 0.82rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .bloqueado { text-align: center; border-color: rgba(239, 68, 68, 0.5); }
-        .bloqueado h1 { color: var(--danger); }
-
-        /* Modal Autorização Master */
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.78);
-            backdrop-filter: blur(4px);
-            z-index: 999;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .modal-backdrop.aberto { display: flex; }
-        .modal-card {
-            width: 100%;
-            max-width: 390px;
-            background: var(--card);
-            border: 1px solid var(--warning);
-            border-radius: 14px;
-            padding: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-        }
-        .modal-card h2 { font-size: 1.05rem; color: var(--warning); margin-bottom: 6px; }
-        .modal-card p { font-size: 0.83rem; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
-        .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-        .btn-confirm-pin {
-            width: 100%;
-            padding: 11px;
-            border: none;
-            border-radius: 8px;
-            background: var(--warning);
-            color: #0f172a;
-            font-weight: 800;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-        .btn-solicitar-master {
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid rgba(59, 130, 246, 0.45);
-            background: rgba(59, 130, 246, 0.16);
-            color: var(--text);
-            font-weight: 700;
             font-size: 0.86rem;
+            font-weight: 800;
             cursor: pointer;
         }
-        .btn-cancel-modal {
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: #0f172a;
-            color: var(--muted);
-            font-weight: 700;
-            font-size: 0.85rem;
-            cursor: pointer;
-        }
+        .btn-reset-local:disabled { opacity: 0.65; cursor: not-allowed; }
         .status-solicitacao {
-            margin-top: 10px;
-            font-size: 0.8rem;
+            margin-top: 4px;
+            font-size: 0.82rem;
             color: var(--warning);
             text-align: center;
             min-height: 18px;
+            line-height: 1.35;
         }
+        .status-solicitacao.recusado { color: var(--danger); }
+        .bloqueado { text-align: center; border-color: rgba(239, 68, 68, 0.5); }
+        .bloqueado h1 { color: var(--danger); }
     </style>
 </head>
 <body>
@@ -236,28 +180,11 @@
     <h1 id="tituloBloqueio">Acesso Bloqueado</h1>
     <p class="sub" id="motivoBloqueio">Este QR Code não é válido para o dia de hoje.</p>
     <div class="link-fila-wrap">
-        <button type="button" class="btn-reset-local" id="btnLiberarAparelho" style="display:none;" onclick="abrirModalAutorizacaoMaster()">
-            🔓 Liberar este aparelho (novo motorista)
+        <button type="button" class="btn-reset-local" id="btnLiberarAparelho" style="display:none;" onclick="solicitarLiberacaoAoAdmin()">
+            📡 Solicitar liberação ao painel admin
         </button>
+        <div class="status-solicitacao" id="statusSolicitacao"></div>
         <a class="link-acompanhar-fila" href="index.html?aba=fila">📋 Acompanhar Fila de Bipagem</a>
-    </div>
-</div>
-
-<!-- Modal Autorização do Administrador Master -->
-<div class="modal-backdrop" id="modalAutorizacaoMaster" onclick="if(event.target===this) fecharModalAutorizacaoMaster()">
-    <div class="modal-card">
-        <h2>Autorização do Master</h2>
-        <p>A liberação deste aparelho exige autorização do administrador <strong>MASTER</strong> do galpão.</p>
-
-        <label for="pinMasterInput">PIN / Senha do Master</label>
-        <input type="password" id="pinMasterInput" placeholder="Digite a senha do Master" onkeydown="if(event.key==='Enter') confirmarPinMaster()">
-
-        <div class="modal-actions">
-            <button type="button" class="btn-confirm-pin" onclick="confirmarPinMaster()">Autorizar com PIN do Master</button>
-            <button type="button" class="btn-solicitar-master" id="btnSolicitarMaster" onclick="solicitarLiberacaoAoMaster()">📡 Solicitar liberação ao painel Master</button>
-            <button type="button" class="btn-cancel-modal" onclick="fecharModalAutorizacaoMaster()">Cancelar</button>
-        </div>
-        <div class="status-solicitacao" id="statusAutorizacao"></div>
     </div>
 </div>
 
@@ -268,8 +195,6 @@
     const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
     const ARQUIVO_INDEX_FILA = "index.html?aba=fila";
     const TTL_SLOT_MS = 5 * 60 * 1000;
-    const MASTER_SENHA_PADRAO = "1234";
-    const CHAVE_MASTER_SENHA_LOCAL = "adminMasterSenhaOverride";
 
     function construirUrlListaIndex() {
         const baseAtual = window.location.href.split('#')[0].split('?')[0];
@@ -293,22 +218,7 @@
     const db = firebase.database();
     const filaRef = db.ref('fila_bipagem');
     const tokensRef = db.ref('tokens_fila');
-    const masterConfigRef = db.ref('config/master');
     const liberacoesRef = db.ref('liberacoes_aparelho');
-
-    let senhaMasterBanco = null;
-    masterConfigRef.on('value', (snap) => {
-        const val = snap.val();
-        if (val && typeof val === 'object' && val.senha) {
-            senhaMasterBanco = String(val.senha).trim();
-        }
-    });
-
-    function obterSenhaMasterAtual() {
-        if (senhaMasterBanco) return senhaMasterBanco;
-        const localOverride = localStorage.getItem(CHAVE_MASTER_SENHA_LOCAL) || sessionStorage.getItem(CHAVE_MASTER_SENHA_LOCAL);
-        return (localOverride && String(localOverride).trim()) || MASTER_SENHA_PADRAO;
-    }
 
     function obterDataHojeIso() {
         const agora = new Date();
@@ -379,41 +289,19 @@
         document.getElementById('btnLiberarAparelho').style.display = mostrarBotaoLiberar ? 'block' : 'none';
     }
 
-    function abrirModalAutorizacaoMaster() {
-        document.getElementById('pinMasterInput').value = '';
-        document.getElementById('statusAutorizacao').innerText = '';
-        document.getElementById('modalAutorizacaoMaster').classList.add('aberto');
-        setTimeout(() => document.getElementById('pinMasterInput').focus(), 40);
-    }
-
-    function fecharModalAutorizacaoMaster() {
-        document.getElementById('modalAutorizacaoMaster').classList.remove('aberto');
-    }
-
-    async function aplicarLiberacaoEfetiva(autorizadoPor) {
+    async function aplicarLiberacaoEfetiva() {
         localStorage.removeItem(`fila_token_usado_${hojeIso}`);
         sessionStorage.removeItem(`fila_slot_${hojeIso}`);
         await liberacoesRef.child(deviceId).remove().catch(() => {});
-        fecharModalAutorizacaoMaster();
         window.location.reload();
     }
 
-    async function confirmarPinMaster() {
-        const pin = document.getElementById('pinMasterInput').value.trim();
-        const statusEl = document.getElementById('statusAutorizacao');
-        if (!pin || pin !== obterSenhaMasterAtual()) {
-            statusEl.innerText = 'PIN do Master incorreto.';
-            return;
-        }
-        statusEl.innerText = 'Autorizado. Liberando aparelho...';
-        await aplicarLiberacaoEfetiva('MASTER');
-    }
-
-    async function solicitarLiberacaoAoMaster() {
-        const statusEl = document.getElementById('statusAutorizacao');
-        const btn = document.getElementById('btnSolicitarMaster');
+    async function solicitarLiberacaoAoAdmin() {
+        const statusEl = document.getElementById('statusSolicitacao');
+        const btn = document.getElementById('btnLiberarAparelho');
         btn.disabled = true;
-        statusEl.innerText = 'Enviando solicitação ao painel Master...';
+        statusEl.className = 'status-solicitacao';
+        statusEl.innerText = 'Enviando solicitação ao painel admin...';
 
         try {
             await liberacoesRef.child(deviceId).set({
@@ -422,8 +310,9 @@
                 status: 'pendente',
                 solicitadoEm: Date.now()
             });
-            statusEl.innerText = 'Solicitação enviada. Aguardando aprovação do Master no painel...';
+            statusEl.innerText = 'Solicitação enviada. Aguarde a autorização no painel admin.';
         } catch (err) {
+            statusEl.className = 'status-solicitacao recusado';
             statusEl.innerText = `Erro ao solicitar: ${err.code || err.message || err}`;
             btn.disabled = false;
         }
@@ -431,8 +320,25 @@
 
     liberacoesRef.child(deviceId).on('value', (snap) => {
         const dados = snap.val();
-        if (dados && dados.dataDia === hojeIso && dados.status === 'aprovado') {
-            aplicarLiberacaoEfetiva(dados.aprovadoPor || 'MASTER');
+        if (!dados || dados.dataDia !== hojeIso) return;
+
+        const statusEl = document.getElementById('statusSolicitacao');
+        const btn = document.getElementById('btnLiberarAparelho');
+
+        if (dados.status === 'aprovado') {
+            aplicarLiberacaoEfetiva();
+        } else if (dados.status === 'pendente') {
+            if (btn) btn.disabled = true;
+            if (statusEl) {
+                statusEl.className = 'status-solicitacao';
+                statusEl.innerText = 'Solicitação pendente. Aguarde a autorização no painel admin.';
+            }
+        } else if (dados.status === 'recusado') {
+            if (btn) btn.disabled = false;
+            if (statusEl) {
+                statusEl.className = 'status-solicitacao recusado';
+                statusEl.innerText = 'Pedido recusado. Fale com a administração do galpão.';
+            }
         }
     });
 
@@ -466,7 +372,7 @@
         if (localStorage.getItem(chaveUsoHoje) === '1') {
             bloquearTela(
                 'Entrada Já Registrada Hoje',
-                'Este aparelho já colocou um motorista na fila hoje. Para incluir outro motorista, é necessária autorização do Master.',
+                'Este aparelho já colocou um motorista na fila hoje. Para incluir outro motorista, solicite liberação ao painel admin.',
                 true
             );
             return;
@@ -531,7 +437,7 @@
             const atual = snapSlot.val();
 
             if (atual && atual.status === 'usado') {
-                bloquearTela('Slot Já Utilizado', 'Este ingresso já foi consumido. Solicite autorização do Master para liberar.', true);
+                bloquearTela('Slot Já Utilizado', 'Este ingresso já foi consumido. Solicite liberação ao painel admin.', true);
                 return;
             }
 
