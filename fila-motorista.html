@@ -10,6 +10,7 @@
             --card: #1e293b;
             --primary: #3b82f6;
             --danger: #ef4444;
+            --warning: #f59e0b;
             --success: #10b981;
             --text: #f8fafc;
             --muted: #94a3b8;
@@ -45,23 +46,20 @@
             border-radius: 8px;
             margin-bottom: 10px;
         }
-        h1 {
-            font-size: 1.25rem;
-            margin-bottom: 6px;
+        .token-pill {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--warning);
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 3px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
         }
-        .sub {
-            font-size: 0.86rem;
-            color: var(--muted);
-            line-height: 1.4;
-            margin-bottom: 18px;
-        }
-        label {
-            display: block;
-            font-size: 0.82rem;
-            color: var(--muted);
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
+        h1 { font-size: 1.25rem; margin-bottom: 6px; }
+        .sub { font-size: 0.86rem; color: var(--muted); line-height: 1.4; margin-bottom: 18px; }
+        label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
         input {
             width: 100%;
             padding: 13px 14px;
@@ -74,12 +72,8 @@
             outline: none;
             margin-bottom: 14px;
         }
-        input::placeholder {
-            text-transform: none;
-        }
-        input:focus {
-            border-color: var(--primary);
-        }
+        input::placeholder { text-transform: none; }
+        input:focus { border-color: var(--primary); }
         .btn-entrar {
             width: 100%;
             padding: 13px;
@@ -91,10 +85,7 @@
             font-weight: 800;
             cursor: pointer;
         }
-        .btn-entrar:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
+        .btn-entrar:disabled { opacity: 0.55; cursor: not-allowed; }
         .msg-ok {
             display: none;
             margin-top: 14px;
@@ -127,32 +118,25 @@
             font-size: 0.88rem;
             font-weight: 700;
             text-decoration: none;
-            transition: all 0.15s;
         }
-        .link-acompanhar-fila:hover {
-            background: rgba(59, 130, 246, 0.22);
-            border-color: var(--primary);
-        }
-        .bloqueado {
-            text-align: center;
-            border-color: rgba(239, 68, 68, 0.5);
-        }
-        .bloqueado h1 {
-            color: var(--danger);
-        }
+        .bloqueado { text-align: center; border-color: rgba(239, 68, 68, 0.5); }
+        .bloqueado h1 { color: var(--danger); }
     </style>
 </head>
 <body>
 
 <div class="card" id="telaValida">
-    <span class="badge-dia" id="labelDataHoje">📅 Hoje</span>
+    <div>
+        <span class="badge-dia" id="labelDataHoje">📅 Hoje</span>
+        <span class="token-pill" id="labelTokenStatus">Uso único</span>
+    </div>
     <h1>Fila de Bipagem</h1>
-    <p class="sub">Digite seu nome para entrar na fila.</p>
+    <p class="sub" id="subDescricao">Validando seu ingresso único de leitura...</p>
 
     <label for="nomeMotorista">Nome do Motorista *</label>
-    <input type="text" id="nomeMotorista" placeholder="Ex: CARLOS SILVA" autocomplete="off" onkeydown="if(event.key==='Enter') enviarParaFila()">
+    <input type="text" id="nomeMotorista" placeholder="Ex: CARLOS SILVA" autocomplete="off" disabled onkeydown="if(event.key==='Enter') enviarParaFila()">
 
-    <button type="button" class="btn-entrar" id="btnEnviarFila" onclick="enviarParaFila()">Entrar na Fila</button>
+    <button type="button" class="btn-entrar" id="btnEnviarFila" onclick="enviarParaFila()" disabled>Entrar na Fila</button>
     <div class="msg-ok" id="msgSucesso"></div>
 
     <div class="link-fila-wrap" id="areaLinkFila">
@@ -165,6 +149,9 @@
 <div class="card bloqueado" id="telaExpirada" style="display:none;">
     <h1>QR Code Inválido ou Expirado</h1>
     <p class="sub" id="motivoBloqueio">Este QR Code não é válido para o dia de hoje. Peça o QR Code atualizado do dia na administração do galpão.</p>
+    <div class="link-fila-wrap">
+        <a class="link-acompanhar-fila" href="index.html?aba=fila">📋 Acompanhar Fila de Bipagem</a>
+    </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -173,13 +160,13 @@
 <script>
     const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
     const ARQUIVO_INDEX_FILA = "index.html?aba=fila";
+    const TTL_TOKEN_MS = 15 * 60 * 1000; // 15 min para concluir o cadastro após ler o QR
 
     function construirUrlListaIndex() {
         const baseAtual = window.location.href.split('#')[0].split('?')[0];
         const pastaBase = baseAtual.substring(0, baseAtual.lastIndexOf('/') + 1);
         return `${pastaBase}${ARQUIVO_INDEX_FILA}`;
     }
-
     document.getElementById('linkListaIndex').href = construirUrlListaIndex();
 
     const firebaseConfig = {
@@ -194,7 +181,9 @@
     };
 
     firebase.initializeApp(firebaseConfig);
-    const filaRef = firebase.database().ref('fila_bipagem');
+    const db = firebase.database();
+    const filaRef = db.ref('fila_bipagem');
+    const tokensRef = db.ref('tokens_fila');
 
     function obterDataHojeIso() {
         const agora = new Date();
@@ -222,6 +211,11 @@
         return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).slice(0, 12);
     }
 
+    function gerarIdUnico() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+        return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    }
+
     const params = new URLSearchParams(window.location.search);
     const diaParam = (params.get('dia') || '').trim();
     const tkParam = (params.get('tk') || '').trim();
@@ -232,15 +226,65 @@
         && diaParam === hojeIso
         && tkParam === tokenEsperadoHoje;
 
-    if (!qrValidoHoje) {
+    let tokenSessaoId = null;
+    let tokenConsumidoLocal = false;
+
+    function bloquearTela(motivo) {
         document.getElementById('telaValida').style.display = 'none';
         document.getElementById('telaExpirada').style.display = 'block';
-        if (diaParam && diaParam !== hojeIso) {
-            document.getElementById('motivoBloqueio').innerText =
-                `Este QR Code pertence ao dia ${formatarDataBr(diaParam)} e já expirou. Hoje é ${formatarDataBr(hojeIso)} — escaneie o QR Code de hoje no galpão.`;
+        if (motivo) document.getElementById('motivoBloqueio').innerText = motivo;
+    }
+
+    async function inicializarIngressoUnico() {
+        if (!qrValidoHoje) {
+            bloquearTela(
+                diaParam && diaParam !== hojeIso
+                    ? `Este QR Code pertence ao dia ${formatarDataBr(diaParam)} e já expirou. Hoje é ${formatarDataBr(hojeIso)}.`
+                    : 'QR Code inválido ou expirado. Escaneie o QR Code atualizado do dia no galpão.'
+            );
+            return;
         }
-    } else {
+
         document.getElementById('labelDataHoje').innerText = `📅 Fila válida hoje: ${formatarDataBr(hojeIso)}`;
+
+        // Se o usuário já usou um ingresso neste navegador hoje, bloqueia reenvio por encaminhamento
+        const chaveUsoHoje = `fila_token_usado_${hojeIso}`;
+        if (localStorage.getItem(chaveUsoHoje) === '1') {
+            bloquearTela('Este dispositivo já registrou entrada na fila hoje. Para incluir outro motorista, escaneie novamente o QR Code no galpão.');
+            return;
+        }
+
+        // Reaproveita ticket ativo da aba atual (reload acidental) ou emite um novo
+        const chaveSessao = `fila_ticket_${hojeIso}`;
+        let ticketId = sessionStorage.getItem(chaveSessao);
+
+        if (ticketId) {
+            const snap = await tokensRef.child(ticketId).once('value');
+            const dados = snap.val();
+            const expirado = !dados || dados.status !== 'ativo' || dados.dataDia !== hojeIso || Number(dados.expiraEm || 0) < Date.now();
+            if (expirado) {
+                sessionStorage.removeItem(chaveSessao);
+                ticketId = null;
+            }
+        }
+
+        if (!ticketId) {
+            ticketId = `t_${gerarIdUnico()}`;
+            const agora = Date.now();
+            await tokensRef.child(ticketId).set({
+                dataDia: hojeIso,
+                status: 'ativo',
+                criadoEm: agora,
+                expiraEm: agora + TTL_TOKEN_MS
+            });
+            sessionStorage.setItem(chaveSessao, ticketId);
+        }
+
+        tokenSessaoId = ticketId;
+        document.getElementById('labelTokenStatus').innerText = `Ticket #${ticketId.slice(-6).toUpperCase()}`;
+        document.getElementById('subDescricao').innerText = 'Ingresso válido para 1 envio na fila (não encaminhe este link).';
+        document.getElementById('nomeMotorista').disabled = false;
+        document.getElementById('btnEnviarFila').disabled = false;
     }
 
     const inputNome = document.getElementById('nomeMotorista');
@@ -252,9 +296,9 @@
     });
 
     async function enviarParaFila() {
+        if (tokenConsumidoLocal || !tokenSessaoId) return;
         if (!qrValidoHoje || obterDataHojeIso() !== hojeIso) {
-            document.getElementById('telaValida').style.display = 'none';
-            document.getElementById('telaExpirada').style.display = 'block';
+            bloquearTela('A validade diária do QR Code expirou.');
             return;
         }
 
@@ -269,13 +313,33 @@
         btn.disabled = true;
 
         try {
-            const snap = await filaRef.once('value');
-            const dados = snap.val() || {};
+            const agora = Date.now();
+            const tokenRef = tokensRef.child(tokenSessaoId);
+
+            // Consumo atômico: impede que duas pessoas usem o mesmo link simultaneamente
+            const txResult = await tokenRef.transaction((atual) => {
+                if (!atual) return;
+                if (atual.status !== 'ativo') return;
+                if (atual.dataDia !== hojeIso) return;
+                if (Number(atual.expiraEm || 0) < agora) return;
+                return {
+                    ...atual,
+                    status: 'usado',
+                    usadoEm: agora,
+                    motorista: nome
+                };
+            });
+
+            if (!txResult.committed || !txResult.snapshot.exists() || txResult.snapshot.val().status !== 'usado') {
+                bloquearTela('Este link de uso único já foi utilizado ou expirou. Escaneie o QR Code no galpão novamente.');
+                return;
+            }
+
+            const snapFila = await filaRef.once('value');
+            const dadosFila = snapFila.val() || {};
             let maxOrdem = 0;
-            Object.values(dados).forEach(item => {
-                if (item && Number(item.ordem) > maxOrdem) {
-                    maxOrdem = Number(item.ordem);
-                }
+            Object.values(dadosFila).forEach(item => {
+                if (item && Number(item.ordem) > maxOrdem) maxOrdem = Number(item.ordem);
             });
 
             await filaRef.push({
@@ -283,22 +347,30 @@
                 ordem: maxOrdem + 1,
                 bipado: false,
                 bipadoEm: 0,
-                origem: 'qrcode',
-                dataDia: hojeIso
+                criadoEm: agora,
+                dataFila: hojeIso,
+                origem: 'qrcode-unico',
+                tokenId: tokenSessaoId
             });
 
+            tokenConsumidoLocal = true;
+            sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
+            localStorage.setItem(`fila_token_usado_${hojeIso}`, '1');
+
             inputNome.value = '';
+            inputNome.disabled = true;
             msg.style.color = 'var(--success)';
-            msg.innerText = `✓ ${nome} entrou na fila de bipagem de hoje (${formatarDataBr(hojeIso)})!`;
+            msg.innerText = `✓ ${nome} entrou na fila de hoje! Link bloqueado para reuso.`;
             msg.style.display = 'block';
         } catch (err) {
             msg.style.display = 'block';
             msg.style.color = 'var(--danger)';
-            msg.innerText = 'Erro ao enviar para a fila. Tente novamente.';
-        } finally {
+            msg.innerText = 'Erro ao validar ingresso único. Tente novamente.';
             btn.disabled = false;
         }
     }
+
+    inicializarIngressoUnico();
 </script>
 </body>
 </html>
