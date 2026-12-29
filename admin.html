@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Painel Administrativo">
-    <title>Painel Administrativo</title>
+    <meta name="apple-mobile-web-app-title" content="Bip Admin">
+    <title>Bip Admin</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -43,6 +43,24 @@
         header h1 { font-size: 1.35rem; }
         body.device-desktop header h1 { font-size: 1.55rem; }
 
+        .header-contador {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(30, 41, 59, 0.75);
+            color: var(--muted);
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .header-contador strong {
+            color: var(--text);
+            font-weight: 700;
+        }
+
         .session-bar {
             display: none;
             align-items: center;
@@ -52,7 +70,7 @@
             border: 1px solid var(--border);
             border-radius: 10px;
             padding: 8px 12px;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
             font-size: 0.82rem;
             flex-wrap: wrap;
         }
@@ -88,48 +106,6 @@
             border: 1px solid rgba(59, 130, 246, 0.4);
         }
 
-        .tabs {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 8px;
-            margin-bottom: 18px;
-        }
-        .tab-btn {
-            height: 42px;
-            padding: 0 10px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--card);
-            color: var(--muted);
-            font-weight: 700;
-            font-size: 0.85rem;
-            line-height: 1;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            min-width: 0;
-        }
-        body.device-desktop .tab-btn {
-            height: 46px;
-            font-size: 0.94rem;
-            padding: 0 14px;
-            gap: 6px;
-        }
-        .tab-btn.ativa {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: #fff;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
-        }
-        .tab-count {
-            font-size: 0.78rem;
-            font-weight: 700;
-            opacity: 0.92;
-        }
         .btn-config-gear {
             width: auto;
             height: auto;
@@ -199,13 +175,6 @@
             background: rgba(239, 68, 68, 0.12);
         }
 
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.18s ease;
-        }
-        .tab-content.ativa {
-            display: block;
-        }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(3px); }
             to { opacity: 1; transform: translateY(0); }
@@ -1088,6 +1057,10 @@
     <div id="appScreen">
         <header>
             <h1>Painel Administrativo</h1>
+            <div class="header-contador" id="contadorFilaHeader">
+                <span>Na fila:</span>
+                <strong id="badgeFilaAtiva">0</strong>
+            </div>
         </header>
 
         <div class="session-bar" id="sessionBar">
@@ -1101,14 +1074,7 @@
             </div>
         </div>
 
-        <div class="tabs" id="barraAbasAdmin">
-            <button class="tab-btn ativa" id="btnTabFila" onclick="trocarAba('fila')">
-                <span>📋 Bipagem</span>
-                <span class="tab-count" id="badgeFilaAtiva">(0)</span>
-            </button>
-        </div>
-
-        <div id="abaFila" class="tab-content ativa">
+        <main id="conteudoFilaPrincipal">
             <div class="box" id="boxQrDiario">
                 <div class="fila-qr-bar">
                     <div class="fila-qr-info">
@@ -1120,7 +1086,7 @@
             </div>
 
             <div id="conteudoFila"><p style="text-align:center; color:var(--muted); margin-top:24px;">Carregando fila de bipagem...</p></div>
-        </div>
+        </main>
     </div>
 
     <footer class="install-footer" id="installFooter">
@@ -1658,8 +1624,8 @@
         }
 
         const manifestObj = {
-            name: "Painel Administrativo",
-            short_name: "Painel Admin",
+            name: "Bip Admin",
+            short_name: "Bip Admin",
             start_url: urlLimpa,
             scope: urlLimpa.substring(0, urlLimpa.lastIndexOf('/') + 1),
             display: "standalone",
@@ -2016,7 +1982,6 @@
     const CHAVE_LOGIN_SALVO = "adminLoginSalvo";
     const CHAVE_PIN_SALVO = "adminPinSalvo";
     const CHAVE_SESSAO_ATIVA = "sessaoAdminAtiva";
-    const CHAVE_ABA_ATIVA = "abaAdminAtiva";
     let resolverPopup = null;
 
     function abrirPopup({
@@ -2222,7 +2187,6 @@
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appScreen').style.display = 'block';
         aplicarPermissoesSessao();
-        trocarAba('fila', false);
         renderizarFila();
     }
 
@@ -2663,15 +2627,6 @@
         }).join('');
     }
 
-    function trocarAba(aba, persistir = true) {
-        if (persistir) {
-            sessionStorage.setItem(CHAVE_ABA_ATIVA, 'fila');
-        }
-        document.getElementById('btnTabFila').classList.add('ativa');
-        document.getElementById('abaFila').classList.add('ativa');
-        renderizarFila();
-    }
-
     document.querySelectorAll('input.upper').forEach(input => {
         input.addEventListener('input', function() {
             const start = this.selectionStart;
@@ -2759,7 +2714,7 @@
         }
 
         const qtdAguardando = filaItens.filter(f => !f.bipado).length;
-        document.getElementById('badgeFilaAtiva').innerText = `(${qtdAguardando})`;
+        document.getElementById('badgeFilaAtiva').innerText = qtdAguardando;
         atualizarResumoBackup();
         renderizarFila();
     }, (err) => {
