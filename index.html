@@ -24,23 +24,6 @@
         header { text-align: center; margin-bottom: 18px; padding-top: 8px; }
         header h1 { font-size: 1.4rem; font-weight: 700; color: var(--text); }
         header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-        .header-contador {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 10px;
-            padding: 4px 11px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: rgba(30, 41, 59, 0.75);
-            color: var(--muted);
-            font-size: 0.76rem;
-            font-weight: 600;
-        }
-        .header-contador strong {
-            color: var(--text);
-            font-weight: 700;
-        }
 
         .status { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 30px; }
 
@@ -182,10 +165,6 @@
     <header>
         <h1 id="tituloHeader">Fila de Bipagem</h1>
         <p id="subtituloHeader">Acompanhe sua ordem de bipagem</p>
-        <div class="header-contador" id="contadorFilaHeader">
-            <span>Na fila:</span>
-            <strong id="badgeFilaMotoristas">0</strong>
-        </div>
     </header>
 
     <main id="conteudoFilaMotoristas">
@@ -252,8 +231,6 @@
                 });
             });
         }
-        const qtdAguardando = filaMotoristas.filter(f => !f.bipado).length;
-        document.getElementById('badgeFilaMotoristas').innerText = qtdAguardando;
         renderizarFilaMotoristas();
     }, () => {
         document.getElementById('conteudoFilaMotoristas').innerHTML = `<div class="status" style="color:#ef4444;">Erro de permissão no Firebase: verifique as Regras do Realtime Database.</div>`;
