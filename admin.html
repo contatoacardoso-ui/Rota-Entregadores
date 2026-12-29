@@ -43,28 +43,6 @@
         header h1 { font-size: 1.35rem; }
         body.device-desktop header h1 { font-size: 1.55rem; }
 
-        .fila-contador-faixa {
-            display: flex;
-            justify-content: flex-start;
-            margin: -4px 0 8px 0;
-        }
-        .header-contador {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 11px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: rgba(30, 41, 59, 0.75);
-            color: var(--muted);
-            font-size: 0.76rem;
-            font-weight: 600;
-        }
-        .header-contador strong {
-            color: var(--text);
-            font-weight: 700;
-        }
-
         .session-bar {
             display: none;
             align-items: center;
@@ -1082,13 +1060,6 @@
                         <span>QR Code válido para o dia.</span>
                     </div>
                     <button type="button" class="btn-qr-dia" id="btnQrDiario" onclick="abrirModalQrDiario()">📱 QR Code do Dia</button>
-                </div>
-            </div>
-
-            <div class="fila-contador-faixa">
-                <div class="header-contador" id="contadorFilaHeader">
-                    <span>Na fila:</span>
-                    <strong id="badgeFilaAtiva">0</strong>
                 </div>
             </div>
 
@@ -2720,8 +2691,6 @@
             return;
         }
 
-        const qtdAguardando = filaItens.filter(f => !f.bipado).length;
-        document.getElementById('badgeFilaAtiva').innerText = qtdAguardando;
         atualizarResumoBackup();
         renderizarFila();
     }, (err) => {
