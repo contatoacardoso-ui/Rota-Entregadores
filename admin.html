@@ -684,7 +684,7 @@
         .modal-highlight-box p:last-child { margin-bottom: 0; }
         .modal-highlight-box strong { color: var(--text); }
 
-        .backup-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+        .backup-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
         .backup-stat-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
         .backup-stat-card span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
         .backup-stat-card strong { display: block; font-size: 1.02rem; color: var(--text); margin-top: 2px; }
@@ -893,7 +893,7 @@
         </div>
 
         <div class="modal-body" style="margin-bottom: 10px;">
-            Libera este dispositivo caso um motorista sem celular precise usar o aparelho novamente hoje, e opcionalmente invalida um ticket específico em <strong>tokens_fila</strong>.
+            Libera este dispositivo caso um motorista sem celular precise usar o aparelho novamente hoje, e opcionalmente consulta/invalida um ticket em <strong>tickets_fila</strong> ou <strong>tokens_fila</strong>.
         </div>
 
         <div class="form-group">
@@ -1149,6 +1149,10 @@
                 <strong id="backupQtdFila">0</strong>
             </div>
             <div class="backup-stat-card">
+                <span>Tickets</span>
+                <strong id="backupQtdTickets">0</strong>
+            </div>
+            <div class="backup-stat-card">
                 <span>Perfis</span>
                 <strong id="backupQtdFunc">0</strong>
             </div>
@@ -1156,7 +1160,7 @@
 
         <div class="backup-section">
             <h4>📤 Exportar Backup (.JSON)</h4>
-            <p>Salva fila de bipagem, solicitações de liberação e perfis de acesso em um arquivo JSON.</p>
+            <p>Salva fila de bipagem, histórico de tickets (<code>tickets_fila</code>), solicitações de liberação e perfis de acesso em um arquivo JSON.</p>
             <button class="btn-export-json" onclick="exportarBackupJson()">⬇️ Baixar Backup JSON</button>
         </div>
 
@@ -1449,6 +1453,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const filaRef = db.ref('fila_bipagem');
+    const ticketsRef = db.ref('tickets_fila');
     const tokensRef = db.ref('tokens_fila');
     const liberacoesRef = db.ref('liberacoes_aparelho');
     const funcionariosRef = db.ref('funcionarios');
@@ -1459,6 +1464,7 @@
     const CHAVE_MASTER_SENHA_LOCAL = "adminMasterSenhaOverride";
 
     let filaItens = [];
+    let ticketsQtd = 0;
     let funcionarios = [];
     let liberacoesPendentes = [];
     let senhaMasterBanco = null;
@@ -1633,13 +1639,19 @@
             acoes.push('bloqueio local deste aparelho liberado');
 
             if (ticketId) {
-                const snap = await tokensRef.child(ticketId).once('value');
-                if (!snap.exists()) {
-                    setStatusResetIngresso(`✕ Ticket "${ticketId}" não encontrado em tokens_fila.`, 'erro');
-                    return;
+                const snapNovo = await ticketsRef.child(ticketId).once('value');
+                if (snapNovo.exists()) {
+                    const dados = snapNovo.val() || {};
+                    acoes.push(`ticket ${ticketId} encontrado em tickets_fila (status: ${dados.status || '-'})`);
+                } else {
+                    const snapAntigo = await tokensRef.child(ticketId).once('value');
+                    if (!snapAntigo.exists()) {
+                        setStatusResetIngresso(`✕ Ticket "${ticketId}" não encontrado em tickets_fila nem em tokens_fila.`, 'erro');
+                        return;
+                    }
+                    await tokensRef.child(ticketId).remove();
+                    acoes.push(`ticket ${ticketId} resetado em tokens_fila`);
                 }
-                await tokensRef.child(ticketId).remove();
-                acoes.push(`ticket ${ticketId} resetado no banco`);
             }
 
             setStatusResetIngresso(`✓ Autorizado por ${auth.responsavel}: ${acoes.join(' e ')}.`, 'ok');
@@ -2383,6 +2395,12 @@
         renderizarLiberacoesPendentes();
     });
 
+    ticketsRef.on('value', (snapshot) => {
+        const data = snapshot.val();
+        ticketsQtd = data && typeof data === 'object' ? Object.keys(data).length : 0;
+        atualizarResumoBackup();
+    });
+
     filaRef.on('value', (snapshot) => {
         erroBancoFila = false;
         filaItens = [];
@@ -2428,8 +2446,10 @@
 
     function atualizarResumoBackup() {
         const elFila = document.getElementById('backupQtdFila');
+        const elTickets = document.getElementById('backupQtdTickets');
         const elFunc = document.getElementById('backupQtdFunc');
         if (elFila) elFila.innerText = filaItens.length;
+        if (elTickets) elTickets.innerText = ticketsQtd;
         if (elFunc) elFunc.innerText = funcionarios.filter(f => !ehPerfilMasterPrincipal(f)).length;
     }
 
@@ -2454,8 +2474,9 @@
 
     async function exportarBackupJson() {
         try {
-            const [snapFila, snapFunc, snapLib] = await Promise.all([
+            const [snapFila, snapTickets, snapFunc, snapLib] = await Promise.all([
                 filaRef.once('value'),
+                ticketsRef.once('value'),
                 funcionariosRef.once('value'),
                 liberacoesRef.once('value')
             ]);
@@ -2468,11 +2489,12 @@
 
             const payload = {
                 sistema: 'bipagem-admin',
-                versao: 4,
+                versao: 5,
                 exportadoEm: new Date().toISOString(),
                 bancoOrigem: firebaseConfig.databaseURL,
                 dados: {
                     fila_bipagem: snapFila.val() || {},
+                    tickets_fila: snapTickets.val() || {},
                     funcionarios: funcFiltrados,
                     liberacoes_aparelho: snapLib.val() || {}
                 }
@@ -2492,7 +2514,7 @@
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-            setStatusBackup(`✓ Exportado (${Object.keys(payload.dados.fila_bipagem).length} fila, ${Object.keys(payload.dados.funcionarios).length} Perfis): ${nomeArquivo}`, 'ok');
+            setStatusBackup(`✓ Exportado (${Object.keys(payload.dados.fila_bipagem).length} fila, ${Object.keys(payload.dados.tickets_fila).length} tickets, ${Object.keys(payload.dados.funcionarios).length} perfis): ${nomeArquivo}`, 'ok');
         } catch (err) {
             setStatusBackup(`✕ Erro ao exportar: ${err.message || err}`, 'erro');
         }
@@ -2501,9 +2523,10 @@
     function extrairEstruturaBackup(parsed) {
         if (!parsed || typeof parsed !== 'object') return null;
         const src = parsed.dados && typeof parsed.dados === 'object' ? parsed.dados : parsed;
-        if (!src.fila_bipagem && !src.funcionarios && !src.liberacoes_aparelho) return null;
+        if (!src.fila_bipagem && !src.tickets_fila && !src.funcionarios && !src.liberacoes_aparelho) return null;
         return {
             fila_bipagem: src.fila_bipagem && typeof src.fila_bipagem === 'object' ? src.fila_bipagem : {},
+            tickets_fila: src.tickets_fila && typeof src.tickets_fila === 'object' ? src.tickets_fila : {},
             funcionarios: src.funcionarios && typeof src.funcionarios === 'object' ? src.funcionarios : {},
             liberacoes_aparelho: src.liberacoes_aparelho && typeof src.liberacoes_aparelho === 'object' ? src.liberacoes_aparelho : {}
         };
@@ -2526,13 +2549,14 @@
             });
 
             const qtdFila = Object.keys(estrutura.fila_bipagem).length;
+            const qtdTickets = Object.keys(estrutura.tickets_fila).length;
             const qtdFunc = Object.keys(funcLimpos).length;
 
             const confirmado = await abrirPopup({
                 tipo: modo === 'replace' ? 'warning' : 'info',
                 icone: '📥',
                 titulo: 'Confirmar Importação',
-                mensagem: `Importar backup com <strong>${qtdFila} itens de fila</strong> e <strong>${qtdFunc} Perfis</strong>?`,
+                mensagem: `Importar backup com <strong>${qtdFila} itens de fila</strong>, <strong>${qtdTickets} tickets</strong> e <strong>${qtdFunc} perfis</strong>?`,
                 textoConfirmar: modo === 'replace' ? 'Substituir e Importar' : 'Importar Dados',
                 textoCancelar: 'Cancelar'
             });
@@ -2542,18 +2566,20 @@
             if (modo === 'replace') {
                 await db.ref().update({
                     fila_bipagem: Object.keys(estrutura.fila_bipagem).length > 0 ? estrutura.fila_bipagem : null,
+                    tickets_fila: Object.keys(estrutura.tickets_fila).length > 0 ? estrutura.tickets_fila : null,
                     funcionarios: Object.keys(funcLimpos).length > 0 ? funcLimpos : null,
                     liberacoes_aparelho: Object.keys(estrutura.liberacoes_aparelho).length > 0 ? estrutura.liberacoes_aparelho : null
                 });
             } else {
                 const updates = {};
                 Object.entries(estrutura.fila_bipagem).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`fila_bipagem/${k}`] = v; });
+                Object.entries(estrutura.tickets_fila).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`tickets_fila/${k}`] = v; });
                 Object.entries(funcLimpos).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`funcionarios/${k}`] = v; });
                 Object.entries(estrutura.liberacoes_aparelho).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`liberacoes_aparelho/${k}`] = v; });
                 if (Object.keys(updates).length > 0) await db.ref().update(updates);
             }
 
-            setStatusBackup(`✓ Importado com sucesso (${qtdFila} fila, ${qtdFunc} Perfis)!`, 'ok');
+            setStatusBackup(`✓ Importado com sucesso (${qtdFila} fila, ${qtdTickets} tickets, ${qtdFunc} perfis)!`, 'ok');
         } catch (err) {
             setStatusBackup(`✕ Falha ao ler/importar JSON: ${err.message || err}`, 'erro');
         } finally {
