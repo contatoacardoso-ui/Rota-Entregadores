@@ -534,33 +534,13 @@
             border-radius: 8px;
             margin-bottom: 8px;
         }
-        .qr-url-preview {
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 9px 10px;
-            font-size: 0.75rem;
-            color: var(--muted);
-            word-break: break-all;
-            margin-bottom: 12px;
-        }
-        .qr-acoes-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .qr-acoes-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
         .btn-qr-print {
             padding: 11px 12px;
             border: none;
             border-radius: 8px;
             background: var(--success);
             color: #06281e;
-            font-weight: 800;
-            font-size: 0.86rem;
-            cursor: pointer;
-        }
-        .btn-qr-copy {
-            padding: 11px 12px;
-            border: 1px solid rgba(59, 130, 246, 0.45);
-            border-radius: 8px;
-            background: rgba(59, 130, 246, 0.16);
-            color: var(--primary);
             font-weight: 800;
             font-size: 0.86rem;
             cursor: pointer;
@@ -806,7 +786,7 @@
                 <div class="fila-qr-bar">
                     <div class="fila-qr-info">
                         <p>Entrada na fila via QR Code</p>
-                        <span>QR Code diário com ingresso de uso único.</span>
+                        <span>Acesso exclusivo pela leitura do QR Code do dia.</span>
                     </div>
                     <button type="button" class="btn-qr-dia" id="btnQrDiario" onclick="abrirModalQrDiario()">📱 QR Code do Dia</button>
                 </div>
@@ -1102,17 +1082,14 @@
         <div style="text-align:center;">
             <span class="qr-data-badge" id="qrBadgeData">Válido apenas hoje</span>
             <p style="font-size:0.82rem; color:var(--muted);">
-                Imprima e deixe no galpão. Cada leitura gera um ingresso de uso único e o código muda todo dia.
+                Imprima e deixe no galpão. Acesso exclusivo pela leitura do QR Code; o código muda todo dia.
             </p>
         </div>
 
         <div class="qr-box-preview" id="qrContainerModal"></div>
 
-        <div class="qr-url-preview" id="qrUrlTexto"></div>
-
         <div class="qr-acoes-row">
             <button type="button" class="btn-qr-print" onclick="imprimirQrDiario()">🖨️ Imprimir QR</button>
-            <button type="button" class="btn-qr-copy" onclick="copiarLinkQrDiario()">📋 Copiar Link</button>
         </div>
         <button type="button" class="btn-qr-reset" id="btnQrResetIngresso" onclick="fecharModalQrDiario(); abrirModalResetIngresso();">🎟️ Resetar Ingresso (Autorização)</button>
         <div id="qrStatusFeedback" class="feedback-msg"></div>
@@ -1796,7 +1773,6 @@
         const urlQr = construirUrlQrDia(hojeIso);
 
         document.getElementById('qrBadgeData').innerText = `📅 Válido apenas hoje: ${hojeBr}`;
-        document.getElementById('qrUrlTexto').innerText = urlQr;
         document.getElementById('btnQrResetIngresso').style.display = temPermissao('podeLiberarAcesso') ? 'block' : 'none';
 
         const statusEl = document.getElementById('qrStatusFeedback');
@@ -1821,29 +1797,6 @@
 
     function fecharModalQrDiario() { document.getElementById('modalQrDiario').classList.remove('aberto'); }
     function imprimirQrDiario() { window.print(); }
-
-    async function copiarLinkQrDiario() {
-        const urlQr = construirUrlQrDia(obterDataHojeIso());
-        const statusEl = document.getElementById('qrStatusFeedback');
-        try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(urlQr);
-            } else {
-                const temp = document.createElement('textarea');
-                temp.value = urlQr;
-                document.body.appendChild(temp);
-                temp.select();
-                document.execCommand('copy');
-                document.body.removeChild(temp);
-            }
-            statusEl.innerText = '✓ Link do QR Code de hoje copiado!';
-            statusEl.style.display = 'block';
-            setTimeout(() => { statusEl.style.display = 'none'; }, 2400);
-        } catch (err) {
-            statusEl.innerText = 'Não foi possível copiar automaticamente.';
-            statusEl.style.display = 'block';
-        }
-    }
 
     function detectarTipoDispositivo() {
         const uaDataMobile = navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean' ? navigator.userAgentData.mobile : null;
