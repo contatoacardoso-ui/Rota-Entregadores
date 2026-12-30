@@ -428,13 +428,13 @@
                 if (atual.dataDia !== hojeIso) return;
                 if (atual.status === 'usado') return;
                 if (Number(atual.expiraEm || 0) < agora) return;
-                if (atual.status === 'aberto' && atual.deviceId && atual.deviceId !== deviceId) return;
+                if (atual.status !== 'novo' || atual.deviceId) return;
 
                 return {
                     ...atual,
                     status: 'aberto',
                     deviceId,
-                    abertoEm: atual.abertoEm || agora
+                    abertoEm: agora
                 };
             }, (error, committed, snapshot) => {
                 if (error) reject(error);
@@ -523,7 +523,7 @@
                 return;
             }
             if (dados.status === 'aberto' && dados.deviceId && dados.deviceId !== deviceId) {
-                bloquearTela('Link Vinculado a Outro Aparelho', 'Este link já foi aberto em outro celular/navegador e não pode ser compartilhado.', true);
+                bloquearTela('Link Já Aberto em Outro Navegador', 'Este ingresso único já foi aberto em outro navegador/aparelho e não pode ser compartilhado.', true);
                 return;
             }
 
