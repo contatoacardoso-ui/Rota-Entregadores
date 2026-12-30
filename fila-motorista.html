@@ -57,8 +57,30 @@
             border-radius: 999px;
             margin-left: 6px;
         }
+        .timer-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+        .timer-bar strong {
+            font-size: 0.95rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--success);
+        }
+        .timer-bar.alerta { border-color: rgba(245, 158, 11, 0.55); }
+        .timer-bar.alerta strong { color: var(--warning); }
+        .timer-bar.critico { border-color: rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.12); }
+        .timer-bar.critico strong { color: var(--danger); }
         h1 { font-size: 1.25rem; margin-bottom: 6px; }
-        .sub { font-size: 0.86rem; color: var(--muted); line-height: 1.4; margin-bottom: 18px; }
+        .sub { font-size: 0.86rem; color: var(--muted); line-height: 1.4; margin-bottom: 14px; }
         label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
         input {
             width: 100%;
@@ -163,6 +185,11 @@
     <h1>Fila de Bipagem</h1>
     <p class="sub" id="subDescricao">Gerando e validando seu ingresso único...</p>
 
+    <div class="timer-bar" id="timerBar">
+        <span>Tempo para informar o nome</span>
+        <strong id="timerValor">20s</strong>
+    </div>
+
     <label for="nomeMotorista">Nome do Motorista *</label>
     <input type="text" id="nomeMotorista" class="upper" placeholder="Ex: CARLOS SILVA" autocomplete="off" disabled onkeydown="if(event.key==='Enter') enviarParaFila()">
 
@@ -194,7 +221,7 @@
 <script>
     const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
     const ARQUIVO_INDEX_FILA = "index.html?aba=fila";
-    const TTL_TICKET_MS = 10 * 60 * 1000;
+    const TTL_TICKET_MS = 20 * 1000;
 
     function construirUrlListaIndex() {
         const baseAtual = window.location.href.split('#')[0].split('?')[0];
@@ -273,7 +300,54 @@
         && tkParam === tokenEsperadoHoje;
 
     let ticketAtualId = null;
+    let ticketExpiraEm = 0;
     let ticketConsumido = false;
+    let intervaloTimer = null;
+
+    function pararTimerTicket() {
+        if (intervaloTimer) {
+            clearInterval(intervaloTimer);
+            intervaloTimer = null;
+        }
+    }
+
+    function iniciarTimerTicket(expiraEm) {
+        pararTimerTicket();
+        ticketExpiraEm = Number(expiraEm) || 0;
+        const bar = document.getElementById('timerBar');
+        const valorEl = document.getElementById('timerValor');
+        if (!bar || !valorEl || !ticketExpiraEm) return;
+
+        bar.style.display = 'flex';
+
+        const tick = () => {
+            if (ticketConsumido) {
+                pararTimerTicket();
+                bar.style.display = 'none';
+                return;
+            }
+            const restanteSeg = Math.max(0, Math.ceil((ticketExpiraEm - Date.now()) / 1000));
+            valorEl.innerText = `${restanteSeg}s`;
+            bar.classList.remove('alerta', 'critico');
+            if (restanteSeg <= 5) bar.classList.add('critico');
+            else if (restanteSeg <= 10) bar.classList.add('alerta');
+
+            if (restanteSeg <= 0) {
+                pararTimerTicket();
+                document.getElementById('nomeMotorista').disabled = true;
+                document.getElementById('btnEnviarFila').disabled = true;
+                sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
+                bloquearTela(
+                    'Tempo Esgotado (20s)',
+                    'O prazo de 20 segundos para informar o nome acabou. Escaneie o QR Code do dia novamente ou solicite liberação ao painel admin.',
+                    true
+                );
+            }
+        };
+
+        tick();
+        intervaloTimer = setInterval(tick, 250);
+    }
 
     function mostrarMensagem(texto, isErro = false) {
         const msg = document.getElementById('msgSucesso');
@@ -283,6 +357,7 @@
     }
 
     function bloquearTela(titulo, motivo, mostrarBotaoLiberar = false) {
+        pararTimerTicket();
         document.getElementById('telaValida').style.display = 'none';
         document.getElementById('telaBloqueada').style.display = 'block';
         document.getElementById('tituloBloqueio').innerText = titulo;
@@ -444,7 +519,7 @@
                 return;
             }
             if (Number(dados.expiraEm || 0) < agora) {
-                bloquearTela('Ingresso Expirado', 'O tempo deste ingresso expirou. Solicite liberação ao painel admin.', true);
+                bloquearTela('Ingresso Expirado (20s)', 'O tempo de 20 segundos deste ingresso expirou. Solicite liberação ao painel admin.', true);
                 return;
             }
             if (dados.status === 'aberto' && dados.deviceId && dados.deviceId !== deviceId) {
@@ -461,9 +536,11 @@
             ticketAtualId = ticketId;
             sessionStorage.setItem(`fila_ticket_${hojeIso}`, ticketId);
             document.getElementById('labelTokenStatus').innerText = `Ticket #${ticketId.slice(-6).toUpperCase()}`;
-            document.getElementById('subDescricao').innerText = 'Link único vinculado a este aparelho (válido por 10 min, 1 uso).';
+            document.getElementById('subDescricao').innerText = 'Link único vinculado a este aparelho (válido por 20s, 1 uso).';
             document.getElementById('nomeMotorista').disabled = false;
             document.getElementById('btnEnviarFila').disabled = false;
+            iniciarTimerTicket(reserva.dados && reserva.dados.expiraEm ? reserva.dados.expiraEm : dados.expiraEm);
+            setTimeout(() => document.getElementById('nomeMotorista').focus(), 40);
         } catch (err) {
             console.error('Erro ao validar ingresso:', err);
             document.getElementById('subDescricao').innerText = 'Não foi possível validar o ingresso no banco.';
@@ -485,6 +562,10 @@
             bloquearTela('Dia Encerrado', 'A validade diária da fila expirou.');
             return;
         }
+        if (ticketExpiraEm && Date.now() > ticketExpiraEm) {
+            bloquearTela('Tempo Esgotado (20s)', 'O prazo de 20 segundos acabou antes do envio.', true);
+            return;
+        }
 
         const nome = inputNome.value.toUpperCase().trim();
         if (!nome) {
@@ -501,7 +582,7 @@
             const consumo = await consumirTicketTransaction(ref, nome, agora);
 
             if (!consumo.committed) {
-                bloquearTela('Ingresso Já Consumido', 'Este link único já foi utilizado.', true);
+                bloquearTela('Ingresso Expirado ou Já Consumido', 'Este link único expirou ou já foi utilizado.', true);
                 return;
             }
 
@@ -525,6 +606,7 @@
             });
 
             ticketConsumido = true;
+            pararTimerTicket();
             sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
             localStorage.setItem(`fila_token_usado_${hojeIso}`, '1');
 
