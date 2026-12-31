@@ -214,7 +214,7 @@
     <p class="sub" id="motivoBloqueio">Este ingresso não é válido ou já foi utilizado.</p>
     <div class="link-fila-wrap">
         <button type="button" class="btn-reset-local" id="btnLiberarAparelho" style="display:none;" onclick="solicitarLiberacaoAoAdmin()">
-            📡 Solicitar liberação ao painel admin
+            📡 Solicitar Liberação ao Administrador
         </button>
         <div class="status-solicitacao" id="statusSolicitacao"></div>
         <a class="link-acompanhar-fila" href="index.html?aba=fila">📋 Acompanhar Fila de Bipagem</a>
@@ -256,6 +256,7 @@
     const diaParam = (params.get('dia') || '').trim();
     const tkParam = (params.get('tk') || '').trim();
     const ticketParam = (params.get('ticket') || '').trim();
+    const ehLinkIngressoUnico = Boolean(ticketParam);
 
     const baseUnidade = `unidades/${unidadeId}`;
     const filaRef = db.ref(`${baseUnidade}/fila_bipagem`);
@@ -350,7 +351,7 @@
                 sessionStorage.removeItem(`fila_ticket_${unidadeId}_${hojeIso}`);
                 bloquearTela(
                     'Tempo Esgotado (20s)',
-                    'O prazo de 20 segundos para informar o nome acabou. Escaneie o QR Code do dia novamente ou solicite liberação ao painel admin.',
+                    'O prazo de 20 segundos para informar o nome acabou. Escaneie o QR Code do dia novamente ou solicite liberação ao administrador.',
                     true
                 );
             }
@@ -380,7 +381,8 @@
         document.getElementById('telaBloqueada').style.display = 'block';
         document.getElementById('tituloBloqueio').innerText = titulo;
         if (motivo) document.getElementById('motivoBloqueio').innerText = motivo;
-        document.getElementById('btnLiberarAparelho').style.display = mostrarBotaoLiberar ? 'block' : 'none';
+        const liberarPermitido = Boolean(mostrarBotaoLiberar) && !ehLinkIngressoUnico;
+        document.getElementById('btnLiberarAparelho').style.display = liberarPermitido ? 'block' : 'none';
     }
 
     async function aplicarLiberacaoEfetiva() {
@@ -393,11 +395,12 @@
     }
 
     async function solicitarLiberacaoAoAdmin() {
+        if (ehLinkIngressoUnico) return;
         const statusEl = document.getElementById('statusSolicitacao');
         const btn = document.getElementById('btnLiberarAparelho');
         btn.disabled = true;
         statusEl.className = 'status-solicitacao';
-        statusEl.innerText = 'Enviando solicitação ao painel admin...';
+        statusEl.innerText = 'Enviando solicitação ao administrador...';
 
         try {
             await liberacoesRef.child(deviceId).set({
@@ -408,7 +411,7 @@
                 status: 'pendente',
                 solicitadoEm: Date.now()
             });
-            statusEl.innerText = 'Solicitação enviada. Aguarde a autorização no painel admin.';
+            statusEl.innerText = 'Solicitação enviada. Aguarde a autorização do administrador.';
         } catch (err) {
             statusEl.className = 'status-solicitacao recusado';
             statusEl.innerText = `Erro ao solicitar: ${err.code || err.message || err}`;
@@ -429,7 +432,7 @@
             if (btn) btn.disabled = true;
             if (statusEl) {
                 statusEl.className = 'status-solicitacao';
-                statusEl.innerText = 'Solicitação pendente. Aguarde a autorização no painel admin.';
+                statusEl.innerText = 'Solicitação pendente. Aguarde a autorização do administrador.';
             }
         } else if (dados.status === 'recusado') {
             if (btn) btn.disabled = false;
@@ -492,7 +495,7 @@
         if (!ticketParam && localStorage.getItem(chaveUsoHoje) === '1') {
             bloquearTela(
                 'Entrada Já Registrada Hoje',
-                'Este aparelho já colocou um motorista na fila hoje. Para incluir outro motorista, solicite liberação ao painel admin.',
+                'Este aparelho já colocou um motorista na fila hoje. Para incluir outro motorista, solicite liberação ao administrador.',
                 true
             );
             return;
@@ -535,21 +538,21 @@
                 return;
             }
             if (dados.status === 'usado') {
-                bloquearTela('Link Já Utilizado', 'Este ingresso único já foi usado e não pode ser repassado.', true);
+                bloquearTela('Link Já Utilizado', 'Este ingresso único já foi usado e não pode ser repassado.', false);
                 return;
             }
             if (Number(dados.expiraEm || 0) < agora) {
-                bloquearTela('Ingresso Expirado (20s)', 'O tempo de 20 segundos deste ingresso expirou. Solicite liberação ao painel admin.', true);
+                bloquearTela('Ingresso Expirado (20s)', 'O tempo de 20 segundos deste ingresso expirou.', false);
                 return;
             }
             if (dados.status === 'aberto' && dados.deviceId && dados.deviceId !== deviceId) {
-                bloquearTela('Link Já Aberto em Outro Navegador', 'Este ingresso único já foi aberto em outro navegador/aparelho e não pode ser compartilhado.', true);
+                bloquearTela('Link Já Aberto em Outro Navegador', 'Este ingresso único já foi aberto em outro navegador/aparelho e não pode ser compartilhado.', false);
                 return;
             }
 
             const reserva = await reservarTicketTransaction(ref, agora);
             if (!reserva.committed) {
-                bloquearTela('Link Indisponível', 'Este ingresso único já foi reservado ou utilizado.', true);
+                bloquearTela('Link Indisponível', 'Este ingresso único já foi reservado ou utilizado.', false);
                 return;
             }
 
@@ -606,7 +609,7 @@
             const consumo = await consumirTicketTransaction(ref, nome, agora);
 
             if (!consumo.committed) {
-                bloquearTela('Ingresso Expirado ou Já Consumido', 'Este link único expirou ou já foi utilizado.', true);
+                bloquearTela('Ingresso Expirado ou Já Consumido', 'Este link único expirou ou já foi utilizado.', false);
                 return;
             }
 
