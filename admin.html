@@ -397,25 +397,13 @@
             white-space: nowrap;
         }
         .btn-prio-fila.ativo { background: var(--warning); color: #0f172a; border-color: var(--warning); }
-        .btn-edit-fila {
-            background: rgba(245, 158, 11, 0.16);
-            color: var(--warning);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            padding: 8px 8px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            line-height: 1;
-            cursor: pointer;
-            white-space: nowrap;
-        }
         .btn-bipar {
             background: rgba(16, 185, 129, 0.16);
             color: var(--success);
             border: 1px solid rgba(16, 185, 129, 0.35);
-            padding: 8px 8px;
+            padding: 8px 10px;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.84rem;
             font-weight: 800;
             line-height: 1;
             cursor: pointer;
@@ -449,7 +437,7 @@
             border: 1px solid rgba(239, 68, 68, 0.25);
             padding: 8px 8px;
             border-radius: 8px;
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 700;
             line-height: 1;
             cursor: pointer;
@@ -924,7 +912,7 @@
     </footer>
 </div>
 
-<!-- Modal Confirmação de Chamada para Bipagem (bloqueado até Cancelar ou Confirmar; sem beforeunload) -->
+<!-- Modal Confirmação de Chamada para Bipagem -->
 <div id="modalChamadaBipagem" class="modal-backdrop">
     <div class="modal-card tipo-bipagem">
         <div class="modal-header">
@@ -1164,14 +1152,9 @@
                     <input type="checkbox" id="permMarcarPrioridadeFila" checked>
                     <span>⭐ Prioridade na Fila</span>
                 </label>
-                <label class="perm-check-card" for="permEditarMotoristaFila">
-                    <input type="checkbox" id="permEditarMotoristaFila" checked>
-                    <span>✏️ Editar Nome na Fila</span>
-                </label>
-
-                <label class="perm-check-card" for="permExcluirMotoristaFila" style="grid-column: 1 / -1;">
+                <label class="perm-check-card" for="permExcluirMotoristaFila">
                     <input type="checkbox" id="permExcluirMotoristaFila" checked>
-                    <span>✕ Excluir da Fila</span>
+                    <span>🗑️ Excluir da Fila</span>
                 </label>
             </div>
         </div>
@@ -1358,7 +1341,6 @@
         return Boolean(modalChamada && modalChamada.classList.contains('aberto'));
     }
 
-    // Sem beforeunload: evita o diálogo nativo "Atualizar o site? Cancelar | Recarregar"
     document.addEventListener('keydown', (e) => {
         if (!chamadaEstaAberta()) return;
         const tecla = String(e.key || '').toLowerCase();
@@ -1652,7 +1634,6 @@
             podeLimparBipados: true,
             podeZerarFila: true,
             podeMarcarPrioridadeFila: true,
-            podeEditarMotoristaFila: true,
             podeExcluirMotoristaFila: true
         };
     }
@@ -1666,7 +1647,6 @@
             podeLimparBipados: p.podeLimparBipados !== false,
             podeZerarFila: p.podeZerarFila !== false,
             podeMarcarPrioridadeFila: p.podeMarcarPrioridadeFila !== false,
-            podeEditarMotoristaFila: p.podeEditarMotoristaFila !== false,
             podeExcluirMotoristaFila: p.podeExcluirMotoristaFila !== false
         };
     }
@@ -2278,7 +2258,6 @@
         'permLimparBipados',
         'permZerarFila',
         'permMarcarPrioridadeFila',
-        'permEditarMotoristaFila',
         'permExcluirMotoristaFila'
     ];
 
@@ -2357,7 +2336,6 @@
         document.getElementById('permLimparBipados').checked = perms.podeLimparBipados;
         document.getElementById('permZerarFila').checked = perms.podeZerarFila;
         document.getElementById('permMarcarPrioridadeFila').checked = perms.podeMarcarPrioridadeFila;
-        document.getElementById('permEditarMotoristaFila').checked = perms.podeEditarMotoristaFila;
         document.getElementById('permExcluirMotoristaFila').checked = perms.podeExcluirMotoristaFila;
         aoMudarCheckboxMasterFunc();
 
@@ -2400,7 +2378,6 @@
                 podeLimparBipados: document.getElementById('permLimparBipados').checked,
                 podeZerarFila: document.getElementById('permZerarFila').checked,
                 podeMarcarPrioridadeFila: document.getElementById('permMarcarPrioridadeFila').checked,
-                podeEditarMotoristaFila: document.getElementById('permEditarMotoristaFila').checked,
                 podeExcluirMotoristaFila: document.getElementById('permExcluirMotoristaFila').checked
             };
 
@@ -2731,20 +2708,6 @@
         filaRef.child(id).update({ prioridade: !estadoAtual });
     }
 
-    async function editarMotoristaFila(id, nomeAtual) {
-        if (!temPermissao('podeEditarMotoristaFila')) {
-            await abrirPopup({ tipo: 'warning', icone: '🔒', titulo: 'Função Desabilitada', mensagem: 'Seu login não tem permissão para <strong>Editar Nome do Motorista na Fila</strong>.', textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
-        const novoNome = await abrirPopup({ tipo: 'info', icone: '✏️', titulo: 'Editar Motorista', mensagem: `Digite o novo nome para <strong>${nomeAtual}</strong>:`, textoConfirmar: 'Salvar Nome', textoCancelar: 'Cancelar', comInput: true, valorInicial: nomeAtual, placeholderInput: 'NOME DO MOTORISTA' });
-        if (novoNome === null || novoNome === nomeAtual) return;
-        if (!novoNome) {
-            await abrirPopup({ tipo: 'warning', icone: '⚠️', titulo: 'Nome Inválido', mensagem: 'O nome do motorista não pode ficar vazio.', textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
-        filaRef.child(id).update({ motorista: novoNome });
-    }
-
     function preencherDadosModalChamada(item) {
         const nomeEl = document.getElementById('chamadaTagMotorista');
         const subEl = document.getElementById('chamadaSubOperador');
@@ -2916,7 +2879,6 @@
 
         const isMaster = Boolean(usuarioLogado && usuarioLogado.role === 'master');
         const podePrio = temPermissao('podeMarcarPrioridadeFila');
-        const podeEditarFila = temPermissao('podeEditarMotoristaFila');
         const podeExcluirFila = temPermissao('podeExcluirMotoristaFila');
         const podeLimparBip = temPermissao('podeLimparBipados');
         const podeZerar = temPermissao('podeZerarFila');
@@ -2953,7 +2915,6 @@
             html += `<div class="fila-section-title"><span>Aguardando Bipagem</span><span>${aguardando.length}</span></div>`;
             html += aguardando.map((item, idx) => {
                 const nomeMotorista = obterNomeMotoristaItem(item);
-                const nomeEscapado = nomeMotorista.replace(/'/g, "\\'");
                 const horaInclusao = formatarHoraInclusao(item.criadoEm);
                 const tagPrio = item.prioridade ? `<div><span class="fila-prio-tag">⭐ PRIORIDADE</span></div>` : '';
                 return `
@@ -2970,9 +2931,8 @@
                         </div>
                         <div class="fila-actions">
                             ${podePrio ? `<button class="btn-prio-fila ${item.prioridade ? 'ativo' : ''}" onclick="alternarPrioridadeFila('${item.id}', ${Boolean(item.prioridade)})" title="Marcar/desmarcar prioridade">${item.prioridade ? '★' : '☆'}</button>` : ''}
-                            ${podeEditarFila ? `<button class="btn-edit-fila" onclick="editarMotoristaFila('${item.id}', '${nomeEscapado}')" title="Editar motorista">✏️</button>` : ''}
-                            <button class="btn-bipar" onclick="marcarBipagem('${item.id}', true)" title="Puxar para bipar">✓</button>
-                            ${podeExcluirFila ? `<button class="btn-rm-fila" onclick="removerDaFila('${item.id}')" title="Remover da fila">✕</button>` : ''}
+                            <button class="btn-bipar" onclick="marcarBipagem('${item.id}', true)" title="Chamar para bipar">Chamar</button>
+                            ${podeExcluirFila ? `<button class="btn-rm-fila" onclick="removerDaFila('${item.id}')" title="Remover da fila">🗑️</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -2985,7 +2945,6 @@
             html += `<div class="fila-section-title" style="margin-top:20px;"><span>Enviados para Bipagem</span><span>${bipados.length}</span></div>`;
             html += bipados.map(item => {
                 const nomeMotorista = obterNomeMotoristaItem(item);
-                const nomeEscapado = nomeMotorista.replace(/'/g, "\\'");
                 const horaBipado = formatarHoraInclusao(item.bipadoEm);
                 const quemBipouLabel = item.bipadoPor ? `<div class="fila-bip-meta">✓ Bipado por: ${item.bipadoPor}</div>` : '';
                 return `
@@ -3000,9 +2959,8 @@
                             </div>
                         </div>
                         <div class="fila-actions">
-                            ${podeEditarFila ? `<button class="btn-edit-fila" onclick="editarMotoristaFila('${item.id}', '${nomeEscapado}')" title="Editar motorista">✏️</button>` : ''}
                             ${isMaster ? `<button class="btn-desfazer-bip" onclick="marcarBipagem('${item.id}', false)">↩ Voltar</button>` : ''}
-                            ${podeExcluirFila ? `<button class="btn-rm-fila" onclick="removerDaFila('${item.id}')" title="Remover">✕</button>` : ''}
+                            ${podeExcluirFila ? `<button class="btn-rm-fila" onclick="removerDaFila('${item.id}')" title="Remover">🗑️</button>` : ''}
                         </div>
                     </div>
                 `;
