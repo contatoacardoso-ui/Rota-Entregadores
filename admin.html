@@ -106,6 +106,8 @@
         }
         .btn-ajuste-item:hover { border-color: var(--primary); background: rgba(59, 130, 246, 0.1); }
         .btn-ajuste-item .ajuste-sub { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
+        .btn-ajuste-backup { border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+        .btn-ajuste-restore { border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
         .btn-ajuste-sair { border-color: rgba(239, 68, 68, 0.35); color: var(--danger); }
 
         @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
@@ -242,7 +244,6 @@
         #modalEditarUnidade { z-index: 1046; }
         #modalPerfilForm { z-index: 1040; }
         #modalUnidades { z-index: 1045; }
-        #modalConfigSistema { z-index: 1048; }
         #modalChamadaBipagem { z-index: 1055; touch-action: none; overscroll-behavior: contain; }
 
         .modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55); max-height: 92vh; overflow-y: auto; }
@@ -313,7 +314,7 @@
                 <span id="sessaoNomeUsuario">-</span>
                 <div class="session-role-group">
                     <span class="role-badge operador" id="sessaoBadgePerfil">FUNCIONÁRIO</span>
-                    <button type="button" class="btn-config-gear" id="btnEngrenagemAjustes" onclick="abrirModalAjustes()" title="Ajustes e Configurações">⚙️</button>
+                    <button type="button" class="btn-config-gear" id="btnEngrenagemAjustes" onclick="abrirModalAjustes()" title="Ajustes">⚙️</button>
                 </div>
             </div>
             <div class="session-unidade-wrap">
@@ -382,11 +383,11 @@
     </div>
 </div>
 
-<!-- Modal Ajustes e Configurações -->
+<!-- Modal Ajustes -->
 <div id="modalAjustes" class="modal-backdrop" onclick="if(event.target===this) fecharModalAjustes()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
-            <div class="modal-header-left"><div class="modal-icon">⚙️</div><h3>Ajustes e Configurações</h3></div>
+            <div class="modal-header-left"><div class="modal-icon">⚙️</div><h3>Ajustes</h3></div>
             <button class="btn-modal-x" onclick="fecharModalAjustes()">✕</button>
         </div>
         <div class="modal-highlight-box" style="margin-top:0;">
@@ -396,52 +397,23 @@
 
         <div class="ajustes-secao-label">Gestão</div>
         <div class="ajustes-menu-list">
-            <button type="button" class="btn-ajuste-item" id="btnAjusteUnidadesMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalUnidades();"><span>🏢 Galpões e Empresas</span><span class="ajuste-sub">Master Geral</span></button>
+            <button type="button" class="btn-ajuste-item" id="btnAjusteUnidadesMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalUnidades();"><span>🏢 Galpões e Empresas</span><span class="ajuste-sub">Master</span></button>
             <button type="button" class="btn-ajuste-item" id="btnAjusteLoginsMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalFuncionarios();"><span>👥 Logins e Permissões</span><span class="ajuste-sub" id="ajusteSubLogins">Master</span></button>
-            <button type="button" class="btn-ajuste-item" id="btnAjusteConfigSistema" style="display:none;" onclick="fecharModalAjustes(); abrirModalConfigSistema();"><span>🛠️ Configurações do Sistema</span><span class="ajuste-sub">Senha e backup</span></button>
         </div>
+
+        <div class="ajustes-secao-label" id="labelSecaoBackupMaster" style="display:none;">Backup do Sistema</div>
+        <div class="ajustes-menu-list" id="menuBackupMaster" style="display:none;">
+            <button type="button" class="btn-ajuste-item btn-ajuste-backup" onclick="exportarBackupSistema()"><span>💾 Salvar Backup do Sistema</span><span class="ajuste-sub">Baixar JSON</span></button>
+            <button type="button" class="btn-ajuste-item btn-ajuste-restore" onclick="document.getElementById('inputRestaurarSistema').click()"><span>📂 Restaurar Sistema</span><span class="ajuste-sub">Enviar JSON</span></button>
+            <input type="file" id="inputRestaurarSistema" accept=".json,application/json" style="display:none;" onchange="restaurarBackupSistema(event)">
+        </div>
+        <div id="backupStatusMsg" class="backup-status-msg"></div>
 
         <div class="ajustes-secao-label">Sessão</div>
         <div class="ajustes-menu-list">
             <button type="button" class="btn-ajuste-item btn-ajuste-sair" onclick="fecharModalAjustes(); sairSessao();"><span>🚪 Sair da Conta</span><span class="ajuste-sub">Encerrar sessão</span></button>
         </div>
         <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalAjustes()">Fechar</button></div>
-    </div>
-</div>
-
-<!-- Modal Configurações do Sistema -->
-<div id="modalConfigSistema" class="modal-backdrop" onclick="if(event.target===this) fecharModalConfigSistema()">
-    <div class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left"><div class="modal-icon">🛠️</div><h3>Configurações do Sistema</h3></div>
-            <button class="btn-modal-x" onclick="fecharModalConfigSistema()">✕</button>
-        </div>
-
-        <div class="perm-section-box" id="secaoSenhaMasterBox">
-            <div class="perm-section-title"><span>Senha do Master Geral</span></div>
-            <div class="form-group" style="margin-bottom:8px;">
-                <label for="novaSenhaMasterInput">Nova Senha / PIN do MASTER</label>
-                <input type="password" id="novaSenhaMasterInput" placeholder="Mínimo 4 caracteres">
-            </div>
-            <button type="button" class="btn-seletor-popup" style="width:100%; justify-content:center;" onclick="salvarSenhaMaster()">🔑 Atualizar Senha Master</button>
-        </div>
-
-        <div class="perm-section-box">
-            <div class="perm-section-title"><span>Conexão</span></div>
-            <button type="button" class="btn-seletor-popup" style="width:100%; justify-content:center;" onclick="destacarRefsUnidade()">🔄 Reconectar Firebase da Unidade</button>
-        </div>
-
-        <div class="perm-section-box" id="secaoBackupBox">
-            <div class="perm-section-title"><span>Backup JSON (Unidades e Perfis)</span></div>
-            <div class="item-actions">
-                <button type="button" class="btn-sm btn-approve" onclick="exportarBackupJson()">⬇️ Exportar JSON</button>
-                <button type="button" class="btn-sm btn-edit" onclick="document.getElementById('inputImportarJson').click()">⬆️ Restaurar JSON</button>
-                <input type="file" id="inputImportarJson" accept=".json,application/json" style="display:none;" onchange="importarBackupJson(event)">
-            </div>
-        </div>
-
-        <div id="configSistemaStatusMsg" class="backup-status-msg"></div>
-        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalConfigSistema()">Fechar</button></div>
     </div>
 </div>
 
@@ -994,7 +966,6 @@
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
         const isMasterLocal = ehMasterUnidade(usuarioLogado);
         const podeGerirFunc = temPermissao('gerenciar_funcionarios');
-        const podeConfig = isMasterGeral || isMasterLocal;
 
         document.getElementById('sessionBar').style.display = 'flex';
         document.getElementById('sessaoNomeUsuario').innerText = usuarioLogado.login;
@@ -1002,7 +973,7 @@
         badge.innerText = isMasterGeral ? 'MASTER GERAL' : (isMasterLocal ? 'MASTER UNIDADE' : 'FUNCIONÁRIO');
         badge.className = `role-badge ${(isMasterGeral || isMasterLocal) ? 'master' : 'operador'}`;
 
-        document.getElementById('btnEngrenagemAjustes').style.display = (podeConfig || podeGerirFunc) ? 'inline-flex' : 'none';
+        document.getElementById('btnEngrenagemAjustes').style.display = (isMasterGeral || isMasterLocal || podeGerirFunc) ? 'inline-flex' : 'none';
         document.getElementById('btnQrDiario').style.display = temPermissao('qr_diario') ? 'inline-flex' : 'none';
 
         const pill = document.getElementById('sessaoUnidadeLabel');
@@ -1078,71 +1049,110 @@
         document.getElementById('ajusteUnidadeAtual').innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)}`;
         document.getElementById('btnAjusteUnidadesMaster').style.display = isMasterGeral ? 'flex' : 'none';
         document.getElementById('btnAjusteLoginsMaster').style.display = (isMasterGeral || isMasterLocal || podeGerirFunc) ? 'flex' : 'none';
-        document.getElementById('btnAjusteConfigSistema').style.display = (isMasterGeral || isMasterLocal) ? 'flex' : 'none';
+        document.getElementById('labelSecaoBackupMaster').style.display = isMasterGeral ? 'block' : 'none';
+        document.getElementById('menuBackupMaster').style.display = isMasterGeral ? 'flex' : 'none';
         document.getElementById('ajusteSubLogins').innerText = isMasterGeral ? 'Master Geral' : 'Unidade atual';
+        const st = document.getElementById('backupStatusMsg');
+        st.className = 'backup-status-msg';
+        st.innerText = '';
         document.getElementById('modalAjustes').classList.add('aberto');
     }
     function fecharModalAjustes() { document.getElementById('modalAjustes').classList.remove('aberto'); }
 
-    function abrirModalConfigSistema() {
-        const isMasterGeral = ehMasterGlobal(usuarioLogado);
-        document.getElementById('secaoSenhaMasterBox').style.display = isMasterGeral ? 'block' : 'none';
-        document.getElementById('secaoBackupBox').style.display = isMasterGeral ? 'block' : 'none';
-        document.getElementById('novaSenhaMasterInput').value = '';
-        const st = document.getElementById('configSistemaStatusMsg');
-        st.className = 'backup-status-msg';
-        st.innerText = '';
-        document.getElementById('modalConfigSistema').classList.add('aberto');
-    }
-    function fecharModalConfigSistema() { document.getElementById('modalConfigSistema').classList.remove('aberto'); }
-
-    async function salvarSenhaMaster() {
+    async function exportarBackupSistema() {
         if (!ehMasterGlobal(usuarioLogado)) return;
-        const nova = document.getElementById('novaSenhaMasterInput').value.trim();
-        const st = document.getElementById('configSistemaStatusMsg');
-        if (nova.length < 4) { st.className = 'backup-status-msg erro'; st.innerText = 'Use ao menos 4 caracteres.'; return; }
-        await masterConfigRef.set({ senha: nova, atualizadoEm: Date.now() });
-        senhaMasterBanco = nova;
-        localStorage.setItem(CHAVE_MASTER_SENHA_LOCAL, nova);
-        st.className = 'backup-status-msg ok';
-        st.innerText = '✓ Senha Master atualizada.';
+        const st = document.getElementById('backupStatusMsg');
+        try {
+            const [snapUnidCfg, snapFunc, snapMaster, snapDadosUnid] = await Promise.all([
+                unidadesConfigRef.once('value'),
+                funcionariosRef.once('value'),
+                masterConfigRef.once('value'),
+                db.ref('unidades').once('value')
+            ]);
+            const payload = {
+                versao: 1,
+                exportadoEm: new Date().toISOString(),
+                configUnidades: snapUnidCfg.val() || unidades,
+                funcionarios: snapFunc.val() || {},
+                configMaster: snapMaster.val() || null,
+                unidadesDados: snapDadosUnid.val() || {}
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-sistema-bip-${obterDataHojeIso()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            st.className = 'backup-status-msg ok';
+            st.innerText = '✓ Backup completo salvo.';
+        } catch (err) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = `✕ Falha ao salvar backup: ${err.message || err}`;
+        }
     }
 
-    function exportarBackupJson() {
-        if (!ehMasterGlobal(usuarioLogado)) return;
-        const payload = { exportadoEm: new Date().toISOString(), unidades, funcionarios };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `bip-admin-backup-${obterDataHojeIso()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-    }
-
-    async function importarBackupJson(event) {
+    async function restaurarBackupSistema(event) {
         if (!ehMasterGlobal(usuarioLogado)) return;
         const file = event.target.files && event.target.files[0];
-        const st = document.getElementById('configSistemaStatusMsg');
+        const st = document.getElementById('backupStatusMsg');
         if (!file) return;
         try {
             const data = JSON.parse(await file.text());
-            if (data.unidades && typeof data.unidades === 'object') await unidadesConfigRef.set(data.unidades);
-            if (Array.isArray(data.funcionarios)) {
-                const mapa = {};
-                data.funcionarios.forEach(f => {
-                    if (f && !ehPerfilMasterPrincipal(f)) {
-                        const id = f.id || funcionariosRef.push().key;
-                        mapa[id] = { login: f.login, senha: f.senha, ativo: f.ativo !== false, unidadeId: f.unidadeId || UNIDADE_PADRAO_ID, role: f.role === 'master' ? 'master' : 'operador', permissoes: Array.isArray(f.permissoes) ? f.permissoes : [] };
-                    }
-                });
-                await funcionariosRef.set(mapa);
+            const updates = {};
+
+            if (data.configUnidades && typeof data.configUnidades === 'object') {
+                updates['config/unidades'] = data.configUnidades;
+            } else if (data.unidades && typeof data.unidades === 'object') {
+                updates['config/unidades'] = data.unidades;
             }
+
+            if (data.funcionarios && typeof data.funcionarios === 'object') {
+                if (Array.isArray(data.funcionarios)) {
+                    const mapa = {};
+                    data.funcionarios.forEach(f => {
+                        if (f && !ehPerfilMasterPrincipal(f)) {
+                            const id = f.id || funcionariosRef.push().key;
+                            mapa[id] = {
+                                login: f.login,
+                                senha: f.senha,
+                                ativo: f.ativo !== false,
+                                unidadeId: f.unidadeId || UNIDADE_PADRAO_ID,
+                                role: f.role === 'master' ? 'master' : 'operador',
+                                permissoes: Array.isArray(f.permissoes) ? f.permissoes : []
+                            };
+                        }
+                    });
+                    updates['funcionarios'] = mapa;
+                } else {
+                    updates['funcionarios'] = data.funcionarios;
+                }
+            }
+
+            if (data.configMaster && typeof data.configMaster === 'object') {
+                updates['config/master'] = data.configMaster;
+            }
+
+            if (data.unidadesDados && typeof data.unidadesDados === 'object') {
+                updates['unidades'] = data.unidadesDados;
+            }
+
+            if (!Object.keys(updates).length) {
+                throw new Error('Arquivo JSON sem dados reconhecidos do sistema.');
+            }
+
+            await db.ref().update(updates);
+            if (updates['config/unidades']) {
+                unidades = updates['config/unidades'];
+                salvarCacheUnidades(unidades);
+            }
+            aplicarPermissoesSessao();
+            destacarRefsUnidade();
             st.className = 'backup-status-msg ok';
-            st.innerText = '✓ Backup restaurado com sucesso.';
+            st.innerText = '✓ Sistema restaurado com sucesso.';
         } catch (err) {
             st.className = 'backup-status-msg erro';
-            st.innerText = `✕ Falha ao ler JSON: ${err.message || err}`;
+            st.innerText = `✕ Falha ao restaurar: ${err.message || err}`;
         }
         event.target.value = '';
     }
