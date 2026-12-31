@@ -132,7 +132,6 @@
             border-radius: 9px; padding: 9px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text); cursor: pointer;
         }
         .perm-check-card input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); flex-shrink: 0; }
-        .perm-check-card.disabled { opacity: 0.55; pointer-events: none; }
 
         .master-delegado-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
         .master-delegado-item {
@@ -272,6 +271,7 @@
         #modalPerfilForm { z-index: 1040; }
         #modalUnidades { z-index: 1045; }
         #modalConfigSistema { z-index: 1048; }
+        #modalTrocarSenha { z-index: 1050; }
         #modalChamadaBipagem { z-index: 1055; touch-action: none; overscroll-behavior: contain; }
 
         .modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55); max-height: 92vh; overflow-y: auto; }
@@ -430,11 +430,40 @@
             <button type="button" class="btn-ajuste-item" id="btnAjusteConfigSistema" style="display:none;" onclick="fecharModalAjustes(); abrirModalConfigSistema();"><span>🛠️ Configurações de Sistema</span><span class="ajuste-sub">Master Geral</span></button>
         </div>
 
-        <div class="ajustes-secao-label">Sessão</div>
+        <div class="ajustes-secao-label">Conta e Sessão</div>
         <div class="ajustes-menu-list">
+            <button type="button" class="btn-ajuste-item" onclick="fecharModalAjustes(); abrirModalTrocarSenha();"><span>🔑 Trocar Minha Senha</span><span class="ajuste-sub">Conta atual</span></button>
             <button type="button" class="btn-ajuste-item btn-ajuste-sair" onclick="fecharModalAjustes(); sairSessao();"><span>🚪 Sair da Conta</span><span class="ajuste-sub">Encerrar sessão</span></button>
         </div>
         <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalAjustes()">Fechar</button></div>
+    </div>
+</div>
+
+<!-- Modal Trocar Própria Senha (Todos os Perfis) -->
+<div id="modalTrocarSenha" class="modal-backdrop" onclick="if(event.target===this) fecharModalTrocarSenha()">
+    <div class="modal-card tipo-info">
+        <div class="modal-header">
+            <div class="modal-header-left"><div class="modal-icon">🔑</div><h3>Trocar Minha Senha</h3></div>
+            <button class="btn-modal-x" onclick="fecharModalTrocarSenha()">✕</button>
+        </div>
+        <p class="modal-body" style="margin-bottom:10px; color:var(--muted);">Alterando senha do login <strong id="trocarSenhaLoginLabel" style="color:var(--text);">-</strong>.</p>
+        <div class="form-group">
+            <label for="senhaAtualInput">Senha Atual *</label>
+            <input type="password" id="senhaAtualInput" placeholder="Digite sua senha atual">
+        </div>
+        <div class="form-group">
+            <label for="novaSenhaUsuarioInput">Nova Senha *</label>
+            <input type="password" id="novaSenhaUsuarioInput" placeholder="Mínimo 4 caracteres">
+        </div>
+        <div class="form-group">
+            <label for="confirmarNovaSenhaInput">Confirmar Nova Senha *</label>
+            <input type="password" id="confirmarNovaSenhaInput" placeholder="Repita a nova senha">
+        </div>
+        <div id="trocarSenhaStatusMsg" class="backup-status-msg"></div>
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-cancel" onclick="fecharModalTrocarSenha()">Cancelar</button>
+            <button type="button" class="btn-modal-confirm" onclick="salvarMinhaSenha()">Salvar Senha</button>
+        </div>
     </div>
 </div>
 
@@ -1048,7 +1077,6 @@
         if (!usuarioLogado) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
         const isMasterLocal = ehMasterUnidade(usuarioLogado);
-        const podeGerirFunc = temPermissao('gerenciar_funcionarios');
 
         document.getElementById('sessionBar').style.display = 'flex';
         document.getElementById('sessaoNomeUsuario').innerText = usuarioLogado.login;
@@ -1056,7 +1084,7 @@
         badge.innerText = isMasterGeral ? 'MASTER GERAL' : (isMasterLocal ? 'MASTER UNIDADE' : 'FUNCIONÁRIO');
         badge.className = `role-badge ${(isMasterGeral || isMasterLocal) ? 'master' : 'operador'}`;
 
-        document.getElementById('btnEngrenagemAjustes').style.display = (isMasterGeral || isMasterLocal || podeGerirFunc) ? 'inline-flex' : 'none';
+        document.getElementById('btnEngrenagemAjustes').style.display = 'inline-flex';
         document.getElementById('btnQrDiario').style.display = temPermissao('qr_diario') ? 'inline-flex' : 'none';
 
         const pill = document.getElementById('sessaoUnidadeLabel');
@@ -1128,6 +1156,7 @@
     }
 
     function abrirModalAjustes() {
+        if (!usuarioLogado) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
         const isMasterLocal = ehMasterUnidade(usuarioLogado);
         const podeGerirFunc = temPermissao('gerenciar_funcionarios');
@@ -1140,6 +1169,77 @@
         document.getElementById('modalAjustes').classList.add('aberto');
     }
     function fecharModalAjustes() { document.getElementById('modalAjustes').classList.remove('aberto'); }
+
+    function abrirModalTrocarSenha() {
+        if (!usuarioLogado) return;
+        document.getElementById('trocarSenhaLoginLabel').innerText = usuarioLogado.login;
+        document.getElementById('senhaAtualInput').value = '';
+        document.getElementById('novaSenhaUsuarioInput').value = '';
+        document.getElementById('confirmarNovaSenhaInput').value = '';
+        const st = document.getElementById('trocarSenhaStatusMsg');
+        st.className = 'backup-status-msg';
+        st.innerText = '';
+        document.getElementById('modalTrocarSenha').classList.add('aberto');
+    }
+    function fecharModalTrocarSenha() { document.getElementById('modalTrocarSenha').classList.remove('aberto'); }
+
+    async function salvarMinhaSenha() {
+        if (!usuarioLogado) return;
+        const atual = document.getElementById('senhaAtualInput').value.trim();
+        const nova = document.getElementById('novaSenhaUsuarioInput').value.trim();
+        const conf = document.getElementById('confirmarNovaSenhaInput').value.trim();
+        const st = document.getElementById('trocarSenhaStatusMsg');
+
+        if (!atual || !nova || !conf) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = 'Preencha todos os campos.';
+            return;
+        }
+        if (nova.length < 4) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = 'A nova senha deve ter ao menos 4 caracteres.';
+            return;
+        }
+        if (nova !== conf) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = 'A confirmação não confere com a nova senha.';
+            return;
+        }
+
+        const isMasterPrincipal = normalizar(usuarioLogado.login) === normalizar(MASTER_LOGIN_PADRAO);
+        try {
+            if (isMasterPrincipal) {
+                if (atual !== obterSenhaMasterAtual()) {
+                    st.className = 'backup-status-msg erro';
+                    st.innerText = 'Senha atual incorreta.';
+                    return;
+                }
+                await masterConfigRef.set({ senha: nova, atualizadoEm: Date.now() });
+                senhaMasterBanco = nova;
+                localStorage.setItem(CHAVE_MASTER_SENHA_LOCAL, nova);
+            } else {
+                const reg = funcionarios.find(f => (usuarioLogado.id && f.id === usuarioLogado.id) || normalizar(f.login) === normalizar(usuarioLogado.login));
+                if (!reg || String(reg.senha || '') !== atual) {
+                    st.className = 'backup-status-msg erro';
+                    st.innerText = 'Senha atual incorreta.';
+                    return;
+                }
+                await funcionariosRef.child(reg.id).update({ senha: nova, atualizadoEm: Date.now() });
+            }
+
+            if (localStorage.getItem(CHAVE_LOGIN_SALVO) === usuarioLogado.login) {
+                localStorage.setItem(CHAVE_PIN_SALVO, nova);
+                document.getElementById('pinInput').value = nova;
+            }
+
+            st.className = 'backup-status-msg ok';
+            st.innerText = '✓ Senha alterada com sucesso.';
+            setTimeout(() => fecharModalTrocarSenha(), 900);
+        } catch (err) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = `✕ Erro ao trocar senha: ${err.code || err.message || err}`;
+        }
+    }
 
     function renderizarMastersGerais() {
         const container = document.getElementById('listaMastersGeraisContainer');
