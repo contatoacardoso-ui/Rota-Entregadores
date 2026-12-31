@@ -216,6 +216,12 @@
 
         .func-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
         .btn-novo-func-popup { padding: 9px 14px; border: none; border-radius: 9px; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+        .func-grupo-unidade { margin-bottom: 14px; }
+        .func-grupo-titulo {
+            font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+            color: #93c5fd; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.28);
+            border-radius: 8px; padding: 7px 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+        }
         .func-item-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
         .func-item-info { flex: 1; min-width: 180px; }
         .func-item-info strong { display: block; font-size: 0.92rem; color: var(--text); }
@@ -504,7 +510,7 @@
     <div class="modal-card tipo-info">
         <div class="modal-header"><div class="modal-header-left"><div class="modal-icon">👥</div><h3>Logins e Permissões</h3></div><button class="btn-modal-x" onclick="fecharModalFuncionarios()">✕</button></div>
         <div class="func-header-bar">
-            <button type="button" class="btn-seletor-popup" id="btnFiltroFuncUnidade" onclick="abrirPopupSelecaoUnidade('filtroFunc')">🏢 Filtro: Todas as unidades ▾</button>
+            <button type="button" class="btn-seletor-popup" id="btnFiltroFuncUnidade" onclick="abrirPopupSelecaoUnidade('filtroFunc')">🏢 Galpão ▾</button>
             <button type="button" class="btn-novo-func-popup" onclick="abrirModalNovoPerfil()">➕ Novo Funcionário</button>
         </div>
         <div class="fila-section-title"><span>Perfis Cadastrados</span><span id="funcQtdBadge">0</span></div>
@@ -539,11 +545,10 @@
 
         <div class="perm-section-box">
             <div class="perm-section-title">
-                <span>Funções Permitidas (Seleção Individual)</span>
+                <span>Funções Permitidas (Todos já veem a fila)</span>
                 <button type="button" class="btn-sm" style="background:rgba(59,130,246,0.2); color:#93c5fd;" onclick="alternarTodasPermissoes()">Marcar/Limpar</button>
             </div>
             <div class="perms-grid">
-                <label class="perm-check-card" for="perm_ver_fila"><input type="checkbox" class="perm-item" id="perm_ver_fila" value="ver_fila"><span>Ver fila</span></label>
                 <label class="perm-check-card" for="perm_chamar_bipagem"><input type="checkbox" class="perm-item" id="perm_chamar_bipagem" value="chamar_bipagem"><span>Chamar / bipar</span></label>
                 <label class="perm-check-card" for="perm_prioridade_fila"><input type="checkbox" class="perm-item" id="perm_prioridade_fila" value="prioridade_fila"><span>Prioridade</span></label>
                 <label class="perm-check-card" for="perm_remover_fila"><input type="checkbox" class="perm-item" id="perm_remover_fila" value="remover_fila"><span>Excluir da fila</span></label>
@@ -602,7 +607,6 @@
     };
 
     const PERMISSOES_LISTA = [
-        { key: "ver_fila", label: "Ver fila" },
         { key: "chamar_bipagem", label: "Chamar / bipar" },
         { key: "prioridade_fila", label: "Prioridade" },
         { key: "remover_fila", label: "Excluir da fila" },
@@ -639,7 +643,7 @@
 
     let unidades = carregarCacheUnidades() || { ...UNIDADES_PADRAO };
     let unidadeAtivaId = localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL) || UNIDADE_PADRAO_ID;
-    let filtroFuncUnidade = "";
+    let filtroFuncUnidade = unidadeAtivaId;
     let filaRef = null, liberacoesRef = null;
     let filaItens = [], funcionarios = [], liberacoesPendentes = [];
     let senhaMasterBanco = null, usuarioLogado = null;
@@ -661,6 +665,7 @@
     function ehPerfilMasterPrincipal(obj) { return Boolean(obj && normalizar(obj.login || obj.nome || '') === normalizar(MASTER_LOGIN_PADRAO)); }
     function temPermissao(permKey) {
         if (!usuarioLogado) return false;
+        if (permKey === "ver_fila") return true;
         if (ehMasterGlobal(usuarioLogado)) return true;
         if (ehMasterUnidade(usuarioLogado)) return permKey !== "gerenciar_unidades";
         const perms = Array.isArray(usuarioLogado.permissoes) ? usuarioLogado.permissoes : [];
@@ -729,7 +734,7 @@
         let itens = [];
         if (modo === 'filtroFunc') {
             tituloEl.innerText = 'Filtrar por Galpão / Empresa';
-            itens.push({ id: '', nome: 'Todas as unidades', sub: 'Mostrar todos os perfis', ativa: filtroFuncUnidade === '' });
+            itens.push({ id: '__TODAS__', nome: 'Todas as unidades (separadas)', sub: 'Agrupar por galpão/empresa', ativa: filtroFuncUnidade === '__TODAS__' });
             lista.forEach(u => itens.push({ id: u.id, nome: u.nome, sub: u.id, ativa: filtroFuncUnidade === u.id }));
         } else if (modo === 'formFunc') {
             tituloEl.innerText = 'Galpão do Funcionário';
@@ -758,7 +763,8 @@
         fecharModalSeletorOpcoes();
         if (modo === 'filtroFunc') {
             filtroFuncUnidade = valorId;
-            document.getElementById('btnFiltroFuncUnidade').innerText = `🏢 Filtro: ${valorId ? obterNomeUnidade(valorId) : 'Todas as unidades'} ▾`;
+            const labelFiltro = valorId === '__TODAS__' ? 'Todas (separadas)' : obterNomeUnidade(valorId);
+            document.getElementById('btnFiltroFuncUnidade').innerText = `🏢 Galpão: ${labelFiltro} ▾`;
             renderizarListaFuncionarios();
         } else if (modo === 'formFunc') {
             document.getElementById('funcUnidadeValor').value = valorId;
@@ -969,11 +975,6 @@
             return;
         }
 
-        if (!temPermissao('ver_fila')) {
-            container.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:24px;">Seu perfil não tem permissão para visualizar a fila desta unidade.</p>`;
-            return;
-        }
-
         const podeChamar = temPermissao('chamar_bipagem');
         const podePrio = temPermissao('prioridade_fila');
         const podeRemover = temPermissao('remover_fila');
@@ -1054,11 +1055,12 @@
     function autenticarCredenciais(loginDigitado, senha) {
         const lNorm = normalizar(loginDigitado);
         if (lNorm === normalizar(MASTER_LOGIN_PADRAO) && senha === obterSenhaMasterAtual()) {
-            return { id: null, login: MASTER_LOGIN_PADRAO, nome: MASTER_LOGIN_PADRAO, role: 'master', masterGlobal: true, unidadeId: null, permissoes: PERMISSOES_LISTA.map(p => p.key) };
+            return { id: null, login: MASTER_LOGIN_PADRAO, nome: MASTER_LOGIN_PADRAO, role: 'master', masterGlobal: true, unidadeId: null, permissoes: ['ver_fila', ...PERMISSOES_LISTA.map(p => p.key)] };
         }
         const f = funcionarios.find(x => !ehPerfilMasterPrincipal(x) && normalizar(x.login) === lNorm && String(x.senha || '') === senha);
         if (!f) return null;
         if (f.ativo === false) return { bloqueado: true, nome: f.login };
+        const permsBase = Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila') : [];
         return {
             id: f.id,
             login: f.login,
@@ -1066,7 +1068,7 @@
             role: f.role === 'master' ? 'master' : 'operador',
             masterGlobal: false,
             unidadeId: f.unidadeId || UNIDADE_PADRAO_ID,
-            permissoes: Array.isArray(f.permissoes) ? f.permissoes : []
+            permissoes: ['ver_fila', ...permsBase]
         };
     }
 
@@ -1201,7 +1203,7 @@
                                 ativo: f.ativo !== false,
                                 unidadeId: f.unidadeId || UNIDADE_PADRAO_ID,
                                 role: f.role === 'master' ? 'master' : 'operador',
-                                permissoes: Array.isArray(f.permissoes) ? f.permissoes : []
+                                permissoes: Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila') : []
                             };
                         }
                     });
@@ -1293,6 +1295,7 @@
         }
         if (usuarioLogado) aplicarPermissoesSessao();
         if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
+        if (document.getElementById('modalFuncionarios').classList.contains('aberto')) renderizarListaFuncionarios();
     });
     funcionariosRef.on('value', s => {
         const data = s.val() || {};
@@ -1303,7 +1306,7 @@
             ativo: r.ativo !== false,
             unidadeId: r.unidadeId || UNIDADE_PADRAO_ID,
             role: r.role === 'master' ? 'master' : 'operador',
-            permissoes: Array.isArray(r.permissoes) ? r.permissoes : []
+            permissoes: Array.isArray(r.permissoes) ? r.permissoes.filter(k => k !== 'ver_fila') : []
         }));
         if (document.getElementById('modalFuncionarios').classList.contains('aberto')) renderizarListaFuncionarios();
         if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
@@ -1335,7 +1338,7 @@
     }
 
     function preencherCheckboxesPermissao(listaPerms) {
-        const setPerms = new Set(Array.isArray(listaPerms) ? listaPerms : []);
+        const setPerms = new Set((Array.isArray(listaPerms) ? listaPerms : []).filter(k => k !== 'ver_fila'));
         document.querySelectorAll('.perm-item').forEach(cb => { cb.checked = setPerms.has(cb.value); });
         sincronizarCheckboxesPermissao();
     }
@@ -1362,9 +1365,9 @@
         const btnFiltro = document.getElementById('btnFiltroFuncUnidade');
 
         if (isMasterGeral) {
-            filtroFuncUnidade = "";
+            filtroFuncUnidade = unidadeAtivaId || UNIDADE_PADRAO_ID;
             btnFiltro.disabled = false;
-            btnFiltro.innerText = '🏢 Filtro: Todas as unidades ▾';
+            btnFiltro.innerText = `🏢 Galpão: ${obterNomeUnidade(filtroFuncUnidade)} ▾`;
         } else {
             filtroFuncUnidade = usuarioLogado.unidadeId || unidadeAtivaId;
             btnFiltro.disabled = true;
@@ -1378,7 +1381,9 @@
     function abrirModalNovoPerfil() {
         if (!ehMasterGlobal(usuarioLogado) && !temPermissao('gerenciar_funcionarios')) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
-        const unidadeAlvo = isMasterGeral ? (filtroFuncUnidade || unidadeAtivaId) : (usuarioLogado.unidadeId || unidadeAtivaId);
+        const unidadeAlvo = isMasterGeral
+            ? ((filtroFuncUnidade && filtroFuncUnidade !== '__TODAS__') ? filtroFuncUnidade : unidadeAtivaId)
+            : (usuarioLogado.unidadeId || unidadeAtivaId);
         const btnUnidade = document.getElementById('btnFuncUnidadePopup');
 
         document.getElementById('funcFormTitulo').innerText = 'Novo Funcionário';
@@ -1389,7 +1394,7 @@
         document.getElementById('funcLoginInput').value = '';
         document.getElementById('funcSenhaInput').value = '';
         document.getElementById('permFuncMaster').checked = false;
-        preencherCheckboxesPermissao(['ver_fila', 'chamar_bipagem']);
+        preencherCheckboxesPermissao(['chamar_bipagem']);
         const st = document.getElementById('funcStatusMsg');
         st.className = 'backup-status-msg';
         st.innerText = '';
@@ -1483,27 +1488,58 @@
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
         const unidadeEfetiva = isMasterGeral ? filtroFuncUnidade : (usuarioLogado.unidadeId || unidadeAtivaId);
 
-        const lista = funcionarios.filter(f => {
+        const listaBase = funcionarios.filter(f => {
             if (ehPerfilMasterPrincipal(f)) return false;
             const uFunc = f.unidadeId || UNIDADE_PADRAO_ID;
-            return !unidadeEfetiva || uFunc === unidadeEfetiva;
+            return !unidadeEfetiva || unidadeEfetiva === '__TODAS__' || uFunc === unidadeEfetiva;
         });
 
         const mapaLabels = Object.fromEntries(PERMISSOES_LISTA.map(p => [p.key, p.label]));
-        document.getElementById('funcQtdBadge').innerText = lista.length;
-        document.getElementById('listaFuncionariosContainer').innerHTML = lista.map(f => {
-            const perms = f.role === 'master' ? ['Acesso total da unidade'] : (Array.isArray(f.permissoes) ? f.permissoes.map(k => mapaLabels[k] || k) : []);
+        document.getElementById('funcQtdBadge').innerText = listaBase.length;
+
+        const grupos = {};
+        listaBase.forEach(f => {
+            const uId = f.unidadeId || UNIDADE_PADRAO_ID;
+            if (!grupos[uId]) grupos[uId] = [];
+            grupos[uId].push(f);
+        });
+
+        const idsGrupos = Object.keys(grupos).sort((a, b) => obterNomeUnidade(a).localeCompare(obterNomeUnidade(b)));
+        if (!idsGrupos.length) {
+            document.getElementById('listaFuncionariosContainer').innerHTML = `<p style="text-align:center; color:var(--muted); padding:14px 0;">Nenhum perfil cadastrado neste galpão.</p>`;
+            return;
+        }
+
+        const mostrarCabecalhoGrupo = isMasterGeral && unidadeEfetiva === '__TODAS__';
+
+        document.getElementById('listaFuncionariosContainer').innerHTML = idsGrupos.map(uId => {
+            const cards = grupos[uId].map(f => {
+                const perms = f.role === 'master'
+                    ? ['Acesso total da unidade']
+                    : (Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila').map(k => mapaLabels[k] || k) : []);
+                return `
+                    <div class="func-item-card">
+                        <div class="func-item-info">
+                            <strong>${f.login} ${f.role === 'master' ? '👑' : ''}</strong>
+                            <span>🏢 ${obterNomeUnidade(uId)} · Senha: ${f.senha}</span>
+                            <div class="func-perms-pills">${perms.map(p => `<span class="func-perm-pill">${p}</span>`).join('')}</div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-sm btn-edit" onclick="editarFuncionario('${f.id}')">Editar</button>
+                            <button class="btn-sm btn-del" onclick="excluirFuncionario('${f.id}')">Excluir</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (!mostrarCabecalhoGrupo) return cards;
             return `
-                <div class="func-item-card">
-                    <div class="func-item-info">
-                        <strong>${f.login} ${f.role === 'master' ? '👑' : ''}</strong>
-                        <span>🏢 ${obterNomeUnidade(f.unidadeId)} · Senha: ${f.senha}</span>
-                        <div class="func-perms-pills">${perms.map(p => `<span class="func-perm-pill">${p}</span>`).join('')}</div>
+                <div class="func-grupo-unidade">
+                    <div class="func-grupo-titulo">
+                        <span>🏢 ${obterNomeUnidade(uId)}</span>
+                        <span>${grupos[uId].length}</span>
                     </div>
-                    <div class="item-actions">
-                        <button class="btn-sm btn-edit" onclick="editarFuncionario('${f.id}')">Editar</button>
-                        <button class="btn-sm btn-del" onclick="excluirFuncionario('${f.id}')">Excluir</button>
-                    </div>
+                    ${cards}
                 </div>
             `;
         }).join('');
