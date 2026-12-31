@@ -155,6 +155,21 @@
         .liberacoes-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
         .liberacoes-header p { font-size: 0.88rem; font-weight: 800; color: var(--warning); }
         .liberacoes-badge { background: var(--warning); color: #0f172a; font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .liberacao-item {
+            background: #0f172a;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .liberacao-item:last-child { margin-bottom: 0; }
+        .liberacao-info strong { display: block; font-size: 0.85rem; color: var(--text); }
+        .liberacao-info span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
         .erro-banco-box {
             background: rgba(239, 68, 68, 0.08);
@@ -271,7 +286,7 @@
         .btn-chamada-proximo { flex: 1; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.18); color: #93c5fd; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
         .btn-chamada-confirmar { flex: 1; padding: 9px 10px; border-radius: 8px; border: none; background: var(--success); color: #06281e; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
 
-        .backup-status-msg { display: none; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; margin-top: 8px; text-align: center; }
+        .backup-status-msg { display: none; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; margin-top: 8px; text-align: center; word-break: break-word; }
         .backup-status-msg.ok { display: block; background: rgba(16, 185, 129, 0.16); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); }
         .backup-status-msg.erro { display: block; background: rgba(239, 68, 68, 0.16); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); }
 
@@ -757,6 +772,62 @@
         }
     }
 
+    function renderizarLiberacoesAparelho() {
+        const box = document.getElementById('boxLiberacoesAparelho');
+        const qtdEl = document.getElementById('qtdLiberacoesPendentes');
+        const listaEl = document.getElementById('listaLiberacoesPendentes');
+        if (!box || !qtdEl || !listaEl) return;
+
+        const podeLiberar = temPermissao('liberar_aparelho');
+        qtdEl.innerText = liberacoesPendentes.length;
+
+        if (!podeLiberar || !liberacoesPendentes.length) {
+            box.style.display = 'none';
+            listaEl.innerHTML = '';
+            return;
+        }
+
+        box.style.display = 'block';
+        listaEl.innerHTML = liberacoesPendentes.map(req => `
+            <div class="liberacao-item">
+                <div class="liberacao-info">
+                    <strong>📱 Aparelho: ${req.deviceId}</strong>
+                    <span>Solicitado às ${formatarHoraInclusao(req.solicitadoEm)}${req.ticketId ? ` · Ticket #${String(req.ticketId).slice(-6).toUpperCase()}` : ''}</span>
+                </div>
+                <div class="item-actions">
+                    <button type="button" class="btn-sm btn-approve" onclick="aprovarLiberacaoAparelho('${req.deviceId}')">✓ Liberar</button>
+                    <button type="button" class="btn-sm btn-del" onclick="recusarLiberacaoAparelho('${req.deviceId}')">✕ Recusar</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function aprovarLiberacaoAparelho(deviceId) {
+        if (!temPermissao('liberar_aparelho') || !liberacoesRef || !deviceId) return;
+        try {
+            await liberacoesRef.child(deviceId).update({
+                status: 'aprovado',
+                aprovadoPor: usuarioLogado.login,
+                aprovadoEm: Date.now()
+            });
+        } catch (err) {
+            alert(`Erro ao liberar aparelho: ${err.code || err.message || err}`);
+        }
+    }
+
+    async function recusarLiberacaoAparelho(deviceId) {
+        if (!temPermissao('liberar_aparelho') || !liberacoesRef || !deviceId) return;
+        try {
+            await liberacoesRef.child(deviceId).update({
+                status: 'recusado',
+                recusadoPor: usuarioLogado.login,
+                recusadoEm: Date.now()
+            });
+        } catch (err) {
+            alert(`Erro ao recusar solicitação: ${err.code || err.message || err}`);
+        }
+    }
+
     function destacarRefsUnidade() {
         [filaRef, liberacoesRef].forEach(r => r && r.off());
         const base = `unidades/${unidadeAtivaId}`;
@@ -767,6 +838,7 @@
         liberacoesPendentes = [];
         erroBancoFila = false;
         codigoErroBanco = "";
+        renderizarLiberacoesAparelho();
         renderizarFila();
 
         liberacoesRef.on('value', snap => {
@@ -774,11 +846,18 @@
             const data = snap.val() || {};
             liberacoesPendentes = Object.entries(data)
                 .filter(([, r]) => r && r.dataDia === hoje && r.status === 'pendente')
-                .map(([deviceId, r]) => ({ deviceId, solicitadoEm: Number(r.solicitadoEm) || 0 }));
-            const box = document.getElementById('boxLiberacoesAparelho');
-            box.style.display = (liberacoesPendentes.length && temPermissao('liberar_aparelho')) ? 'block' : 'none';
-            document.getElementById('qtdLiberacoesPendentes').innerText = liberacoesPendentes.length;
-        }, () => {});
+                .map(([deviceId, r]) => ({
+                    deviceId,
+                    ticketId: r.ticketId || '',
+                    solicitadoEm: Number(r.solicitadoEm) || 0
+                }))
+                .sort((a, b) => a.solicitadoEm - b.solicitadoEm);
+            renderizarLiberacoesAparelho();
+        }, err => {
+            console.error('Erro em liberacoes_aparelho:', err);
+            liberacoesPendentes = [];
+            renderizarLiberacoesAparelho();
+        });
 
         filaRef.on('value', snap => {
             erroBancoFila = false;
@@ -896,7 +975,7 @@
             setTimeout(() => { fecharModalEditarUnidade(); aplicarPermissoesSessao(); destacarRefsUnidade(); }, 1000);
         } catch (err) {
             st.className = 'backup-status-msg erro';
-            st.innerText = `✕ Erro: ${err.message || err}`;
+            st.innerText = `✕ Erro: ${err.code || err.message || err}`;
         }
     }
 
@@ -1016,6 +1095,7 @@
             btnTrocar.style.display = 'none';
         }
         document.getElementById('qrUnidadeDescricao').innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)} — o código muda todo dia.`;
+        renderizarLiberacoesAparelho();
     }
 
     function autenticarCredenciais(loginDigitado, senha) {
