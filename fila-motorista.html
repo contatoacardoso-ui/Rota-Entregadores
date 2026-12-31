@@ -217,7 +217,7 @@
             📡 Solicitar Liberação ao Administrador
         </button>
         <div class="status-solicitacao" id="statusSolicitacao"></div>
-        <a class="link-acompanhar-fila" href="index.html?aba=fila">📋 Acompanhar Fila de Bipagem</a>
+        <a class="link-acompanhar-fila" id="linkListaBloqueio" href="index.html?aba=fila">📋 Acompanhar Fila de Bipagem</a>
     </div>
 </div>
 
@@ -226,16 +226,9 @@
 
 <script>
     const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
-    const ARQUIVO_INDEX_FILA = "index.html?aba=fila";
+    const ARQUIVO_INDEX_FILA = "index.html";
     const TTL_TICKET_MS = 20 * 1000;
     const UNIDADE_PADRAO_ID = "jt_taquara";
-
-    function construirUrlListaIndex() {
-        const baseAtual = window.location.href.split('#')[0].split('?')[0];
-        const pastaBase = baseAtual.substring(0, baseAtual.lastIndexOf('/') + 1);
-        return `${pastaBase}${ARQUIVO_INDEX_FILA}`;
-    }
-    document.getElementById('linkListaIndex').href = construirUrlListaIndex();
 
     const firebaseConfig = {
         apiKey: "AIzaSyC1hLk6k1E138ffdJT9oMBgRh6di4PR2EY",
@@ -257,6 +250,15 @@
     const tkParam = (params.get('tk') || '').trim();
     const ticketParam = (params.get('ticket') || '').trim();
     const ehLinkIngressoUnico = Boolean(ticketParam);
+
+    function construirUrlListaIndex() {
+        const baseAtual = window.location.href.split('#')[0].split('?')[0];
+        const pastaBase = baseAtual.substring(0, baseAtual.lastIndexOf('/') + 1);
+        return `${pastaBase}${ARQUIVO_INDEX_FILA}?aba=fila&unidade=${encodeURIComponent(unidadeId)}`;
+    }
+    const urlListaUnidade = construirUrlListaIndex();
+    document.getElementById('linkListaIndex').href = urlListaUnidade;
+    document.getElementById('linkListaBloqueio').href = urlListaUnidade;
 
     const baseUnidade = `unidades/${unidadeId}`;
     const filaRef = db.ref(`${baseUnidade}/fila_bipagem`);
