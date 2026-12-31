@@ -723,7 +723,9 @@
             font-size: 1.2rem;
             font-weight: 800;
             color: var(--text);
+            text-transform: uppercase;
             word-break: break-word;
+            margin-top: 2px;
         }
         .chamada-motorista-destaque .sub-operador {
             font-size: 0.8rem;
@@ -907,20 +909,19 @@
     </footer>
 </div>
 
-<!-- Modal Confirmação de Chamada para Bipagem -->
-<div id="modalChamadaBipagem" class="modal-backdrop" onclick="if(event.target===this) fecharModalChamadaBipagem()">
+<!-- Modal Confirmação de Chamada para Bipagem (bloqueado até Cancelar ou Confirmar) -->
+<div id="modalChamadaBipagem" class="modal-backdrop">
     <div class="modal-card tipo-bipagem">
         <div class="modal-header">
             <div class="modal-header-left">
                 <div class="modal-icon">📦</div>
                 <h3>Chamando para Bipagem</h3>
             </div>
-            <button class="btn-modal-x" onclick="fecharModalChamadaBipagem()" title="Fechar (mantém em bipagem)">✕</button>
         </div>
 
         <div class="chamada-motorista-destaque">
-            <span class="tag-temp">⏳ Fora da fila de espera · <span id="chamadaTagMotorista">-</span></span>
-            <div class="nome-motorista" id="chamadaNomeMotorista">-</div>
+            <span class="tag-temp">⏳ FORA DA FILA DE ESPERA</span>
+            <div class="nome-motorista" id="chamadaTagMotorista">-</div>
             <div class="sub-operador" id="chamadaSubOperador">-</div>
         </div>
 
@@ -1335,6 +1336,16 @@
         eventoInstalacaoPendente = null;
         atualizarEstadoBotaoInstalacao();
     });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const modalChamada = document.getElementById('modalChamadaBipagem');
+            if (modalChamada && modalChamada.classList.contains('aberto')) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }
+    }, true);
 
     async function acaoBotaoInstalar() {
         if (jaEstaInstalado()) {
@@ -2702,7 +2713,6 @@
         }
         const nomeMotorista = item.motorista || '-';
         document.getElementById('chamadaTagMotorista').innerText = nomeMotorista;
-        document.getElementById('chamadaNomeMotorista').innerText = nomeMotorista;
         const operador = item.emBipagemPor || (usuarioLogado ? usuarioLogado.login : 'OPERADOR');
         const horaChamada = formatarHoraInclusao(item.emBipagemEm);
         document.getElementById('chamadaSubOperador').innerText = `Chamado por ${operador} às ${horaChamada}`;
@@ -2864,7 +2874,6 @@
                                     <div class="fila-em-bip-meta">⏳ ${quemChamou} às ${horaChamada}</div>
                                 </div>
                             </div>
-                            <button type="button" class="btn-sm btn-edit" onclick="abrirModalChamadaBipagem('${item.id}')">Confirmar</button>
                         </div>
                         <div class="fila-actions">
                             <button type="button" class="btn-devolver-fila" onclick="chamadaAtivaId='${item.id}'; devolverChamadaParaFila();">Cancelar</button>
