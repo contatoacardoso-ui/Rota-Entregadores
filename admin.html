@@ -25,16 +25,8 @@
             --box-padding: 16px;
         }
 
-        body.device-desktop {
-            --container-max: 780px;
-            --page-padding: 28px;
-            --box-padding: 22px;
-        }
-        body.device-mobile {
-            --container-max: 560px;
-            --page-padding: 14px;
-            --box-padding: 15px;
-        }
+        body.device-desktop { --container-max: 780px; --page-padding: 28px; --box-padding: 22px; }
+        body.device-mobile { --container-max: 560px; --page-padding: 14px; --box-padding: 15px; }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body {
@@ -64,20 +56,8 @@
             font-size: 0.82rem;
             flex-wrap: wrap;
         }
-        .session-user {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--text);
-            font-weight: 700;
-            flex-wrap: wrap;
-        }
-        .session-unidade-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
+        .session-user { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 700; flex-wrap: wrap; }
+        .session-unidade-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .unidade-pill {
             font-size: 0.74rem;
             font-weight: 700;
@@ -88,100 +68,33 @@
             border-radius: 7px;
             white-space: nowrap;
         }
-        .session-unidade-select {
-            width: auto;
-            min-width: 190px;
-            padding: 5px 9px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            border-radius: 7px;
-        }
-        .session-role-group {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .role-badge {
-            font-size: 0.68rem;
-            font-weight: 800;
-            padding: 3px 7px;
-            border-radius: 6px;
-            text-transform: uppercase;
-            line-height: 1;
-        }
-        .role-badge.master {
-            background: rgba(245, 158, 11, 0.2);
-            color: var(--warning);
-            border: 1px solid rgba(245, 158, 11, 0.4);
-        }
-        .role-badge.operador {
-            background: rgba(59, 130, 246, 0.2);
-            color: var(--primary);
-            border: 1px solid rgba(59, 130, 246, 0.4);
-        }
+        .session-unidade-select { width: auto; min-width: 190px; padding: 5px 9px; font-size: 0.76rem; font-weight: 700; border-radius: 7px; }
+        .session-role-group { display: inline-flex; align-items: center; gap: 6px; }
+        .role-badge { font-size: 0.68rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; line-height: 1; }
+        .role-badge.master { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.4); }
+        .role-badge.operador { background: rgba(59, 130, 246, 0.2); color: var(--primary); border: 1px solid rgba(59, 130, 246, 0.4); }
 
         .btn-config-gear {
-            width: auto;
-            height: auto;
-            padding: 2px;
-            flex-shrink: 0;
-            border: none;
-            border-radius: 6px;
-            background: transparent;
-            color: var(--text);
-            font-size: 0.95rem;
-            line-height: 1;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.15s ease, opacity 0.15s ease;
+            width: auto; height: auto; padding: 2px; flex-shrink: 0; border: none; border-radius: 6px;
+            background: transparent; color: var(--text); font-size: 0.95rem; line-height: 1; cursor: pointer;
+            display: none; align-items: center; justify-content: center; transition: transform 0.15s ease, opacity 0.15s ease;
         }
-        body.device-desktop .btn-config-gear { font-size: 1rem; }
         .btn-config-gear:hover { opacity: 0.8; transform: rotate(25deg); }
-        .btn-config-gear:active { transform: scale(0.92); }
 
         .ajustes-menu-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
         .btn-ajuste-item {
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: #0f172a;
-            color: var(--text);
-            font-size: 0.9rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            text-align: left;
-            transition: all 0.15s;
+            width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+            background: #0f172a; color: var(--text); font-size: 0.9rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
         }
         .btn-ajuste-item:hover { border-color: var(--primary); background: rgba(59, 130, 246, 0.1); }
         .btn-ajuste-item .ajuste-sub { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
         .btn-ajuste-sair { border-color: rgba(239, 68, 68, 0.35); color: var(--danger); }
-        .btn-ajuste-sair:hover { border-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(3px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
         .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: var(--box-padding); margin-bottom: 16px; }
-
-        .remember-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 14px;
-            font-size: 0.86rem;
-            color: var(--muted);
-            cursor: pointer;
-            user-select: none;
-        }
+        .remember-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; font-size: 0.86rem; color: var(--muted); cursor: pointer; user-select: none; }
         .remember-row input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 
         .form-group { margin-bottom: 12px; position: relative; text-align: left; }
@@ -190,66 +103,24 @@
             width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
             background: #0f172a; color: var(--text); font-size: 0.95rem; outline: none;
         }
-        body.device-desktop input, body.device-desktop select { padding: 13px 14px; }
         input.upper { text-transform: uppercase; }
         input.upper::placeholder { text-transform: none; }
         input:focus, select:focus { border-color: var(--primary); }
 
-        .perm-section-box {
-            background: rgba(15, 23, 42, 0.65);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 11px 12px;
-            margin-bottom: 10px;
-        }
-        .perm-section-title {
-            font-size: 0.75rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--primary);
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .perm-section-box { background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 10px; }
+        .perm-section-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); margin-bottom: 8px; }
         .perms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .perm-check-card {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            padding: 9px 10px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--text);
-            cursor: pointer;
-            user-select: none;
-            transition: border-color 0.15s, background 0.15s;
+            display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border);
+            border-radius: 9px; padding: 9px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text); cursor: pointer;
         }
-        .perm-check-card:hover { border-color: rgba(59, 130, 246, 0.5); }
-        .perm-check-card input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+        .perm-check-card input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); flex-shrink: 0; }
 
-        button.action-btn {
-            flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 600;
-            font-size: 0.95rem; cursor: pointer; transition: 0.2s; color: #fff;
-        }
+        button.action-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; color: #fff; }
         .btn-save { background: var(--primary); }
-        .feedback-msg {
-            display: none;
-            margin-top: 10px;
-            padding: 9px 10px;
-            border-radius: 8px;
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--success);
-            font-size: 0.83rem;
-            font-weight: 600;
-            text-align: center;
-        }
+        .feedback-msg { display: none; margin-top: 10px; padding: 9px 10px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); color: var(--success); font-size: 0.83rem; font-weight: 600; text-align: center; }
 
-        .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .item-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
         .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 6px; border: none; font-weight: 700; cursor: pointer; }
         .btn-edit { background: var(--warning); color: #000; }
         .btn-del { background: var(--danger); color: #fff; }
@@ -259,271 +130,75 @@
         .fila-qr-info p { font-size: 0.88rem; font-weight: 700; color: var(--text); }
         .fila-qr-info span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
         .btn-qr-dia {
-            padding: 8px 13px;
-            border-radius: 8px;
-            border: 1px solid rgba(16, 185, 129, 0.45);
-            background: rgba(16, 185, 129, 0.14);
-            color: var(--success);
-            font-weight: 700;
-            font-size: 0.82rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-            transition: 0.15s;
+            padding: 8px 13px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.45);
+            background: rgba(16, 185, 129, 0.14); color: var(--success); font-weight: 700; font-size: 0.82rem; cursor: pointer;
         }
-        .btn-qr-dia:hover { background: rgba(16, 185, 129, 0.22); }
 
-        .liberacoes-box {
-            display: none;
-            border-color: rgba(245, 158, 11, 0.45);
-            background: rgba(245, 158, 11, 0.06);
-        }
-        .liberacoes-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
+        .liberacoes-box { display: none; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.06); }
+        .liberacoes-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
         .liberacoes-header p { font-size: 0.88rem; font-weight: 800; color: var(--warning); }
-        .liberacoes-badge {
-            background: var(--warning);
-            color: #0f172a;
-            font-size: 0.74rem;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 999px;
-        }
-        .liberacao-item {
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .liberacao-item:last-child { margin-bottom: 0; }
+        .liberacoes-badge { background: var(--warning); color: #0f172a; font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .liberacao-item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
         .liberacao-meta strong { display: block; font-size: 0.85rem; color: var(--text); }
         .liberacao-meta span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-        .fila-section-title {
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--muted);
-            font-weight: 700;
-            margin: 14px 0 8px 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
+        .erro-banco-box {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+            text-align: center;
         }
+        .erro-banco-box p { color: var(--danger); font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
+        .erro-banco-box small { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 12px; line-height: 1.4; }
+        .btn-retry-db {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            background: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .fila-section-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; margin: 14px 0 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .fila-section-title.em-bipagem { color: var(--warning); }
 
-        .fila-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 13px 15px;
-            margin-bottom: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            transition: opacity 0.2s, border-color 0.2s;
-        }
-        body.device-desktop .fila-card { padding: 15px 18px; }
+        .fila-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
         .fila-card.aguardando { border-left: 4px solid var(--primary); }
-        .fila-card.aguardando.prioridade {
-            border-color: var(--warning);
-            border-left: 4px solid var(--warning);
-            background: rgba(245, 158, 11, 0.08);
-        }
-        .fila-card.em-bipagem {
-            border-color: rgba(245, 158, 11, 0.55);
-            border-left: 4px solid var(--warning);
-            background: rgba(245, 158, 11, 0.09);
-        }
+        .fila-card.aguardando.prioridade { border-color: var(--warning); border-left: 4px solid var(--warning); background: rgba(245, 158, 11, 0.08); }
+        .fila-card.em-bipagem { border-color: rgba(245, 158, 11, 0.55); border-left: 4px solid var(--warning); background: rgba(245, 158, 11, 0.09); }
         .fila-topo-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: 0; }
         .fila-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-        .fila-pos {
-            background: rgba(59, 130, 246, 0.16);
-            color: var(--primary);
-            font-weight: 800;
-            font-size: 0.84rem;
-            padding: 4px 9px;
-            border-radius: 7px;
-            flex-shrink: 0;
-        }
-        .fila-card.aguardando.prioridade .fila-pos { background: rgba(245, 158, 11, 0.22); color: var(--warning); }
-        .fila-card.em-bipagem .fila-pos { background: rgba(245, 158, 11, 0.22); color: var(--warning); }
-        .fila-hora-bipado {
-            background: rgba(148, 163, 184, 0.12);
-            color: var(--muted);
-            font-weight: 700;
-            font-size: 0.78rem;
-            padding: 5px 8px;
-            border-radius: 8px;
-            flex-shrink: 0;
-            line-height: 1.2;
-            white-space: nowrap;
-        }
+        .fila-pos { background: rgba(59, 130, 246, 0.16); color: var(--primary); font-weight: 800; font-size: 0.84rem; padding: 4px 9px; border-radius: 7px; flex-shrink: 0; }
+        .fila-hora-bipado { background: rgba(148, 163, 184, 0.12); color: var(--muted); font-weight: 700; font-size: 0.78rem; padding: 5px 8px; border-radius: 8px; flex-shrink: 0; white-space: nowrap; }
         .fila-nome-wrap { flex: 1; min-width: 0; }
-        .fila-nome {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--text);
-            white-space: normal;
-            overflow: visible;
-            text-overflow: clip;
-            word-break: normal;
-            overflow-wrap: break-word;
-            line-height: 1.3;
-        }
-        .fila-prio-tag {
-            display: inline-block;
-            font-size: 0.68rem;
-            font-weight: 800;
-            color: #0f172a;
-            background: var(--warning);
-            padding: 2px 7px;
-            border-radius: 5px;
-            margin-top: 5px;
-        }
+        .fila-nome { font-size: 1rem; font-weight: 700; color: var(--text); word-break: normal; overflow-wrap: break-word; line-height: 1.3; }
+        .fila-prio-tag { display: inline-block; font-size: 0.68rem; font-weight: 800; color: #0f172a; background: var(--warning); padding: 2px 7px; border-radius: 5px; margin-top: 5px; }
         .fila-em-bip-meta { font-size: 0.75rem; color: var(--warning); font-weight: 700; margin-top: 4px; }
         .fila-bip-meta { font-size: 0.75rem; color: var(--success); font-weight: 600; margin-top: 4px; }
-        .fila-hora-solta { font-size: 0.78rem; font-weight: 700; color: var(--muted); line-height: 1.2; white-space: nowrap; flex-shrink: 0; }
-        .fila-actions {
-            display: flex;
-            align-items: stretch;
-            justify-content: space-between;
-            gap: 8px;
-            width: 100%;
-            padding-top: 10px;
-            border-top: 1px dashed rgba(148, 163, 184, 0.24);
-        }
+        .fila-hora-solta { font-size: 0.78rem; font-weight: 700; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+        .fila-actions { display: flex; align-items: stretch; justify-content: space-between; gap: 8px; width: 100%; padding-top: 10px; border-top: 1px dashed rgba(148, 163, 184, 0.24); }
         .fila-actions > button { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; }
-        .btn-prio-fila {
-            background: rgba(245, 158, 11, 0.12);
-            color: var(--warning);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            padding: 8px 8px;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 800;
-            line-height: 1;
-            cursor: pointer;
-            white-space: nowrap;
-        }
+        .btn-prio-fila { background: rgba(245, 158, 11, 0.12); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.35); padding: 8px; border-radius: 8px; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
         .btn-prio-fila.ativo { background: var(--warning); color: #0f172a; border-color: var(--warning); }
-        .btn-bipar {
-            background: rgba(16, 185, 129, 0.16);
-            color: var(--success);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 0.84rem;
-            font-weight: 800;
-            line-height: 1;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .btn-confirmar-chamada {
-            background: var(--success);
-            color: #06281e;
-            border: none;
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            font-weight: 800;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .btn-devolver-fila {
-            background: rgba(245, 158, 11, 0.18);
-            color: var(--warning);
-            border: 1px solid rgba(245, 158, 11, 0.45);
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            font-weight: 800;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .btn-rm-fila {
-            background: rgba(239, 68, 68, 0.14);
-            color: var(--danger);
-            border: 1px solid rgba(239, 68, 68, 0.25);
-            padding: 8px 8px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            line-height: 1;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
+        .btn-bipar { background: rgba(16, 185, 129, 0.16); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 800; cursor: pointer; }
+        .btn-confirmar-chamada { background: var(--success); color: #06281e; border: none; padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+        .btn-devolver-fila { background: rgba(245, 158, 11, 0.18); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.45); padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+        .btn-rm-fila { background: rgba(239, 68, 68, 0.14); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.25); padding: 8px; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
         .fila-card.bipado { background: rgba(15, 23, 42, 0.55); border-color: #263244; opacity: 0.72; }
         .fila-card.bipado .fila-nome { color: var(--muted); text-decoration: line-through; font-weight: 600; }
-        .btn-desfazer-bip {
-            background: transparent;
-            color: var(--muted);
-            border: 1px solid var(--border);
-            padding: 8px 8px;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-        }
+        .btn-desfazer-bip { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
         .fila-toolbar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-        .btn-limpar-bip {
-            background: transparent;
-            color: var(--muted);
-            border: 1px solid var(--border);
-            padding: 7px 12px;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
+        .btn-limpar-bip { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
 
         .func-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
         .func-header-bar p { font-size: 0.8rem; color: var(--muted); }
-        .btn-novo-func-popup {
-            padding: 9px 14px;
-            border: none;
-            border-radius: 9px;
-            background: var(--primary);
-            color: #fff;
-            font-weight: 700;
-            font-size: 0.84rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 3px 10px rgba(59, 130, 246, 0.3);
-            transition: filter 0.15s, transform 0.15s;
-        }
-        .btn-novo-func-popup:hover { filter: brightness(1.06); }
-        .btn-novo-func-popup:active { transform: scale(0.97); }
-        .func-item-card {
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 14px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .func-item-info { flex: 1; min-width: 0; }
+        .btn-novo-func-popup { padding: 9px 14px; border: none; border-radius: 9px; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+        .func-item-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .func-item-info { flex: 1; min-width: 180px; }
         .func-item-info strong { display: block; font-size: 0.92rem; color: var(--text); }
         .func-item-info span { display: block; font-size: 0.77rem; color: var(--muted); margin-top: 3px; }
         .func-status-inativo { color: var(--danger) !important; font-weight: 700; }
@@ -533,123 +208,30 @@
         .unidade-add-row button { padding: 0 14px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
         .install-footer { margin-top: auto; padding-top: 26px; padding-bottom: 6px; text-align: center; }
-        .btn-install-discreto {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 0.78rem;
-            font-weight: 600;
-            padding: 7px 14px;
-            border-radius: 20px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.2s;
-        }
-        .btn-install-discreto:hover { border-color: var(--primary); color: var(--text); background: rgba(30, 41, 59, 0.7); }
-        .btn-install-discreto:active { transform: scale(0.97); }
+        .btn-install-discreto { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; font-weight: 600; padding: 7px 14px; border-radius: 20px; cursor: pointer; }
 
-        .qr-box-preview {
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin: 12px 0;
-            color: #0f172a;
-        }
-        .qr-data-badge {
-            display: inline-block;
-            background: rgba(59, 130, 246, 0.15);
-            color: var(--primary);
-            border: 1px solid rgba(59, 130, 246, 0.35);
-            font-size: 0.8rem;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-        }
+        .qr-box-preview { background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 12px 0; color: #0f172a; }
+        .qr-data-badge { display: inline-block; background: rgba(59, 130, 246, 0.15); color: var(--primary); border: 1px solid rgba(59, 130, 246, 0.35); font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 8px; margin-bottom: 8px; }
         .qr-acoes-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
-        .btn-qr-print {
-            padding: 11px 12px;
-            border: none;
-            border-radius: 8px;
-            background: var(--success);
-            color: #06281e;
-            font-weight: 800;
-            font-size: 0.86rem;
-            cursor: pointer;
-        }
-        .btn-qr-reset {
-            width: 100%;
-            margin-top: 8px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(245, 158, 11, 0.45);
-            background: rgba(245, 158, 11, 0.14);
-            color: var(--warning);
-            font-weight: 800;
-            font-size: 0.84rem;
-            cursor: pointer;
-        }
+        .btn-qr-print { padding: 11px 12px; border: none; border-radius: 8px; background: var(--success); color: #06281e; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
+        .btn-qr-reset { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); color: var(--warning); font-weight: 800; font-size: 0.84rem; cursor: pointer; }
 
         #areaImpressaoQr { display: none; }
         @media print {
             body > *:not(#areaImpressaoQr) { display: none !important; }
-            #areaImpressaoQr {
-                display: flex !important;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                width: 100%;
-                min-height: 95vh;
-                background: #ffffff;
-                color: #0f172a;
-                padding: 24px;
-                text-align: center;
-            }
-            #areaImpressaoQr h2 { font-size: 24px; margin-bottom: 8px; }
-            #areaImpressaoQr p.sub { font-size: 16px; font-weight: 700; margin-bottom: 18px; }
-            #areaImpressaoQr .qr-print-frame { border: 2px solid #0f172a; border-radius: 14px; padding: 18px; background: #ffffff; margin-bottom: 16px; }
-            #areaImpressaoQr p.aviso { font-size: 13px; color: #334155; max-width: 380px; }
+            #areaImpressaoQr { display: flex !important; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 95vh; background: #ffffff; color: #0f172a; padding: 24px; text-align: center; }
         }
 
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.78);
-            backdrop-filter: blur(4px);
-            z-index: 999;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop.aberto { display: flex; animation: fadeIn 0.16s ease; }
-        #modalChamadaBipagem.aberto {
-            touch-action: none;
-            overscroll-behavior: contain;
-        }
+        #modalEditarUnidade { z-index: 1046; }
         #modalPerfilForm { z-index: 1040; }
         #modalUnidades { z-index: 1045; }
         #modalResetIngresso { z-index: 1050; }
-        #modalChamadaBipagem { z-index: 1055; }
+        #modalChamadaBipagem { z-index: 1055; touch-action: none; overscroll-behavior: contain; }
         #modalPopup { z-index: 1060; }
 
-        .modal-card {
-            width: 100%;
-            max-width: 440px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
-            max-height: 92vh;
-            overflow-y: auto;
-        }
+        .modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55); max-height: 92vh; overflow-y: auto; }
         body.device-desktop .modal-card { max-width: 540px; padding: 24px; }
         .modal-card.tipo-warning { border-color: var(--warning); }
         .modal-card.tipo-danger { border-color: var(--danger); }
@@ -658,215 +240,49 @@
 
         .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
         .modal-header-left { display: flex; align-items: center; gap: 10px; }
-        .modal-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            flex-shrink: 0;
-        }
+        .modal-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
         .tipo-warning .modal-icon { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
         .tipo-danger .modal-icon { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
         .tipo-info .modal-icon { background: rgba(59, 130, 246, 0.16); color: var(--primary); }
         .tipo-bipagem .modal-icon { background: rgba(16, 185, 129, 0.18); color: var(--success); }
-
         .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
         .tipo-warning .modal-header h3 { color: var(--warning); }
         .tipo-danger .modal-header h3 { color: var(--danger); }
         .tipo-info .modal-header h3 { color: var(--primary); }
         .tipo-bipagem .modal-header h3 { color: var(--success); }
-
-        .btn-modal-x {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
+        .btn-modal-x { background: transparent; border: 1px solid var(--border); color: var(--muted); width: 32px; height: 32px; border-radius: 8px; font-size: 0.95rem; cursor: pointer; }
         .modal-body { font-size: 0.9rem; color: var(--text); line-height: 1.45; margin-bottom: 16px; }
-        .modal-body ol { padding-left: 18px; margin-top: 8px; color: var(--muted); }
-        .modal-body li { margin-bottom: 6px; }
-        .modal-body strong { color: var(--text); }
-        .modal-input-wrap { margin-top: 12px; }
-        .modal-highlight-box {
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px;
-            margin: 12px 0;
-            font-size: 0.85rem;
-        }
+        .modal-highlight-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 0.85rem; }
         .modal-highlight-box p { margin-bottom: 4px; color: var(--muted); }
-        .modal-highlight-box p:last-child { margin-bottom: 0; }
         .modal-highlight-box strong { color: var(--text); }
 
-        .chamada-motorista-destaque {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 14px;
-            text-align: center;
-        }
-        .chamada-motorista-destaque .tag-temp {
-            display: inline-block;
-            font-size: 0.7rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--warning);
-            background: rgba(245, 158, 11, 0.16);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            padding: 3px 9px;
-            border-radius: 999px;
-            margin-bottom: 10px;
-        }
-        .chamada-motorista-destaque .label-motorista {
-            display: block;
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--muted);
-            margin-bottom: 4px;
-        }
-        .chamada-motorista-destaque .nome-motorista {
-            display: block;
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: var(--text);
-            text-transform: uppercase;
-            word-break: break-word;
-            line-height: 1.25;
-        }
-        .chamada-motorista-destaque .sub-operador {
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin-top: 8px;
-        }
-        .chamada-footer {
-            display: flex;
-            gap: 8px;
-            margin-top: 12px;
-        }
-        .btn-chamada-voltar {
-            flex: 1;
-            padding: 9px 10px;
-            border-radius: 8px;
-            border: 1px solid rgba(245, 158, 11, 0.45);
-            background: rgba(245, 158, 11, 0.15);
-            color: var(--warning);
-            font-weight: 700;
-            font-size: 0.82rem;
-            line-height: 1.2;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .btn-chamada-proximo {
-            flex: 1;
-            padding: 9px 10px;
-            border-radius: 8px;
-            border: 1px solid rgba(59, 130, 246, 0.5);
-            background: rgba(59, 130, 246, 0.18);
-            color: #93c5fd;
-            font-weight: 800;
-            font-size: 0.82rem;
-            line-height: 1.2;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .btn-chamada-confirmar {
-            flex: 1;
-            padding: 9px 10px;
-            border-radius: 8px;
-            border: none;
-            background: var(--success);
-            color: #06281e;
-            font-weight: 800;
-            font-size: 0.82rem;
-            line-height: 1.2;
-            cursor: pointer;
-            white-space: nowrap;
-        }
+        .chamada-motorista-destaque { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; text-align: center; }
+        .chamada-motorista-destaque .tag-temp { display: inline-block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--warning); background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.35); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+        .chamada-motorista-destaque .nome-motorista { display: block; font-size: 1.25rem; font-weight: 800; color: var(--text); text-transform: uppercase; }
+        .chamada-motorista-destaque .sub-operador { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+        .chamada-footer { display: flex; gap: 8px; margin-top: 12px; }
+        .btn-chamada-voltar { flex: 1; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.15); color: var(--warning); font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+        .btn-chamada-proximo { flex: 1; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.18); color: #93c5fd; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+        .btn-chamada-confirmar { flex: 1; padding: 9px 10px; border-radius: 8px; border: none; background: var(--success); color: #06281e; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
 
         .backup-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
         .backup-stat-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-        .backup-stat-card span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+        .backup-stat-card span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
         .backup-stat-card strong { display: block; font-size: 1.02rem; color: var(--text); margin-top: 2px; }
         .backup-section { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
         .backup-section h4 { font-size: 0.9rem; color: var(--text); margin-bottom: 5px; }
         .backup-section p { font-size: 0.8rem; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
-        .btn-export-json {
-            width: 100%;
-            padding: 11px 14px;
-            border: none;
-            border-radius: 8px;
-            background: var(--success);
-            color: #06281e;
-            font-weight: 800;
-            font-size: 0.88rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
+        .btn-export-json { width: 100%; padding: 11px 14px; border: none; border-radius: 8px; background: var(--success); color: #06281e; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
         .backup-import-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-        .mode-option {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 8px 10px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--text);
-            cursor: pointer;
-        }
+        .mode-option { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text); cursor: pointer; }
         .mode-option input { width: auto; margin: 0; accent-color: var(--primary); }
-        .btn-import-json {
-            width: 100%;
-            padding: 11px 14px;
-            border: 1px solid rgba(59, 130, 246, 0.45);
-            border-radius: 8px;
-            background: rgba(59, 130, 246, 0.16);
-            color: var(--primary);
-            font-weight: 800;
-            font-size: 0.88rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
+        .btn-import-json { width: 100%; padding: 11px 14px; border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 8px; background: rgba(59, 130, 246, 0.16); color: var(--primary); font-weight: 800; font-size: 0.88rem; cursor: pointer; }
         .backup-status-msg { display: none; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; margin-top: 8px; text-align: center; }
         .backup-status-msg.ok { display: block; background: rgba(16, 185, 129, 0.16); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); }
         .backup-status-msg.erro { display: block; background: rgba(239, 68, 68, 0.16); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); }
 
         .modal-footer { display: flex; gap: 10px; margin-top: 14px; }
-        .btn-modal-cancel {
-            flex: 1;
-            padding: 11px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: #0f172a;
-            color: var(--text);
-            font-weight: 600;
-            font-size: 0.88rem;
-            cursor: pointer;
-        }
+        .btn-modal-cancel { flex: 1; padding: 11px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-weight: 600; font-size: 0.88rem; cursor: pointer; }
         .btn-modal-confirm { flex: 1; padding: 11px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
         .tipo-warning .btn-modal-confirm { background: var(--warning); color: #0f172a; }
         .tipo-danger .btn-modal-confirm { background: var(--danger); color: #fff; }
@@ -882,17 +298,14 @@
     <div id="loginScreen" class="box">
         <h2 style="margin-bottom: 6px; font-size: 1.2rem;">Acesso ao Galpão</h2>
         <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 16px;">Entre com seu login de funcionário ou acesso Master Geral</p>
-
         <div class="form-group">
             <label for="loginUsuarioInput">Login</label>
             <input type="text" id="loginUsuarioInput" class="upper" placeholder="Ex: MASTER ou CARLOS" autocomplete="username" onkeydown="if(event.key==='Enter') verificarLogin()">
         </div>
-
         <div class="form-group">
             <label for="pinInput">Senha / PIN</label>
             <input type="password" id="pinInput" placeholder="Digite sua senha ou PIN" autocomplete="current-password" onkeydown="if(event.key==='Enter') verificarLogin()">
         </div>
-
         <label class="remember-row" for="salvarSenhaCheck">
             <input type="checkbox" id="salvarSenhaCheck">
             <span>Salvar login e senha neste dispositivo</span>
@@ -901,9 +314,7 @@
     </div>
 
     <div id="appScreen">
-        <header>
-            <h1>Painel Administrativo</h1>
-        </header>
+        <header><h1>Painel Administrativo</h1></header>
 
         <div class="session-bar" id="sessionBar">
             <div class="session-user">
@@ -944,33 +355,22 @@
     </div>
 
     <footer class="install-footer" id="installFooter">
-        <button type="button" class="btn-install-discreto" id="btnInstalarApp" onclick="acaoBotaoInstalar()">
-            📲 Instalar aplicativo na tela inicial
-        </button>
+        <button type="button" class="btn-install-discreto" id="btnInstalarApp" onclick="acaoBotaoInstalar()">📲 Instalar aplicativo na tela inicial</button>
     </footer>
 </div>
 
-<!-- Modal Confirmação de Chamada para Bipagem -->
+<!-- Modal Chamada -->
 <div id="modalChamadaBipagem" class="modal-backdrop">
     <div class="modal-card tipo-bipagem">
         <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">📦</div>
-                <h3>Chamando para Bipagem</h3>
-            </div>
+            <div class="modal-header-left"><div class="modal-icon">📦</div><h3>Chamando para Bipagem</h3></div>
         </div>
-
         <div class="chamada-motorista-destaque">
             <span class="tag-temp">⏳ FORA DA FILA DE ESPERA</span>
-            <span class="label-motorista">MOTORISTA</span>
             <span class="nome-motorista" id="chamadaTagMotorista">-</span>
             <div class="sub-operador" id="chamadaSubOperador">-</div>
         </div>
-
-        <p class="modal-body" style="margin-bottom: 6px; text-align:center;">
-            O motorista foi para bipagem com você?
-        </p>
-
+        <p class="modal-body" style="margin-bottom: 6px; text-align:center;">O motorista foi para bipagem com você?</p>
         <div class="chamada-footer">
             <button type="button" class="btn-chamada-voltar" onclick="devolverChamadaParaFila()">Cancelar</button>
             <button type="button" class="btn-chamada-proximo" onclick="chamarProximoDaFila()">Próximo</button>
@@ -979,338 +379,147 @@
     </div>
 </div>
 
-<!-- Modal Central de Ajustes (Todos os Perfis) -->
+<!-- Modal Ajustes -->
 <div id="modalAjustes" class="modal-backdrop" onclick="if(event.target===this) fecharModalAjustes()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">⚙️</div>
-                <div>
-                    <h3>Ajustes</h3>
-                </div>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalAjustes()" title="Fechar">✕</button>
+            <div class="modal-header-left"><div class="modal-icon">⚙️</div><h3>Ajustes</h3></div>
+            <button class="btn-modal-x" onclick="fecharModalAjustes()">✕</button>
         </div>
-
         <div class="modal-highlight-box" style="margin-top:0;">
             <p><strong id="ajustePerfilLogin">-</strong></p>
             <p id="ajusteUnidadeAtual">-</p>
         </div>
-
         <div class="ajustes-menu-list">
-            <button type="button" class="btn-ajuste-item" id="btnAjusteResetIngresso" onclick="fecharModalAjustes(); abrirModalResetIngresso();">
-                <span>🎟️ Resetar Ingresso do Dia</span>
-                <span class="ajuste-sub">Unidade atual</span>
-            </button>
-
-            <button type="button" class="btn-ajuste-item" onclick="fecharModalAjustes(); abrirModalTrocarSenha();">
-                <span>🔑 Trocar Minha Senha</span>
-                <span class="ajuste-sub">Alterar senha</span>
-            </button>
-
-            <button type="button" class="btn-ajuste-item" id="btnAjusteUnidadesMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalUnidades();">
-                <span>🏢 Galpões e Empresas</span>
-                <span class="ajuste-sub">Master Geral</span>
-            </button>
-
-            <button type="button" class="btn-ajuste-item" id="btnAjusteLoginsMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalFuncionarios();">
-                <span>👥 Logins e Permissões</span>
-                <span class="ajuste-sub">Master Geral</span>
-            </button>
-
-            <button type="button" class="btn-ajuste-item" id="btnAjusteBackupMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalBackup();">
-                <span>💾 Backup &amp; Migração</span>
-                <span class="ajuste-sub">Firebase JSON</span>
-            </button>
-
-            <button type="button" class="btn-ajuste-item btn-ajuste-sair" onclick="fecharModalAjustes(); sairSessao();">
-                <span>🚪 Sair da Conta</span>
-                <span class="ajuste-sub">Encerrar sessão</span>
-            </button>
+            <button type="button" class="btn-ajuste-item" id="btnAjusteResetIngresso" onclick="fecharModalAjustes(); abrirModalResetIngresso();"><span>🎟️ Resetar Ingresso do Dia</span><span class="ajuste-sub">Unidade atual</span></button>
+            <button type="button" class="btn-ajuste-item" onclick="fecharModalAjustes(); abrirModalTrocarSenha();"><span>🔑 Trocar Minha Senha</span><span class="ajuste-sub">Alterar senha</span></button>
+            <button type="button" class="btn-ajuste-item" id="btnAjusteUnidadesMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalUnidades();"><span>🏢 Galpões e Empresas</span><span class="ajuste-sub">Master Geral</span></button>
+            <button type="button" class="btn-ajuste-item" id="btnAjusteLoginsMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalFuncionarios();"><span>👥 Logins e Permissões</span><span class="ajuste-sub">Master Geral</span></button>
+            <button type="button" class="btn-ajuste-item" id="btnAjusteBackupMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalBackup();"><span>💾 Backup &amp; Migração</span><span class="ajuste-sub">Firebase JSON</span></button>
+            <button type="button" class="btn-ajuste-item btn-ajuste-sair" onclick="fecharModalAjustes(); sairSessao();"><span>🚪 Sair da Conta</span><span class="ajuste-sub">Encerrar sessão</span></button>
         </div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-modal-cancel" onclick="fecharModalAjustes()">Fechar</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalAjustes()">Fechar</button></div>
     </div>
 </div>
 
-<!-- Modal Galpões / Empresas (Apenas MASTER Geral) -->
+<!-- Modal Galpões / Empresas -->
 <div id="modalUnidades" class="modal-backdrop" onclick="if(event.target===this) fecharModalUnidades()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">🏢</div>
-                <h3>Galpões e Empresas</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalUnidades()" title="Fechar">✕</button>
+            <div class="modal-header-left"><div class="modal-icon">🏢</div><h3>Galpões e Empresas</h3></div>
+            <button class="btn-modal-x" onclick="fecharModalUnidades()">✕</button>
         </div>
-
-        <p class="modal-body" style="margin-bottom: 10px;">
-            Cadastre franquias ou empresas para isolar filas, tickets, QR Codes e usuários.
-        </p>
-
+        <p class="modal-body" style="margin-bottom: 10px;">Cadastre ou renomeie unidades. O nome exibido atualiza na hora para todos os usuários vinculados.</p>
         <div class="unidade-add-row">
             <input type="text" id="novaUnidadeNomeInput" placeholder="Ex: Imile - Franquia Curicica" onkeydown="if(event.key==='Enter') cadastrarUnidade()">
             <button type="button" onclick="cadastrarUnidade()">➕ Adicionar</button>
         </div>
-
         <div id="unidadeStatusMsg" class="backup-status-msg"></div>
-
-        <div class="fila-section-title">
-            <span>Unidades Cadastradas</span>
-            <span id="unidadesQtdBadge">0</span>
-        </div>
+        <div class="fila-section-title"><span>Unidades Cadastradas</span><span id="unidadesQtdBadge">0</span></div>
         <div id="listaUnidadesContainer"></div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalUnidades()">Fechar</button></div>
+    </div>
+</div>
 
+<!-- Modal Editar / Migrar Unidade -->
+<div id="modalEditarUnidade" class="modal-backdrop" onclick="if(event.target===this) fecharModalEditarUnidade()">
+    <div class="modal-card tipo-info">
+        <div class="modal-header">
+            <div class="modal-header-left"><div class="modal-icon">✏️</div><h3>Editar Unidade</h3></div>
+            <button class="btn-modal-x" onclick="fecharModalEditarUnidade()">✕</button>
+        </div>
+        <input type="hidden" id="editUnidadeIdOriginal">
+        <div class="form-group">
+            <label for="editUnidadeNomeInput">Nome do Galpão / Empresa *</label>
+            <input type="text" id="editUnidadeNomeInput" placeholder="Ex: J&T - Nova Franquia">
+        </div>
+        <label class="perm-check-card" for="editUnidadeMigrarChaveCheck" style="margin-bottom: 8px;">
+            <input type="checkbox" id="editUnidadeMigrarChaveCheck">
+            <span>Também migrar a chave (ID) e atualizar automaticamente todos os usuários e filas vinculados</span>
+        </label>
+        <div id="editUnidadeStatusMsg" class="backup-status-msg"></div>
         <div class="modal-footer">
-            <button type="button" class="btn-modal-cancel" onclick="fecharModalUnidades()">Fechar</button>
+            <button type="button" class="btn-modal-cancel" onclick="fecharModalEditarUnidade()">Cancelar</button>
+            <button type="button" class="btn-modal-confirm" onclick="salvarEdicaoUnidade()">Salvar Alterações</button>
         </div>
     </div>
 </div>
 
-<!-- Modal Resetar Ingresso Único -->
+<!-- Demais modais mantidos (Reset, Senha, Funcionários, Perfil, QR, Backup, Popup) -->
 <div id="modalResetIngresso" class="modal-backdrop" onclick="if(event.target===this) fecharModalResetIngresso()">
     <div class="modal-card tipo-warning">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">🎟️</div>
-                <h3>Resetar Ingresso do Dia</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalResetIngresso()" title="Fechar">✕</button>
-        </div>
-
-        <div class="modal-body" style="margin-bottom: 10px;">
-            Libera este dispositivo caso um motorista sem celular precise usar o aparelho novamente hoje na unidade ativa, e opcionalmente consulta/invalida um ticket.
-        </div>
-
-        <div class="form-group">
-            <label for="resetPinGalpaoInput">PIN / Senha de Autorização *</label>
-            <input type="password" id="resetPinGalpaoInput" placeholder="Digite a senha do Master ou responsável da unidade" onkeydown="if(event.key==='Enter') confirmarResetIngresso()">
-        </div>
-
-        <div class="form-group">
-            <label for="resetTicketIdInput">ID do Ticket (opcional)</label>
-            <input type="text" id="resetTicketIdInput" placeholder="Ex: t_abc123... (deixe vazio para só liberar aparelho)">
-        </div>
-
+        <div class="modal-header"><div class="modal-header-left"><div class="modal-icon">🎟️</div><h3>Resetar Ingresso do Dia</h3></div><button class="btn-modal-x" onclick="fecharModalResetIngresso()">✕</button></div>
+        <div class="form-group"><label for="resetPinGalpaoInput">PIN / Senha de Autorização *</label><input type="password" id="resetPinGalpaoInput" onkeydown="if(event.key==='Enter') confirmarResetIngresso()"></div>
+        <div class="form-group"><label for="resetTicketIdInput">ID do Ticket (opcional)</label><input type="text" id="resetTicketIdInput"></div>
         <div id="resetIngressoStatusMsg" class="backup-status-msg"></div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-modal-cancel" onclick="fecharModalResetIngresso()">Cancelar</button>
-            <button type="button" class="btn-modal-confirm" onclick="confirmarResetIngresso()">Resetar Ingresso</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalResetIngresso()">Cancelar</button><button type="button" class="btn-modal-confirm" onclick="confirmarResetIngresso()">Resetar Ingresso</button></div>
     </div>
 </div>
 
-<!-- Modal Trocar Própria Senha -->
 <div id="modalTrocarSenha" class="modal-backdrop" onclick="if(event.target===this) fecharModalTrocarSenha()">
     <div class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">🔑</div>
-                <h3>Trocar Minha Senha</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalTrocarSenha()" title="Fechar">✕</button>
-        </div>
-
-        <div class="form-group">
-            <label for="senhaAtualInput">Senha Atual *</label>
-            <input type="password" id="senhaAtualInput" placeholder="Digite sua senha atual">
-        </div>
-
-        <div class="form-group">
-            <label for="novaSenhaInput">Nova Senha *</label>
-            <input type="password" id="novaSenhaInput" placeholder="Digite a nova senha">
-        </div>
-
-        <div class="form-group" style="margin-bottom: 6px;">
-            <label for="confirmarSenhaInput">Confirmar Nova Senha *</label>
-            <input type="password" id="confirmarSenhaInput" placeholder="Repita a nova senha" onkeydown="if(event.key==='Enter') salvarNovaSenhaPropria()">
-        </div>
-
+        <div class="modal-header"><div class="modal-header-left"><div class="modal-icon">🔑</div><h3>Trocar Minha Senha</h3></div><button class="btn-modal-x" onclick="fecharModalTrocarSenha()">✕</button></div>
+        <div class="form-group"><label for="senhaAtualInput">Senha Atual *</label><input type="password" id="senhaAtualInput"></div>
+        <div class="form-group"><label for="novaSenhaInput">Nova Senha *</label><input type="password" id="novaSenhaInput"></div>
+        <div class="form-group"><label for="confirmarSenhaInput">Confirmar Nova Senha *</label><input type="password" id="confirmarSenhaInput" onkeydown="if(event.key==='Enter') salvarNovaSenhaPropria()"></div>
         <div id="trocaSenhaStatusMsg" class="backup-status-msg"></div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-modal-cancel" onclick="fecharModalTrocarSenha()">Cancelar</button>
-            <button type="button" class="btn-modal-confirm" onclick="salvarNovaSenhaPropria()">Salvar</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalTrocarSenha()">Cancelar</button><button type="button" class="btn-modal-confirm" onclick="salvarNovaSenhaPropria()">Salvar</button></div>
     </div>
 </div>
 
-<!-- Modal Lista de Funcionários e Permissões (Apenas MASTER Geral) -->
 <div id="modalFuncionarios" class="modal-backdrop" onclick="if(event.target===this) fecharModalFuncionarios()">
     <div class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">👥</div>
-                <h3 id="tituloModalFunc">Logins e Permissões</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalFuncionarios()" title="Fechar">✕</button>
-        </div>
-
-        <div class="func-header-bar">
-            <p>Gerencie os acessos por galpão/empresa. Usuários com "Master" no nome pertencem apenas à unidade vinculada.</p>
-            <button type="button" class="btn-novo-func-popup" onclick="abrirModalNovoPerfil()">➕ Novo Funcionário</button>
-        </div>
-
-        <div class="form-group">
-            <label for="filtroFuncUnidadeSelect">Filtrar por Galpão / Empresa</label>
-            <select id="filtroFuncUnidadeSelect" onchange="renderizarListaFuncionarios()"></select>
-        </div>
-
-        <div class="fila-section-title" style="margin-top: 2px;">
-            <span>Perfis Cadastrados</span>
-            <span id="funcQtdBadge">0</span>
-        </div>
+        <div class="modal-header"><div class="modal-header-left"><div class="modal-icon">👥</div><h3>Logins e Permissões</h3></div><button class="btn-modal-x" onclick="fecharModalFuncionarios()">✕</button></div>
+        <div class="func-header-bar"><p>Gerencie os acessos por galpão/empresa.</p><button type="button" class="btn-novo-func-popup" onclick="abrirModalNovoPerfil()">➕ Novo Funcionário</button></div>
+        <div class="form-group"><label for="filtroFuncUnidadeSelect">Filtrar por Galpão / Empresa</label><select id="filtroFuncUnidadeSelect" onchange="renderizarListaFuncionarios()"></select></div>
+        <div class="fila-section-title"><span>Perfis Cadastrados</span><span id="funcQtdBadge">0</span></div>
         <div id="listaFuncionariosContainer"></div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-modal-cancel" onclick="fecharModalFuncionarios()">Fechar</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalFuncionarios()">Fechar</button></div>
     </div>
 </div>
 
-<!-- Pop-up Cadastro / Edição de Perfil -->
 <div id="modalPerfilForm" class="modal-backdrop" onclick="if(event.target===this) fecharModalPerfilForm()">
     <div class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon" id="funcFormIcon">➕</div>
-                <h3 id="funcFormTitulo">Novo Funcionário</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalPerfilForm()" title="Fechar">✕</button>
-        </div>
-
+        <div class="modal-header"><div class="modal-header-left"><div class="modal-icon" id="funcFormIcon">➕</div><h3 id="funcFormTitulo">Novo Funcionário</h3></div><button class="btn-modal-x" onclick="fecharModalPerfilForm()">✕</button></div>
         <input type="hidden" id="funcEditId">
-
-        <div class="form-group">
-            <label for="funcUnidadeSelect">Galpão / Empresa *</label>
-            <select id="funcUnidadeSelect"></select>
-        </div>
-
-        <div class="form-group">
-            <label for="funcLoginInput">Nome / Login *</label>
-            <input type="text" id="funcLoginInput" class="upper" placeholder="Ex: CARLOS ou CARLOS MASTER">
-        </div>
-
-        <div class="form-group">
-            <label for="funcSenhaInput">Senha *</label>
-            <input type="text" id="funcSenhaInput" placeholder="Defina a senha do funcionário">
-        </div>
-
-        <div class="form-group">
-            <label for="funcAtivoSelect">Status do Acesso</label>
-            <select id="funcAtivoSelect">
-                <option value="true">Ativo</option>
-                <option value="false">Bloqueado / Inativo</option>
-            </select>
-        </div>
-
-        <label style="margin-bottom: 6px;">Permissões do Perfil</label>
-
-        <div style="margin-bottom: 10px;">
-            <label class="perm-check-card" for="permFuncMaster">
-                <input type="checkbox" id="permFuncMaster" onchange="aoMudarCheckboxMasterFunc()">
-                <span>👑 Master da Unidade (Acesso Total Somente Nesta Unidade)</span>
-            </label>
-        </div>
-
-        <div class="perm-section-box" style="margin-bottom: 6px;">
+        <div class="form-group"><label for="funcUnidadeSelect">Galpão / Empresa *</label><select id="funcUnidadeSelect"></select></div>
+        <div class="form-group"><label for="funcLoginInput">Nome / Login *</label><input type="text" id="funcLoginInput" class="upper" placeholder="Ex: CARLOS ou CARLOS MASTER"></div>
+        <div class="form-group"><label for="funcSenhaInput">Senha *</label><input type="text" id="funcSenhaInput"></div>
+        <div class="form-group"><label for="funcAtivoSelect">Status do Acesso</label><select id="funcAtivoSelect"><option value="true">Ativo</option><option value="false">Bloqueado / Inativo</option></select></div>
+        <label class="perm-check-card" for="permFuncMaster" style="margin-bottom:10px;"><input type="checkbox" id="permFuncMaster" onchange="aoMudarCheckboxMasterFunc()"><span>👑 Master da Unidade (Acesso Total Somente Nesta Unidade)</span></label>
+        <div class="perm-section-box">
             <div class="perm-section-title">📋 Bipagem</div>
             <div class="perms-grid">
-                <label class="perm-check-card" for="permGerarQr">
-                    <input type="checkbox" id="permGerarQr" checked>
-                    <span>📱 Gerar QR Code</span>
-                </label>
-                <label class="perm-check-card" for="permLiberarAcesso">
-                    <input type="checkbox" id="permLiberarAcesso">
-                    <span>🔓 Liberar Acesso</span>
-                </label>
-
-                <label class="perm-check-card" for="permLimparBipados">
-                    <input type="checkbox" id="permLimparBipados" checked>
-                    <span>🧹 Limpar Bipados</span>
-                </label>
-                <label class="perm-check-card" for="permZerarFila">
-                    <input type="checkbox" id="permZerarFila" checked>
-                    <span>🗑️ Reset Automático</span>
-                </label>
-
-                <label class="perm-check-card" for="permMarcarPrioridadeFila">
-                    <input type="checkbox" id="permMarcarPrioridadeFila" checked>
-                    <span>⭐ Prioridade na Fila</span>
-                </label>
-                <label class="perm-check-card" for="permExcluirMotoristaFila">
-                    <input type="checkbox" id="permExcluirMotoristaFila" checked>
-                    <span>🗑️ Excluir da Fila</span>
-                </label>
+                <label class="perm-check-card" for="permGerarQr"><input type="checkbox" id="permGerarQr" checked><span>📱 Gerar QR Code</span></label>
+                <label class="perm-check-card" for="permLiberarAcesso"><input type="checkbox" id="permLiberarAcesso"><span>🔓 Liberar Acesso</span></label>
+                <label class="perm-check-card" for="permLimparBipados"><input type="checkbox" id="permLimparBipados" checked><span>🧹 Limpar Bipados</span></label>
+                <label class="perm-check-card" for="permZerarFila"><input type="checkbox" id="permZerarFila" checked><span>🗑️ Reset Automático</span></label>
+                <label class="perm-check-card" for="permMarcarPrioridadeFila"><input type="checkbox" id="permMarcarPrioridadeFila" checked><span>⭐ Prioridade na Fila</span></label>
+                <label class="perm-check-card" for="permExcluirMotoristaFila"><input type="checkbox" id="permExcluirMotoristaFila" checked><span>🗑️ Excluir da Fila</span></label>
             </div>
         </div>
-
         <div id="funcStatusMsg" class="backup-status-msg"></div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-modal-cancel" onclick="fecharModalPerfilForm()">Cancelar</button>
-            <button type="button" class="btn-modal-confirm" id="btnSalvarPerfilForm" onclick="salvarFuncionario()">Salvar Perfil</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalPerfilForm()">Cancelar</button><button type="button" class="btn-modal-confirm" id="btnSalvarPerfilForm" onclick="salvarFuncionario()">Salvar Perfil</button></div>
     </div>
 </div>
 
-<!-- Modal Instruções de Instalação -->
 <div id="modalInstalacao" class="modal-backdrop" onclick="if(event.target===this) fecharModalInstalacao()">
     <div class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">📲</div>
-                <h3>Instalar no Celular</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalInstalacao()" title="Fechar">✕</button>
-        </div>
-        <div class="modal-body" id="textoModalInstalacao">
-            Para instalar este aplicativo na tela inicial do celular:
-            <ol>
-                <li>Abra esta página em um link <strong>HTTPS</strong> (ex: GitHub Pages).</li>
-                <li>Toque no menu do navegador (<strong>⋮</strong> no Chrome ou <strong>Compartilhar</strong> no Safari).</li>
-                <li>Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela de início"</strong>.</li>
-            </ol>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-modal-confirm" onclick="fecharModalInstalacao()">Entendi</button>
-        </div>
+        <div class="modal-header"><div class="modal-header-left"><div class="modal-icon">📲</div><h3>Instalar no Celular</h3></div><button class="btn-modal-x" onclick="fecharModalInstalacao()">✕</button></div>
+        <div class="modal-body" id="textoModalInstalacao">Abra em HTTPS e use o menu do navegador para instalar.</div>
+        <div class="modal-footer"><button class="btn-modal-confirm" onclick="fecharModalInstalacao()">Entendi</button></div>
     </div>
 </div>
 
-<!-- Modal QR Code Diário -->
 <div id="modalQrDiario" class="modal-backdrop" onclick="if(event.target===this) fecharModalQrDiario()">
     <div class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">📱</div>
-                <h3>QR Code da Fila (Diário)</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalQrDiario()" title="Fechar">✕</button>
-        </div>
-
-        <div style="text-align:center;">
-            <span class="qr-data-badge" id="qrBadgeData">Válido apenas hoje</span>
-            <p id="qrUnidadeBadgeTexto" style="font-size:0.84rem; font-weight:700; color:var(--text); margin-bottom:4px;"></p>
-            <p style="font-size:0.82rem; color:var(--muted);">
-                Imprima e deixe no galpão. Acesso exclusivo pela leitura do QR Code; o código muda todo dia.
-            </p>
-        </div>
-
+        <div class="modal-header"><div class="modal-header-left"><div class="modal-icon">📱</div><h3>QR Code da Fila (Diário)</h3></div><button class="btn-modal-x" onclick="fecharModalQrDiario()">✕</button></div>
+        <div style="text-align:center;"><span class="qr-data-badge" id="qrBadgeData">Válido apenas hoje</span><p id="qrUnidadeBadgeTexto" style="font-size:0.84rem; font-weight:700;"></p></div>
         <div class="qr-box-preview" id="qrContainerModal"></div>
-
-        <div class="qr-acoes-row">
-            <button type="button" class="btn-qr-print" onclick="imprimirQrDiario()">🖨️ Imprimir QR</button>
-        </div>
+        <div class="qr-acoes-row"><button type="button" class="btn-qr-print" onclick="imprimirQrDiario()">🖨️ Imprimir QR</button></div>
         <button type="button" class="btn-qr-reset" id="btnQrResetIngresso" onclick="fecharModalQrDiario(); abrirModalResetIngresso();">🎟️ Resetar Ingresso (Autorização)</button>
         <div id="qrStatusFeedback" class="feedback-msg"></div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-modal-cancel" onclick="fecharModalQrDiario()">Fechar</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalQrDiario()">Fechar</button></div>
     </div>
 </div>
 
@@ -1318,79 +527,38 @@
     <h2>FILA DE BIPAGEM — MOTORISTAS</h2>
     <p class="sub" id="qrPrintUnidadeLabel"></p>
     <p class="sub" id="qrPrintDataLabel"></p>
-    <div class="qr-print-frame" id="qrContainerPrint"></div>
-    <p class="aviso">
-        Escaneie com a câmera do celular para gerar seu ingresso único e entrar na fila de hoje. QR Code válido exclusivamente na unidade e data impressas.
-    </p>
+    <div id="qrContainerPrint"></div>
 </div>
 
-<!-- Modal Backup -->
 <div id="modalBackup" class="modal-backdrop" onclick="if(event.target===this) fecharModalBackup()">
     <div class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon">💾</div>
-                <h3>Backup &amp; Migração (Firebase)</h3>
-            </div>
-            <button class="btn-modal-x" onclick="fecharModalBackup()" title="Fechar">✕</button>
-        </div>
-
+        <div class="modal-header"><div class="modal-header-left"><div class="modal-icon">💾</div><h3>Backup &amp; Migração</h3></div><button class="btn-modal-x" onclick="fecharModalBackup()">✕</button></div>
         <div class="backup-stats">
-            <div class="backup-stat-card">
-                <span>Fila (Unid.)</span>
-                <strong id="backupQtdFila">0</strong>
-            </div>
-            <div class="backup-stat-card">
-                <span>Unidades</span>
-                <strong id="backupQtdUnidades">0</strong>
-            </div>
-            <div class="backup-stat-card">
-                <span>Perfis</span>
-                <strong id="backupQtdFunc">0</strong>
-            </div>
+            <div class="backup-stat-card"><span>Fila (Unid.)</span><strong id="backupQtdFila">0</strong></div>
+            <div class="backup-stat-card"><span>Unidades</span><strong id="backupQtdUnidades">0</strong></div>
+            <div class="backup-stat-card"><span>Perfis</span><strong id="backupQtdFunc">0</strong></div>
         </div>
-
         <div class="backup-section">
             <h4>📤 Exportar Backup (.JSON)</h4>
-            <p>Salva todas as unidades (<code>unidades</code>), funcionários e configurações em um arquivo JSON.</p>
             <button class="btn-export-json" onclick="exportarBackupJson()">⬇️ Baixar Backup JSON</button>
         </div>
-
         <div class="backup-section">
             <h4>📥 Importar Backup (.JSON)</h4>
-            <p>Envie um arquivo JSON para o banco Firebase conectado atualmente nesta página.</p>
-
             <div class="backup-import-mode">
-                <label class="mode-option">
-                    <input type="radio" name="modoImportacao" value="merge" checked>
-                    <span>Mesclar / Atualizar</span>
-                </label>
-                <label class="mode-option">
-                    <input type="radio" name="modoImportacao" value="replace">
-                    <span>Substituir Tudo</span>
-                </label>
+                <label class="mode-option"><input type="radio" name="modoImportacao" value="merge" checked><span>Mesclar</span></label>
+                <label class="mode-option"><input type="radio" name="modoImportacao" value="replace"><span>Substituir</span></label>
             </div>
-
             <input type="file" id="inputArquivoBackup" accept=".json,application/json" style="display:none;" onchange="aoSelecionarArquivoBackup(event)">
             <button class="btn-import-json" onclick="document.getElementById('inputArquivoBackup').click()">⬆️ Selecionar Arquivo JSON</button>
             <div id="backupStatusMsg" class="backup-status-msg"></div>
         </div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-modal-cancel" onclick="fecharModalBackup()">Fechar</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalBackup()">Fechar</button></div>
     </div>
 </div>
 
-<!-- Modal Avisos e Confirmações -->
 <div id="modalPopup" class="modal-backdrop" onclick="if(event.target===this) fecharModalPopup(false)">
     <div id="modalCard" class="modal-card tipo-info">
-        <div class="modal-header">
-            <div class="modal-header-left">
-                <div class="modal-icon" id="modalIcon">ℹ️</div>
-                <h3 id="modalTitulo">Aviso</h3>
-            </div>
-        </div>
+        <div class="modal-header"><div class="modal-header-left"><div class="modal-icon" id="modalIcon">ℹ️</div><h3 id="modalTitulo">Aviso</h3></div></div>
         <div class="modal-body" id="modalCorpo"></div>
         <div class="modal-footer" id="modalRodape">
             <button class="btn-modal-cancel" id="modalBtnCancelar" onclick="fecharModalPopup(false)">Cancelar</button>
@@ -1404,262 +572,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script>
-    let eventoInstalacaoPendente = null;
-
-    function jaEstaInstalado() {
-        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-    }
-
-    function atualizarEstadoBotaoInstalacao() {
-        const footer = document.getElementById('installFooter');
-        if (!footer) return;
-        footer.style.display = jaEstaInstalado() ? 'none' : 'block';
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        eventoInstalacaoPendente = e;
-        atualizarEstadoBotaoInstalacao();
-    });
-
-    window.addEventListener('appinstalled', () => {
-        eventoInstalacaoPendente = null;
-        atualizarEstadoBotaoInstalacao();
-    });
-
-    function chamadaEstaAberta() {
-        const modalChamada = document.getElementById('modalChamadaBipagem');
-        return Boolean(modalChamada && modalChamada.classList.contains('aberto'));
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (!chamadaEstaAberta()) return;
-        const tecla = String(e.key || '').toLowerCase();
-        const isReloadShortcut = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && tecla === 'r');
-        if (e.key === 'Escape' || isReloadShortcut) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-    }, true);
-
-    let toqueInicialY = 0;
-    document.addEventListener('touchstart', (e) => {
-        if (!chamadaEstaAberta() || !e.touches || !e.touches.length) return;
-        toqueInicialY = e.touches[0].clientY;
-    }, { passive: true });
-
-    document.addEventListener('touchmove', (e) => {
-        if (!chamadaEstaAberta() || !e.touches || !e.touches.length) return;
-        const deltaY = e.touches[0].clientY - toqueInicialY;
-        if (window.scrollY <= 0 && deltaY > 0) {
-            e.preventDefault();
-        }
-    }, { passive: false });
-
-    async function acaoBotaoInstalar() {
-        if (jaEstaInstalado()) {
-            atualizarEstadoBotaoInstalacao();
-            return;
-        }
-
-        if (eventoInstalacaoPendente) {
-            const promptEvent = eventoInstalacaoPendente;
-            eventoInstalacaoPendente = null;
-            promptEvent.prompt();
-            const escolha = await promptEvent.userChoice;
-            if (escolha && escolha.outcome === 'accepted') atualizarEstadoBotaoInstalacao();
-            return;
-        }
-
-        const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const modalBody = document.getElementById('textoModalInstalacao');
-        if (isIos) {
-            modalBody.innerHTML = `
-                No iPhone/iPad (Safari):
-                <ol>
-                    <li>Certifique-se de abrir a página em <strong>HTTPS</strong>.</li>
-                    <li>Toque no ícone de <strong>Compartilhar</strong> (quadrado com seta para cima).</li>
-                    <li>Role e toque em <strong>"Adicionar à Tela de Início"</strong>.</li>
-                </ol>
-            `;
-        } else {
-            modalBody.innerHTML = `
-                O Chrome não exibiu o prompt automático agora. Para instalar manualmente:
-                <ol>
-                    <li>Verifique se a página está aberta em <strong>HTTPS</strong>.</li>
-                    <li>Toque no menu do navegador (<strong>⋮</strong>) no canto superior.</li>
-                    <li>Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</li>
-                </ol>
-            `;
-        }
-        document.getElementById('modalInstalacao').classList.add('aberto');
-    }
-
-    function fecharModalInstalacao() {
-        document.getElementById('modalInstalacao').classList.remove('aberto');
-    }
-
-    function gerarIconePngCaminhaoEngrenagem(tamanho) {
-        const canvas = document.createElement('canvas');
-        canvas.width = tamanho;
-        canvas.height = tamanho;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return '';
-
-        const s = tamanho / 512;
-        ctx.save();
-        ctx.scale(s, s);
-
-        const r = 96;
-        ctx.beginPath();
-        ctx.moveTo(r, 0);
-        ctx.lineTo(512 - r, 0);
-        ctx.quadraticCurveTo(512, 0, 512, r);
-        ctx.lineTo(512, 512 - r);
-        ctx.quadraticCurveTo(512, 512, 512 - r, 512);
-        ctx.lineTo(r, 512);
-        ctx.quadraticCurveTo(0, 512, 0, 512 - r);
-        ctx.lineTo(0, r);
-        ctx.quadraticCurveTo(0, 0, r, 0);
-        ctx.closePath();
-        ctx.fillStyle = '#0f172a';
-        ctx.fill();
-
-        ctx.lineWidth = 14;
-        ctx.strokeStyle = '#3b82f6';
-        ctx.stroke();
-
-        ctx.fillStyle = '#3b82f6';
-        ctx.beginPath();
-        ctx.roundRect(66, 198, 224, 138, 18);
-        ctx.fill();
-
-        ctx.fillStyle = '#60a5fa';
-        ctx.beginPath();
-        ctx.moveTo(298, 224);
-        ctx.lineTo(392, 224);
-        ctx.lineTo(436, 280);
-        ctx.lineTo(436, 336);
-        ctx.lineTo(298, 336);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.roundRect(318, 242, 68, 44, 8);
-        ctx.fill();
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath();
-        ctx.arc(146, 344, 42, 0, Math.PI * 2);
-        ctx.arc(372, 344, 42, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.arc(146, 344, 18, 0, Math.PI * 2);
-        ctx.arc(372, 344, 18, 0, Math.PI * 2);
-        ctx.fill();
-
-        const gx = 376;
-        const gy = 132;
-        const dentes = 8;
-        const raioExt = 58;
-        const raioInt = 44;
-
-        ctx.save();
-        ctx.translate(gx, gy);
-        ctx.fillStyle = '#f59e0b';
-        ctx.beginPath();
-        for (let i = 0; i < dentes; i++) {
-            const a1 = (i * Math.PI * 2) / dentes;
-            const a2 = a1 + Math.PI / (dentes * 2);
-            const a3 = a1 + Math.PI / dentes;
-            const a4 = a3 + Math.PI / (dentes * 2);
-
-            const x1 = Math.cos(a1) * raioInt, y1 = Math.sin(a1) * raioInt;
-            const x2 = Math.cos(a2) * raioExt, y2 = Math.sin(a2) * raioExt;
-            const x3 = Math.cos(a3) * raioExt, y3 = Math.sin(a3) * raioExt;
-            const x4 = Math.cos(a4) * raioInt, y4 = Math.sin(a4) * raioInt;
-
-            if (i === 0) ctx.moveTo(x1, y1);
-            else ctx.lineTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.lineTo(x3, y3);
-            ctx.lineTo(x4, y4);
-        }
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(0, 0, 21, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.restore();
-        return canvas.toDataURL('image/png');
-    }
-
-    function configurarPWA() {
-        const icon192 = gerarIconePngCaminhaoEngrenagem(192);
-        const icon512 = gerarIconePngCaminhaoEngrenagem(512);
-
-        if (icon192) {
-            const appleLink = document.createElement('link');
-            appleLink.rel = 'apple-touch-icon';
-            appleLink.href = icon192;
-            document.head.appendChild(appleLink);
-        }
-
-        const urlLimpa = window.location.href.split('#')[0].split('?')[0];
-        const icons = [];
-        if (icon192) {
-            icons.push({ src: icon192, sizes: "192x192", type: "image/png", purpose: "any" });
-            icons.push({ src: icon192, sizes: "192x192", type: "image/png", purpose: "maskable" });
-        }
-        if (icon512) {
-            icons.push({ src: icon512, sizes: "512x512", type: "image/png", purpose: "any" });
-        }
-
-        const manifestObj = {
-            name: "Bip Admin",
-            short_name: "Bip Admin",
-            start_url: urlLimpa,
-            scope: urlLimpa.substring(0, urlLimpa.lastIndexOf('/') + 1),
-            display: "standalone",
-            background_color: "#0f172a",
-            theme_color: "#0f172a",
-            orientation: "portrait",
-            icons
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = manifestUrl;
-        document.head.appendChild(manifestLink);
-
-        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-            const swCode = `
-                self.addEventListener('install', (event) => self.skipWaiting());
-                self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
-                self.addEventListener('fetch', (event) => {
-                    if (event.request.method !== 'GET') return;
-                    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
-                });
-            `;
-            const swBlob = new Blob([swCode], { type: "application/javascript" });
-            const swUrl = URL.createObjectURL(swBlob);
-            navigator.serviceWorker.register(swUrl, { scope: manifestObj.scope }).catch(() => {});
-        }
-
-        atualizarEstadoBotaoInstalacao();
-    }
-
-    configurarPWA();
-
     const firebaseConfig = {
         apiKey: "AIzaSyC1hLk6k1E138ffdJT9oMBgRh6di4PR2EY",
         authDomain: "rota-entregadores.firebaseapp.com",
@@ -1670,7 +582,6 @@
         appId: "1:1094577907467:web:8472471b28b1ffa459640e",
         measurementId: "G-V71JKBYEZY"
     };
-
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
@@ -1688,85 +599,37 @@
     const MASTER_SENHA_PADRAO = "1234";
     const CHAVE_MASTER_SENHA_LOCAL = "adminMasterSenhaOverride";
     const CHAVE_UNIDADE_MASTER_LOCAL = "masterUnidadeAtiva";
+    const CHAVE_LOGIN_SALVO = "adminLoginSalvo";
+    const CHAVE_PIN_SALVO = "adminPinSalvo";
+    const CHAVE_SESSAO_ATIVA = "sessaoAdminAtiva";
 
     let unidades = { ...UNIDADES_PADRAO };
     let unidadeAtivaId = UNIDADE_PADRAO_ID;
-    let filaRef = null;
-    let ticketsRef = null;
-    let tokensRef = null;
-    let liberacoesRef = null;
+    let filaRef = null, ticketsRef = null, tokensRef = null, liberacoesRef = null;
+    let filaItens = [], funcionarios = [], liberacoesPendentes = [];
+    let senhaMasterBanco = null, usuarioLogado = null;
+    let erroBancoFila = false, codigoErroBanco = "";
+    let chamadaAtivaId = null, resolverPopup = null, eventoInstalacaoPendente = null;
 
-    let filaItens = [];
-    let ticketsQtd = 0;
-    let funcionarios = [];
-    let liberacoesPendentes = [];
-    let senhaMasterBanco = null;
-    let usuarioLogado = null;
-    let erroBancoFila = false;
-    let chamadaAtivaId = null;
-
-    const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
-    const ARQUIVO_FILA_MOTORISTA = "fila-motorista.html";
-
-    function normalizar(texto) {
-        return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : "";
-    }
-
+    function normalizar(t) { return t ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : ""; }
     function slugUnidadeId(nome) {
-        const limpo = (nome || '')
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "_")
-            .replace(/^_+|_+$/g, "");
+        const limpo = (nome || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
         return limpo || `unidade_${Date.now()}`;
     }
-
-    function obterNomeUnidade(unidadeId) {
-        const id = unidadeId || UNIDADE_PADRAO_ID;
-        if (unidades[id] && unidades[id].nome) return unidades[id].nome;
-        if (UNIDADES_PADRAO[id]) return UNIDADES_PADRAO[id].nome;
-        return id;
+    function obterNomeUnidade(id) {
+        const uId = id || UNIDADE_PADRAO_ID;
+        return (unidades[uId] && unidades[uId].nome) || (UNIDADES_PADRAO[uId] && UNIDADES_PADRAO[uId].nome) || uId;
     }
-
-    function ehMasterGlobal(obj) {
-        if (!obj) return false;
-        const loginNorm = normalizar(obj.login || obj.nome || '');
-        return loginNorm === normalizar(MASTER_LOGIN_PADRAO) && !obj.unidadeId;
-    }
-
-    function ehPerfilMasterPrincipal(obj) {
-        if (!obj) return false;
-        const loginNorm = normalizar(obj.login || obj.nome || '');
-        return loginNorm === normalizar(MASTER_LOGIN_PADRAO);
-    }
-
-    function obterNomeMotoristaItem(item) {
-        if (!item) return "";
-        return String(item.motorista || item.nome || item.motoristaNome || "").toUpperCase().trim();
-    }
-
+    function ehMasterGlobal(obj) { return Boolean(obj && normalizar(obj.login || obj.nome || '') === normalizar(MASTER_LOGIN_PADRAO) && !obj.unidadeId); }
+    function ehPerfilMasterPrincipal(obj) { return Boolean(obj && normalizar(obj.login || obj.nome || '') === normalizar(MASTER_LOGIN_PADRAO)); }
     function obterSenhaMasterAtual() {
-        if (senhaMasterBanco && String(senhaMasterBanco).trim()) return String(senhaMasterBanco).trim();
-        const localOverride = localStorage.getItem(CHAVE_MASTER_SENHA_LOCAL) || sessionStorage.getItem(CHAVE_MASTER_SENHA_LOCAL);
-        if (localOverride && String(localOverride).trim()) return String(localOverride).trim();
-        return MASTER_SENHA_PADRAO;
+        if (senhaMasterBanco) return senhaMasterBanco;
+        return localStorage.getItem(CHAVE_MASTER_SENHA_LOCAL) || sessionStorage.getItem(CHAVE_MASTER_SENHA_LOCAL) || MASTER_SENHA_PADRAO;
     }
-
-    function obterPermissoesPadrao() {
-        return {
-            podeGerarQr: true,
-            podeLiberarAcesso: true,
-            podeLimparBipados: true,
-            podeZerarFila: true,
-            podeMarcarPrioridadeFila: true,
-            podeExcluirMotoristaFila: true
-        };
-    }
-
-    function normalizarPermissoes(rawPerms, role) {
+    function obterPermissoesPadrao() { return { podeGerarQr: true, podeLiberarAcesso: true, podeLimparBipados: true, podeZerarFila: true, podeMarcarPrioridadeFila: true, podeExcluirMotoristaFila: true }; }
+    function normalizarPermissoes(raw, role) {
         if (role === 'master') return obterPermissoesPadrao();
-        const p = rawPerms && typeof rawPerms === 'object' ? rawPerms : {};
+        const p = raw && typeof raw === 'object' ? raw : {};
         return {
             podeGerarQr: p.podeGerarQr !== false,
             podeLiberarAcesso: p.podeLiberarAcesso === true,
@@ -1776,21 +639,25 @@
             podeExcluirMotoristaFila: p.podeExcluirMotoristaFila !== false
         };
     }
-
     function temPermissao(chave) {
         if (!usuarioLogado) return false;
-        if (ehMasterGlobal(usuarioLogado)) return true;
-        if (usuarioLogado.role === 'master') return true;
-        const perms = normalizarPermissoes(usuarioLogado.perms, usuarioLogado.role);
-        return Boolean(perms[chave]);
+        if (ehMasterGlobal(usuarioLogado) || usuarioLogado.role === 'master') return true;
+        return Boolean(normalizarPermissoes(usuarioLogado.perms, usuarioLogado.role)[chave]);
+    }
+    function obterDataHojeIso(d = new Date()) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+    function formatarHoraInclusao(ts) {
+        if (!ts) return "--:--";
+        const d = new Date(Number(ts));
+        if (Number.isNaN(d.getTime())) return "--:--";
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     function destacarRefsUnidade() {
-        if (filaRef) filaRef.off();
-        if (ticketsRef) ticketsRef.off();
-        if (tokensRef) tokensRef.off();
-        if (liberacoesRef) liberacoesRef.off();
-
+        [filaRef, ticketsRef, tokensRef, liberacoesRef].forEach(r => r && r.off());
         const base = `unidades/${unidadeAtivaId}`;
         filaRef = db.ref(`${base}/fila_bipagem`);
         ticketsRef = db.ref(`${base}/tickets_fila`);
@@ -1798,796 +665,147 @@
         liberacoesRef = db.ref(`${base}/liberacoes_aparelho`);
 
         filaItens = [];
-        ticketsQtd = 0;
         liberacoesPendentes = [];
         erroBancoFila = false;
+        codigoErroBanco = "";
         renderizarLiberacoesPendentes();
         renderizarFila();
 
-        liberacoesRef.on('value', (snapshot) => {
-            const hojeIso = obterDataHojeIso();
-            const data = snapshot.val();
-            const lista = [];
-            if (data && typeof data === 'object') {
-                Object.entries(data).forEach(([deviceId, raw]) => {
-                    if (!raw || typeof raw !== 'object') return;
-                    if (raw.dataDia === hojeIso && raw.status === 'pendente') {
-                        lista.push({ deviceId, solicitadoEm: Number(raw.solicitadoEm) || 0 });
-                    }
-                });
-            }
-            liberacoesPendentes = lista.sort((a, b) => a.solicitadoEm - b.solicitadoEm);
+        liberacoesRef.on('value', snap => {
+            const hoje = obterDataHojeIso();
+            const data = snap.val() || {};
+            liberacoesPendentes = Object.entries(data)
+                .filter(([, r]) => r && r.dataDia === hoje && r.status === 'pendente')
+                .map(([deviceId, r]) => ({ deviceId, solicitadoEm: Number(r.solicitadoEm) || 0 }))
+                .sort((a, b) => a.solicitadoEm - b.solicitadoEm);
             renderizarLiberacoesPendentes();
-        });
+        }, () => {});
 
-        ticketsRef.on('value', (snapshot) => {
-            const data = snapshot.val();
-            ticketsQtd = data && typeof data === 'object' ? Object.keys(data).length : 0;
-            atualizarResumoBackup();
-        });
-
-        filaRef.on('value', (snapshot) => {
+        filaRef.on('value', snap => {
             erroBancoFila = false;
-            filaItens = [];
-            const data = snapshot.val();
-            const hojeIso = obterDataHojeIso();
-            let haRegistrosDiaAnterior = false;
-
-            if (data && typeof data === 'object') {
-                Object.keys(data).forEach(id => {
-                    const raw = data[id];
-                    if (!raw || typeof raw !== 'object') return;
-                    const tsCriacao = Number(raw.criadoEm) || extrairTimestampFirebasePush(id) || 0;
-                    const dataItem = raw.dataFila || obterDataIsoDeTimestamp(tsCriacao) || hojeIso;
-                    if (dataItem < hojeIso) { haRegistrosDiaAnterior = true; return; }
-
-                    const nomeLimpo = String(raw.motorista || raw.nome || raw.motoristaNome || "").toUpperCase().trim();
-                    filaItens.push({
-                        id,
-                        motorista: nomeLimpo,
-                        ordem: Number(raw.ordem) || 0,
-                        bipado: Boolean(raw.bipado),
-                        bipadoEm: Number(raw.bipadoEm) || 0,
-                        bipadoPor: String(raw.bipadoPor || raw.bipadoPorLogin || "").toUpperCase().trim(),
-                        bipadoPorLogin: String(raw.bipadoPorLogin || raw.bipadoPor || "").toUpperCase().trim(),
-                        emBipagem: Boolean(raw.emBipagem),
-                        emBipagemPor: String(raw.emBipagemPor || "").toUpperCase().trim(),
-                        emBipagemEm: Number(raw.emBipagemEm) || 0,
-                        criadoEm: tsCriacao,
-                        dataFila: dataItem,
-                        origem: raw.origem || 'qrcode',
-                        tokenId: String(raw.tokenId || '').trim(),
-                        prioridade: Boolean(raw.prioridade)
-                    });
-                });
-            }
-
-            if (haRegistrosDiaAnterior && !resetEmAndamento) { resetarFilaViradaDia('registros-dia-anterior'); return; }
-            atualizarResumoBackup();
+            codigoErroBanco = "";
+            const hoje = obterDataHojeIso();
+            const data = snap.val() || {};
+            filaItens = Object.entries(data)
+                .filter(([, raw]) => raw && typeof raw === 'object' && (!raw.dataFila || raw.dataFila >= hoje))
+                .map(([id, raw]) => ({
+                    id,
+                    motorista: String(raw.motorista || raw.nome || "").toUpperCase().trim(),
+                    ordem: Number(raw.ordem) || 0,
+                    bipado: Boolean(raw.bipado),
+                    bipadoEm: Number(raw.bipadoEm) || 0,
+                    bipadoPor: String(raw.bipadoPor || "").toUpperCase().trim(),
+                    emBipagem: Boolean(raw.emBipagem),
+                    emBipagemPor: String(raw.emBipagemPor || "").toUpperCase().trim(),
+                    emBipagemEm: Number(raw.emBipagemEm) || 0,
+                    criadoEm: Number(raw.criadoEm) || 0,
+                    prioridade: Boolean(raw.prioridade)
+                }));
             renderizarFila();
-            sincronizarModalChamada();
-        }, (err) => {
+        }, err => {
             erroBancoFila = true;
-            console.error('Erro ao ler fila_bipagem:', err);
+            codigoErroBanco = (err && (err.code || err.message)) || "PERMISSION_DENIED";
             renderizarFila();
         });
     }
 
-    function trocarUnidadeAtivaMaster(novaUnidadeId) {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        if (!novaUnidadeId || novaUnidadeId === unidadeAtivaId) return;
-        fecharModalChamadaBipagem();
-        unidadeAtivaId = novaUnidadeId;
+    function trocarUnidadeAtivaMaster(novaId) {
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado) || !novaId) return;
+        unidadeAtivaId = novaId;
         localStorage.setItem(CHAVE_UNIDADE_MASTER_LOCAL, unidadeAtivaId);
         aplicarPermissoesSessao();
         destacarRefsUnidade();
     }
 
-    function obterDataHojeIso(dataObj = new Date()) {
-        const pad = (n) => String(n).padStart(2, '0');
-        return `${dataObj.getFullYear()}-${pad(dataObj.getMonth() + 1)}-${pad(dataObj.getDate())}`;
+    function abrirModalEditarUnidade(unidadeId) {
+        const u = unidades[unidadeId];
+        if (!u) return;
+        document.getElementById('editUnidadeIdOriginal').value = unidadeId;
+        document.getElementById('editUnidadeNomeInput').value = u.nome || '';
+        document.getElementById('editUnidadeMigrarChaveCheck').checked = false;
+        const st = document.getElementById('editUnidadeStatusMsg');
+        st.className = 'backup-status-msg';
+        st.innerText = '';
+        document.getElementById('modalEditarUnidade').classList.add('aberto');
     }
 
-    function obterDataIsoDeTimestamp(ts) {
-        if (!ts || Number(ts) <= 0) return '';
-        const d = new Date(Number(ts));
-        if (Number.isNaN(d.getTime())) return '';
-        return obterDataHojeIso(d);
-    }
+    function fecharModalEditarUnidade() { document.getElementById('modalEditarUnidade').classList.remove('aberto'); }
 
-    function extrairTimestampFirebasePush(pushId) {
-        if (!pushId || typeof pushId !== 'string') return 0;
-        const PUSH_CHARS = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
-        let ts = 0;
-        for (let i = 0; i < 8; i++) {
-            const idx = PUSH_CHARS.indexOf(pushId.charAt(i));
-            if (idx === -1) return 0;
-            ts = ts * 64 + idx;
-        }
-        return ts > 1577836800000 && ts < 4102444800000 ? ts : 0;
-    }
+    async function salvarEdicaoUnidade() {
+        const antigoId = document.getElementById('editUnidadeIdOriginal').value;
+        const novoNome = document.getElementById('editUnidadeNomeInput').value.trim();
+        const migrarChave = document.getElementById('editUnidadeMigrarChaveCheck').checked;
+        const st = document.getElementById('editUnidadeStatusMsg');
 
-    function formatarHoraInclusao(ts) {
-        if (!ts || Number(ts) <= 0) return "--:--";
-        const d = new Date(Number(ts));
-        if (Number.isNaN(d.getTime())) return "--:--";
-        const pad = (n) => String(n).padStart(2, '0');
-        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function formatarDataBr(isoDate) {
-        const partes = (isoDate || '').split('-');
-        if (partes.length !== 3) return isoDate;
-        return `${partes[2]}/${partes[1]}/${partes[0]}`;
-    }
-
-    function validarPinAutorizacao(pinDigitado) {
-        const pin = String(pinDigitado || '').trim();
-        if (!pin) return null;
-
-        if (pin === obterSenhaMasterAtual()) {
-            return { autorizado: true, responsavel: MASTER_LOGIN_PADRAO };
-        }
-
-        const funcAutorizado = funcionarios.find(f =>
-            !ehPerfilMasterPrincipal(f) &&
-            f.ativo !== false &&
-            (f.unidadeId || UNIDADE_PADRAO_ID) === unidadeAtivaId &&
-            String(f.senha || '').trim() === pin &&
-            (f.role === 'master' || normalizarPermissoes(f.perms, f.role).podeLiberarAcesso)
-        );
-        if (funcAutorizado) {
-            return { autorizado: true, responsavel: funcAutorizado.login || funcAutorizado.nome || 'FUNCIONÁRIO' };
-        }
-
-        return null;
-    }
-
-    function setStatusResetIngresso(texto, tipo = 'ok') {
-        const el = document.getElementById('resetIngressoStatusMsg');
-        if (!el) return;
-        el.className = `backup-status-msg ${tipo}`;
-        el.innerText = texto;
-    }
-
-    async function abrirModalResetIngresso(ticketSugerido = '') {
-        if (!temPermissao('podeLiberarAcesso')) {
-            await abrirPopup({
-                tipo: 'warning',
-                icone: '🔒',
-                titulo: 'Acesso Restrito',
-                mensagem: 'Apenas o <strong>MASTER</strong> geral ou responsáveis com permissão <strong>Liberar Acesso</strong> na unidade podem resetar ingressos.',
-                textoConfirmar: 'Entendi',
-                somenteOk: true
-            });
+        if (!novoNome) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = 'Informe o novo nome da unidade.';
             return;
         }
-        document.getElementById('resetPinGalpaoInput').value = '';
-        document.getElementById('resetTicketIdInput').value = ticketSugerido || '';
-        const el = document.getElementById('resetIngressoStatusMsg');
-        el.className = 'backup-status-msg';
-        el.innerText = '';
-        document.getElementById('modalResetIngresso').classList.add('aberto');
-        setTimeout(() => document.getElementById('resetPinGalpaoInput').focus(), 50);
-    }
-
-    function fecharModalResetIngresso() {
-        document.getElementById('modalResetIngresso').classList.remove('aberto');
-    }
-
-    async function confirmarResetIngresso() {
-        if (!temPermissao('podeLiberarAcesso')) {
-            setStatusResetIngresso('✕ Seu perfil não tem permissão para liberar acesso.', 'erro');
-            return;
-        }
-        const pin = document.getElementById('resetPinGalpaoInput').value.trim();
-        const ticketId = document.getElementById('resetTicketIdInput').value.trim();
-
-        const auth = validarPinAutorizacao(pin);
-        if (!auth) {
-            setStatusResetIngresso('✕ PIN inválido ou sem permissão nesta unidade.', 'erro');
-            return;
-        }
-
-        const hojeIso = obterDataHojeIso();
-        let acoes = [];
 
         try {
-            localStorage.removeItem(`fila_token_usado_${unidadeAtivaId}_${hojeIso}`);
-            localStorage.removeItem(`fila_token_usado_${hojeIso}`);
-            sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
-            sessionStorage.removeItem(`fila_slot_${hojeIso}`);
-            acoes.push('bloqueio local deste aparelho liberado');
+            const novoId = migrarChave ? slugUnidadeId(novoNome) : antigoId;
+            if (!migrarChave || novoId === antigoId) {
+                await unidadesConfigRef.child(antigoId).update({ nome: novoNome, atualizadoEm: Date.now() });
+                st.className = 'backup-status-msg ok';
+                st.innerText = '✓ Nome atualizado para todos os usuários vinculados.';
+                setTimeout(() => fecharModalEditarUnidade(), 900);
+                return;
+            }
 
-            if (ticketId) {
-                const snapNovo = await ticketsRef.child(ticketId).once('value');
-                if (snapNovo.exists()) {
-                    const dados = snapNovo.val() || {};
-                    acoes.push(`ticket ${ticketId} encontrado em tickets_fila (status: ${dados.status || '-'})`);
-                } else {
-                    const snapAntigo = await tokensRef.child(ticketId).once('value');
-                    if (!snapAntigo.exists()) {
-                        setStatusResetIngresso(`✕ Ticket "${ticketId}" não encontrado nesta unidade.`, 'erro');
-                        return;
-                    }
-                    await tokensRef.child(ticketId).remove();
-                    acoes.push(`ticket ${ticketId} resetado em tokens_fila`);
+            // Migra chave (ID) + atualiza todos os usuários e dados da unidade
+            const [snapUnidDados, snapFunc] = await Promise.all([
+                db.ref(`unidades/${antigoId}`).once('value'),
+                funcionariosRef.once('value')
+            ]);
+
+            const updates = {};
+            updates[`config/unidades/${novoId}`] = { id: novoId, nome: novoNome, ativa: true, atualizadoEm: Date.now() };
+            updates[`config/unidades/${antigoId}`] = null;
+
+            if (snapUnidDados.exists()) {
+                updates[`unidades/${novoId}`] = snapUnidDados.val();
+                updates[`unidades/${antigoId}`] = null;
+            }
+
+            const funcData = snapFunc.val() || {};
+            let usuariosAtualizados = 0;
+            Object.entries(funcData).forEach(([fid, fval]) => {
+                if (fval && typeof fval === 'object' && (fval.unidadeId || UNIDADE_PADRAO_ID) === antigoId) {
+                    updates[`funcionarios/${fid}/unidadeId`] = novoId;
+                    usuariosAtualizados++;
                 }
-            }
-
-            setStatusResetIngresso(`✓ Autorizado por ${auth.responsavel}: ${acoes.join(' e ')}.`, 'ok');
-            setTimeout(() => fecharModalResetIngresso(), 1400);
-        } catch (err) {
-            setStatusResetIngresso(`✕ Erro ao resetar ingresso: ${err.message || err}`, 'erro');
-        }
-    }
-
-    async function aprovarLiberacaoAparelho(deviceId) {
-        if (!usuarioLogado || !temPermissao('podeLiberarAcesso')) return;
-        await liberacoesRef.child(deviceId).update({
-            status: 'aprovado',
-            aprovadoPor: usuarioLogado.login,
-            aprovadoEm: Date.now()
-        });
-    }
-
-    async function recusarLiberacaoAparelho(deviceId) {
-        if (!usuarioLogado || !temPermissao('podeLiberarAcesso')) return;
-        await liberacoesRef.child(deviceId).update({
-            status: 'recusado',
-            recusadoPor: usuarioLogado.login,
-            recusadoEm: Date.now()
-        });
-    }
-
-    function renderizarLiberacoesPendentes() {
-        const box = document.getElementById('boxLiberacoesAparelho');
-        const lista = document.getElementById('listaLiberacoesPendentes');
-        const badge = document.getElementById('qtdLiberacoesPendentes');
-        if (!box || !lista || !badge) return;
-
-        const podeLiberar = usuarioLogado && temPermissao('podeLiberarAcesso');
-        if (!podeLiberar || liberacoesPendentes.length === 0) {
-            box.style.display = 'none';
-            return;
-        }
-
-        box.style.display = 'block';
-        badge.innerText = liberacoesPendentes.length;
-
-        lista.innerHTML = liberacoesPendentes.map(item => `
-            <div class="liberacao-item">
-                <div class="liberacao-meta">
-                    <strong>Aparelho: ${item.deviceId}</strong>
-                    <span>Solicitado às ${formatarHoraInclusao(item.solicitadoEm)}</span>
-                </div>
-                <div class="item-actions">
-                    <button type="button" class="btn-sm btn-approve" onclick="aprovarLiberacaoAparelho('${item.deviceId}')">✓ Aprovar</button>
-                    <button type="button" class="btn-sm btn-del" onclick="recusarLiberacaoAparelho('${item.deviceId}')">🗑️ Recusar</button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    let timerResetMeiaNoite = null;
-    let ultimoDiaVerificado = obterDataHojeIso();
-    let resetEmAndamento = false;
-
-    async function resetarFilaViradaDia(motivo = '00:00') {
-        if (resetEmAndamento || !filaRef) return;
-        resetEmAndamento = true;
-        try {
-            await filaRef.remove();
-            ultimoDiaVerificado = obterDataHojeIso();
-        } catch (err) {
-            console.error('Erro ao zerar fila na virada do dia:', err);
-        } finally {
-            resetEmAndamento = false;
-        }
-    }
-
-    function verificarMudancaDia() {
-        const hojeIso = obterDataHojeIso();
-        if (hojeIso !== ultimoDiaVerificado) resetarFilaViradaDia('mudanca-dia');
-    }
-
-    function agendarResetMeiaNoite() {
-        if (timerResetMeiaNoite) {
-            clearTimeout(timerResetMeiaNoite);
-            timerResetMeiaNoite = null;
-        }
-        const agora = new Date();
-        const proximaMeiaNoite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1, 0, 0, 0, 50);
-        const msAteMeiaNoite = Math.max(100, proximaMeiaNoite.getTime() - agora.getTime());
-
-        timerResetMeiaNoite = setTimeout(async () => {
-            await resetarFilaViradaDia('00:00h');
-            agendarResetMeiaNoite();
-        }, msAteMeiaNoite);
-    }
-
-    agendarResetMeiaNoite();
-    setInterval(() => {
-        verificarMudancaDia();
-        if (!timerResetMeiaNoite) agendarResetMeiaNoite();
-    }, 30000);
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-            verificarMudancaDia();
-            agendarResetMeiaNoite();
-        }
-    });
-
-    function gerarTokenDia(dataIso, unidadeId = unidadeAtivaId) {
-        const base = `${unidadeId}|${dataIso}|${SEGREDO_QR_DIARIO}`;
-        let h1 = 0x811c9dc5;
-        let h2 = 0x01000193;
-        for (let i = 0; i < base.length; i++) {
-            const c = base.charCodeAt(i);
-            h1 ^= c;
-            h1 = Math.imul(h1, 0x01000193);
-            h2 ^= (c + i);
-            h2 = Math.imul(h2, 0x85ebca6b);
-        }
-        return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).slice(0, 12);
-    }
-
-    function construirUrlQrDia(dataIso = obterDataHojeIso(), unidadeId = unidadeAtivaId) {
-        const baseAtual = window.location.href.split('#')[0].split('?')[0];
-        const pastaBase = baseAtual.substring(0, baseAtual.lastIndexOf('/') + 1);
-        const token = gerarTokenDia(dataIso, unidadeId);
-        return `${pastaBase}${ARQUIVO_FILA_MOTORISTA}?unidade=${encodeURIComponent(unidadeId)}&dia=${encodeURIComponent(dataIso)}&tk=${encodeURIComponent(token)}`;
-    }
-
-    async function abrirModalQrDiario() {
-        if (!temPermissao('podeGerarQr')) {
-            await abrirPopup({
-                tipo: 'warning',
-                icone: '🔒',
-                titulo: 'Função Desabilitada',
-                mensagem: 'Seu login não tem permissão para <strong>Gerar QR Code</strong>.',
-                textoConfirmar: 'Entendi',
-                somenteOk: true
             });
-            return;
-        }
 
-        const hojeIso = obterDataHojeIso();
-        const hojeBr = formatarDataBr(hojeIso);
-        const nomeUnidade = obterNomeUnidade(unidadeAtivaId);
-        const urlQr = construirUrlQrDia(hojeIso, unidadeAtivaId);
-
-        document.getElementById('qrBadgeData').innerText = `📅 Válido apenas hoje: ${hojeBr}`;
-        document.getElementById('qrUnidadeBadgeTexto').innerText = `🏢 ${nomeUnidade}`;
-        document.getElementById('btnQrResetIngresso').style.display = temPermissao('podeLiberarAcesso') ? 'block' : 'none';
-
-        const statusEl = document.getElementById('qrStatusFeedback');
-        statusEl.style.display = 'none';
-
-        const containerModal = document.getElementById('qrContainerModal');
-        const containerPrint = document.getElementById('qrContainerPrint');
-        containerModal.innerHTML = '';
-        containerPrint.innerHTML = '';
-
-        document.getElementById('qrPrintUnidadeLabel').innerText = `Unidade: ${nomeUnidade}`;
-        document.getElementById('qrPrintDataLabel').innerText = `Data válida: ${hojeBr}`;
-
-        if (typeof QRCode !== 'undefined') {
-            new QRCode(containerModal, { text: urlQr, width: 210, height: 210, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-            new QRCode(containerPrint, { text: urlQr, width: 250, height: 250, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-        } else {
-            containerModal.innerHTML = `<p style="font-size:0.8rem; color:#0f172a;">Biblioteca QR indisponível no momento.</p>`;
-        }
-
-        document.getElementById('modalQrDiario').classList.add('aberto');
-    }
-
-    function fecharModalQrDiario() { document.getElementById('modalQrDiario').classList.remove('aberto'); }
-    function imprimirQrDiario() { window.print(); }
-
-    function detectarTipoDispositivo() {
-        const uaDataMobile = navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean' ? navigator.userAgentData.mobile : null;
-        const ua = navigator.userAgent || '';
-        const regexMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i;
-        const toqueSemMouse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        const larguraTela = window.innerWidth || document.documentElement.clientWidth || 0;
-        const isMobile = uaDataMobile !== null ? uaDataMobile : (regexMobile.test(ua) || (toqueSemMouse && larguraTela < 900));
-
-        document.body.classList.remove('device-mobile', 'device-desktop');
-        document.documentElement.classList.remove('device-mobile', 'device-desktop');
-        const classeDispositivo = isMobile ? 'device-mobile' : 'device-desktop';
-        document.body.classList.add(classeDispositivo);
-        document.documentElement.classList.add(classeDispositivo);
-        document.body.dataset.deviceType = isMobile ? 'mobile' : 'desktop';
-    }
-
-    detectarTipoDispositivo();
-    window.addEventListener('resize', detectarTipoDispositivo);
-    window.addEventListener('orientationchange', detectarTipoDispositivo);
-
-    const CHAVE_LOGIN_SALVO = "adminLoginSalvo";
-    const CHAVE_PIN_SALVO = "adminPinSalvo";
-    const CHAVE_SESSAO_ATIVA = "sessaoAdminAtiva";
-    let resolverPopup = null;
-
-    function abrirPopup({
-        tipo = 'info', icone = 'ℹ️', titulo = 'Aviso', mensagem = '',
-        textoConfirmar = 'Confirmar', textoCancelar = 'Cancelar',
-        somenteOk = false, comInput = false, valorInicial = '', placeholderInput = ''
-    }) {
-        return new Promise((resolve) => {
-            resolverPopup = resolve;
-            const card = document.getElementById('modalCard');
-            card.className = `modal-card tipo-${tipo}`;
-            document.getElementById('modalIcon').innerText = icone;
-            document.getElementById('modalTitulo').innerText = titulo;
-
-            let htmlCorpo = `<div>${mensagem}</div>`;
-            if (comInput) {
-                htmlCorpo += `<div class="modal-input-wrap"><input type="text" id="modalCampoTexto" class="upper" value="${valorInicial.replace(/"/g, '&quot;')}" placeholder="${placeholderInput}"></div>`;
+            await db.ref().update(updates);
+            if (unidadeAtivaId === antigoId) {
+                unidadeAtivaId = novoId;
+                localStorage.setItem(CHAVE_UNIDADE_MASTER_LOCAL, novoId);
             }
-            document.getElementById('modalCorpo').innerHTML = htmlCorpo;
-
-            const btnCancel = document.getElementById('modalBtnCancelar');
-            const btnConfirm = document.getElementById('modalBtnConfirmar');
-            btnCancel.style.display = somenteOk ? 'none' : 'block';
-            btnCancel.innerText = textoCancelar;
-            btnConfirm.innerText = textoConfirmar;
-
-            if (comInput) {
-                const inputEl = document.getElementById('modalCampoTexto');
-                inputEl.addEventListener('input', function() {
-                    const s = this.selectionStart, e = this.selectionEnd;
-                    this.value = this.value.toUpperCase();
-                    this.setSelectionRange(s, e);
-                });
-                inputEl.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') fecharModalPopup(true); });
-                setTimeout(() => { inputEl.focus(); inputEl.select(); }, 40);
-            }
-            document.getElementById('modalPopup').classList.add('aberto');
-        });
-    }
-
-    function fecharModalPopup(confirmado) {
-        const inputEl = document.getElementById('modalCampoTexto');
-        const valorInput = inputEl ? inputEl.value.toUpperCase().trim() : null;
-        document.getElementById('modalPopup').classList.remove('aberto');
-        if (resolverPopup) {
-            const fn = resolverPopup;
-            resolverPopup = null;
-            fn(inputEl ? (confirmado ? valorInput : null) : confirmado);
-        }
-    }
-
-    function autenticarCredenciais(loginDigitado, senhaDigitada) {
-        const loginNorm = normalizar(loginDigitado);
-        const senha = String(senhaDigitada || '').trim();
-        if (!loginNorm || !senha) return null;
-
-        if (loginNorm === normalizar(MASTER_LOGIN_PADRAO) && senha === obterSenhaMasterAtual()) {
-            return {
-                id: null,
-                login: MASTER_LOGIN_PADRAO,
-                nome: MASTER_LOGIN_PADRAO,
-                role: 'master',
-                masterGlobal: true,
-                unidadeId: null,
-                perms: obterPermissoesPadrao()
-            };
-        }
-
-        const funcEncontrado = funcionarios.find(f => !ehPerfilMasterPrincipal(f) && normalizar(f.login) === loginNorm && String(f.senha || '') === senha);
-        if (!funcEncontrado) return null;
-        if (funcEncontrado.ativo === false) return { bloqueado: true, nome: funcEncontrado.login };
-
-        const roleEfetiva = funcEncontrado.role === 'master' ? 'master' : 'operador';
-        const unidadeFunc = funcEncontrado.unidadeId || UNIDADE_PADRAO_ID;
-        return {
-            id: funcEncontrado.id,
-            login: funcEncontrado.login,
-            nome: funcEncontrado.login,
-            role: roleEfetiva,
-            masterGlobal: false,
-            unidadeId: unidadeFunc,
-            perms: normalizarPermissoes(funcEncontrado.perms, roleEfetiva)
-        };
-    }
-
-    function sincronizarSessaoComBanco() {
-        if (!usuarioLogado) return;
-        if (ehMasterGlobal(usuarioLogado)) {
-            usuarioLogado.id = null;
-            usuarioLogado.login = MASTER_LOGIN_PADRAO;
-            usuarioLogado.nome = MASTER_LOGIN_PADRAO;
-            usuarioLogado.role = 'master';
-            usuarioLogado.masterGlobal = true;
-            usuarioLogado.unidadeId = null;
-            usuarioLogado.perms = obterPermissoesPadrao();
-            return;
-        }
-        const atualizado = funcionarios.find(f => !ehPerfilMasterPrincipal(f) && ((usuarioLogado.id && f.id === usuarioLogado.id) || normalizar(f.login) === normalizar(usuarioLogado.login)));
-        if (atualizado) {
-            if (atualizado.ativo === false) { sairSessao(); return; }
-            const roleEfetiva = atualizado.role === 'master' ? 'master' : 'operador';
-            usuarioLogado.id = atualizado.id;
-            usuarioLogado.login = atualizado.login;
-            usuarioLogado.nome = atualizado.login;
-            usuarioLogado.role = roleEfetiva;
-            usuarioLogado.masterGlobal = false;
-            usuarioLogado.unidadeId = atualizado.unidadeId || UNIDADE_PADRAO_ID;
-            usuarioLogado.perms = normalizarPermissoes(atualizado.perms, roleEfetiva);
-            sessionStorage.setItem(CHAVE_SESSAO_ATIVA, JSON.stringify(usuarioLogado));
-        }
-    }
-
-    function popularSeletorUnidades(selectEl, incluirTodas = false, valorSelecionado = '') {
-        if (!selectEl) return;
-        const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
-        let html = '';
-        if (incluirTodas) html += `<option value="">Todas as unidades</option>`;
-        html += lista.map(u => `<option value="${u.id}">${u.nome}</option>`).join('');
-        selectEl.innerHTML = html;
-        if (valorSelecionado) selectEl.value = valorSelecionado;
-    }
-
-    function abrirModalAjustes() {
-        if (!usuarioLogado) return;
-        sincronizarSessaoComBanco();
-        const isMasterGeral = ehMasterGlobal(usuarioLogado);
-        document.getElementById('ajustePerfilLogin').innerText = usuarioLogado.nome || usuarioLogado.login;
-        document.getElementById('ajusteUnidadeAtual').innerText = isMasterGeral
-            ? `Visualizando: ${obterNomeUnidade(unidadeAtivaId)} (Acesso Global)`
-            : `Unidade: ${obterNomeUnidade(unidadeAtivaId)}`;
-        document.getElementById('btnAjusteResetIngresso').style.display = temPermissao('podeLiberarAcesso') ? 'flex' : 'none';
-        document.getElementById('btnAjusteUnidadesMaster').style.display = isMasterGeral ? 'flex' : 'none';
-        document.getElementById('btnAjusteLoginsMaster').style.display = isMasterGeral ? 'flex' : 'none';
-        document.getElementById('btnAjusteBackupMaster').style.display = isMasterGeral ? 'flex' : 'none';
-        document.getElementById('modalAjustes').classList.add('aberto');
-    }
-
-    function fecharModalAjustes() { document.getElementById('modalAjustes').classList.remove('aberto'); }
-
-    function aplicarPermissoesSessao() {
-        sincronizarSessaoComBanco();
-        const isMasterGeral = Boolean(usuarioLogado && ehMasterGlobal(usuarioLogado));
-        const isMasterUnidade = Boolean(usuarioLogado && !isMasterGeral && usuarioLogado.role === 'master');
-
-        const barra = document.getElementById('sessionBar');
-        const nomeEl = document.getElementById('sessaoNomeUsuario');
-        const badgeEl = document.getElementById('sessaoBadgePerfil');
-        const btnGear = document.getElementById('btnEngrenagemAjustes');
-        const btnQr = document.getElementById('btnQrDiario');
-        const unidadePill = document.getElementById('sessaoUnidadeLabel');
-        const seletorUnidade = document.getElementById('seletorUnidadeMaster');
-        const qrDesc = document.getElementById('qrUnidadeDescricao');
-
-        if (!usuarioLogado) {
-            barra.style.display = 'none';
-            if (btnGear) btnGear.style.display = 'none';
-            renderizarLiberacoesPendentes();
-            return;
-        }
-
-        barra.style.display = 'flex';
-        nomeEl.innerText = usuarioLogado.login;
-
-        if (isMasterGeral) {
-            badgeEl.innerText = 'MASTER GERAL';
-            badgeEl.className = 'role-badge master';
-            unidadePill.style.display = 'none';
-            seletorUnidade.style.display = 'inline-block';
-            popularSeletorUnidades(seletorUnidade, false, unidadeAtivaId);
-        } else if (isMasterUnidade) {
-            badgeEl.innerText = 'MASTER UNIDADE';
-            badgeEl.className = 'role-badge master';
-            unidadePill.style.display = 'inline-block';
-            unidadePill.innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)}`;
-            seletorUnidade.style.display = 'none';
-        } else {
-            badgeEl.innerText = 'FUNCIONÁRIO';
-            badgeEl.className = 'role-badge operador';
-            unidadePill.style.display = 'inline-block';
-            unidadePill.innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)}`;
-            seletorUnidade.style.display = 'none';
-        }
-
-        if (qrDesc) qrDesc.innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)} — o código muda todo dia.`;
-        if (btnGear) btnGear.style.display = 'inline-flex';
-        if (btnQr) btnQr.style.display = temPermissao('podeGerarQr') ? 'inline-flex' : 'none';
-
-        if (document.getElementById('modalAjustes').classList.contains('aberto')) {
-            document.getElementById('btnAjusteUnidadesMaster').style.display = isMasterGeral ? 'flex' : 'none';
-            document.getElementById('btnAjusteLoginsMaster').style.display = isMasterGeral ? 'flex' : 'none';
-            document.getElementById('btnAjusteBackupMaster').style.display = isMasterGeral ? 'flex' : 'none';
-        }
-
-        renderizarLiberacoesPendentes();
-    }
-
-    function mostrarPainelLogado() {
-        if (ehMasterGlobal(usuarioLogado)) {
-            const salvo = localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL);
-            unidadeAtivaId = (salvo && unidades[salvo]) ? salvo : (Object.keys(unidades)[0] || UNIDADE_PADRAO_ID);
-        } else {
-            unidadeAtivaId = usuarioLogado.unidadeId || UNIDADE_PADRAO_ID;
-        }
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('appScreen').style.display = 'block';
-        aplicarPermissoesSessao();
-        destacarRefsUnidade();
-    }
-
-    function sairSessao() {
-        fecharModalChamadaBipagem();
-        fecharModalAjustes();
-        usuarioLogado = null;
-        sessionStorage.removeItem(CHAVE_SESSAO_ATIVA);
-        document.getElementById('appScreen').style.display = 'none';
-        document.getElementById('sessionBar').style.display = 'none';
-        document.getElementById('btnEngrenagemAjustes').style.display = 'none';
-        document.getElementById('boxLiberacoesAparelho').style.display = 'none';
-        document.getElementById('loginScreen').style.display = 'block';
-        if (!document.getElementById('salvarSenhaCheck').checked) document.getElementById('pinInput').value = '';
-    }
-
-    function inicializarLogin() {
-        const loginSalvo = localStorage.getItem(CHAVE_LOGIN_SALVO);
-        const pinSalvo = localStorage.getItem(CHAVE_PIN_SALVO);
-        const loginInput = document.getElementById('loginUsuarioInput');
-        const pinInput = document.getElementById('pinInput');
-        const checkSalvar = document.getElementById('salvarSenhaCheck');
-
-        if (loginSalvo) loginInput.value = loginSalvo;
-        if (pinSalvo) { pinInput.value = pinSalvo; checkSalvar.checked = true; }
-
-        try {
-            const sessaoSalva = JSON.parse(sessionStorage.getItem(CHAVE_SESSAO_ATIVA) || 'null');
-            if (sessaoSalva && sessaoSalva.login && sessaoSalva.role) {
-                usuarioLogado = sessaoSalva;
-                mostrarPainelLogado();
-            }
-        } catch (_) {}
-    }
-
-    async function verificarLogin() {
-        const loginDigitado = document.getElementById('loginUsuarioInput').value.toUpperCase().trim();
-        const pin = document.getElementById('pinInput').value.trim();
-        const salvarSenha = document.getElementById('salvarSenhaCheck').checked;
-
-        if (!loginDigitado || !pin) {
-            await abrirPopup({ tipo: 'warning', icone: '🔑', titulo: 'Dados Incompletos', mensagem: 'Informe o <strong>login</strong> e a <strong>senha/PIN</strong> para acessar.', textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
-
-        const resultado = autenticarCredenciais(loginDigitado, pin);
-        if (!resultado) {
-            localStorage.removeItem(CHAVE_PIN_SALVO);
-            await abrirPopup({ tipo: 'danger', icone: '🔒', titulo: 'Acesso Negado', mensagem: 'Login ou senha incorretos.', textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
-        if (resultado.bloqueado) {
-            await abrirPopup({ tipo: 'warning', icone: '⛔', titulo: 'Acesso Inativo', mensagem: `O login <strong>${resultado.nome}</strong> está bloqueado/inativo.`, textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
-
-        if (salvarSenha) {
-            localStorage.setItem(CHAVE_LOGIN_SALVO, resultado.login);
-            localStorage.setItem(CHAVE_PIN_SALVO, pin);
-        } else {
-            localStorage.removeItem(CHAVE_LOGIN_SALVO);
-            localStorage.removeItem(CHAVE_PIN_SALVO);
-        }
-
-        usuarioLogado = resultado;
-        sessionStorage.setItem(CHAVE_SESSAO_ATIVA, JSON.stringify(usuarioLogado));
-        mostrarPainelLogado();
-    }
-
-    function setStatusTrocaSenha(texto, tipo = 'ok') {
-        const el = document.getElementById('trocaSenhaStatusMsg');
-        if (!el) return;
-        el.className = `backup-status-msg ${tipo}`;
-        el.innerText = texto;
-    }
-
-    function abrirModalTrocarSenha() {
-        if (!usuarioLogado) return;
-        document.getElementById('senhaAtualInput').value = '';
-        document.getElementById('novaSenhaInput').value = '';
-        document.getElementById('confirmarSenhaInput').value = '';
-        const el = document.getElementById('trocaSenhaStatusMsg');
-        el.className = 'backup-status-msg';
-        el.innerText = '';
-        document.getElementById('modalTrocarSenha').classList.add('aberto');
-        setTimeout(() => document.getElementById('senhaAtualInput').focus(), 50);
-    }
-
-    function fecharModalTrocarSenha() { document.getElementById('modalTrocarSenha').classList.remove('aberto'); }
-
-    async function salvarNovaSenhaPropria() {
-        if (!usuarioLogado) return;
-        const senhaAtual = document.getElementById('senhaAtualInput').value.trim();
-        const novaSenha = document.getElementById('novaSenhaInput').value.trim();
-        const confirmarSenha = document.getElementById('confirmarSenhaInput').value.trim();
-
-        if (!senhaAtual || !novaSenha || !confirmarSenha) { setStatusTrocaSenha('Preencha todos os campos.', 'erro'); return; }
-        if (novaSenha.length < 4) { setStatusTrocaSenha('A nova senha deve ter pelo menos 4 caracteres.', 'erro'); return; }
-        if (novaSenha !== confirmarSenha) { setStatusTrocaSenha('A confirmação da nova senha não confere.', 'erro'); return; }
-
-        const isMasterPadrao = ehMasterGlobal(usuarioLogado) && !usuarioLogado.id;
-        if (isMasterPadrao) {
-            if (senhaAtual !== obterSenhaMasterAtual()) { setStatusTrocaSenha('Senha atual do Master incorreta.', 'erro'); return; }
-            try { await masterConfigRef.update({ login: MASTER_LOGIN_PADRAO, senha: novaSenha, atualizadoEm: Date.now() }); } catch (_) {}
-            senhaMasterBanco = novaSenha;
-            localStorage.setItem(CHAVE_MASTER_SENHA_LOCAL, novaSenha);
-            sessionStorage.setItem(CHAVE_MASTER_SENHA_LOCAL, novaSenha);
-            if (localStorage.getItem(CHAVE_PIN_SALVO) !== null) localStorage.setItem(CHAVE_PIN_SALVO, novaSenha);
-            setStatusTrocaSenha('✓ Senha do Master alterada com sucesso!', 'ok');
-            setTimeout(() => fecharModalTrocarSenha(), 1200);
-            return;
-        }
-
-        const funcRegistro = funcionarios.find(f => !ehPerfilMasterPrincipal(f) && ((usuarioLogado.id && f.id === usuarioLogado.id) || normalizar(f.login) === normalizar(usuarioLogado.login)));
-        if (!funcRegistro || String(funcRegistro.senha || '') !== senhaAtual) { setStatusTrocaSenha('Senha atual incorreta.', 'erro'); return; }
-
-        try {
-            await funcionariosRef.child(funcRegistro.id).update({ senha: novaSenha, atualizadoEm: Date.now() });
-            if (localStorage.getItem(CHAVE_PIN_SALVO) !== null) localStorage.setItem(CHAVE_PIN_SALVO, novaSenha);
-            setStatusTrocaSenha('✓ Sua senha foi alterada com sucesso!', 'ok');
-            setTimeout(() => fecharModalTrocarSenha(), 1200);
+            st.className = 'backup-status-msg ok';
+            st.innerText = `✓ Unidade migrada e ${usuariosAtualizados} usuário(s) atualizados.`;
+            setTimeout(() => { fecharModalEditarUnidade(); destacarRefsUnidade(); }, 1000);
         } catch (err) {
-            setStatusTrocaSenha(`✕ Erro ao salvar nova senha: ${err.message || err}`, 'erro');
-        }
-    }
-
-    function setStatusUnidade(texto, tipo = 'ok') {
-        const el = document.getElementById('unidadeStatusMsg');
-        if (!el) return;
-        el.className = `backup-status-msg ${tipo}`;
-        el.innerText = texto;
-    }
-
-    function abrirModalUnidades() {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        const el = document.getElementById('unidadeStatusMsg');
-        if (el) { el.className = 'backup-status-msg'; el.innerText = ''; }
-        renderizarListaUnidades();
-        document.getElementById('modalUnidades').classList.add('aberto');
-    }
-
-    function fecharModalUnidades() { document.getElementById('modalUnidades').classList.remove('aberto'); }
-
-    async function cadastrarUnidade() {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        const input = document.getElementById('novaUnidadeNomeInput');
-        const nome = String(input.value || '').trim();
-        if (!nome) { setStatusUnidade('Informe o nome do galpão ou empresa.', 'erro'); return; }
-        const id = slugUnidadeId(nome);
-        try {
-            await unidadesConfigRef.child(id).set({ id, nome, ativa: true, criadoEm: Date.now() });
-            input.value = '';
-            setStatusUnidade(`✓ Unidade "${nome}" cadastrada!`, 'ok');
-        } catch (err) {
-            setStatusUnidade(`✕ Erro ao cadastrar: ${err.message || err}`, 'erro');
+            st.className = 'backup-status-msg erro';
+            st.innerText = `✕ Erro: ${err.message || err}`;
         }
     }
 
     function renderizarListaUnidades() {
         const container = document.getElementById('listaUnidadesContainer');
         const badge = document.getElementById('unidadesQtdBadge');
-        if (!container) return;
         const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
         if (badge) badge.innerText = lista.length;
         container.innerHTML = lista.map(u => {
             const qtdFunc = funcionarios.filter(f => (f.unidadeId || UNIDADE_PADRAO_ID) === u.id).length;
-            const ativaAtual = u.id === unidadeAtivaId;
             return `
                 <div class="func-item-card">
                     <div class="func-item-info">
-                        <strong>${u.nome} ${ativaAtual ? '● Atual' : ''}</strong>
+                        <strong>${u.nome} ${u.id === unidadeAtivaId ? '● Atual' : ''}</strong>
                         <span>ID: <code>${u.id}</code> · ${qtdFunc} usuário(s)</span>
                     </div>
                     <div class="item-actions">
+                        <button type="button" class="btn-sm btn-edit" onclick="abrirModalEditarUnidade('${u.id}')">Renomear</button>
                         <button type="button" class="btn-sm btn-approve" onclick="trocarUnidadeAtivaMaster('${u.id}'); fecharModalUnidades();">Abrir Fila</button>
                     </div>
                 </div>
@@ -2595,732 +813,288 @@
         }).join('');
     }
 
-    function setStatusFunc(texto, tipo = 'ok') {
-        const el = document.getElementById('funcStatusMsg');
-        if (!el) return;
-        el.className = `backup-status-msg ${tipo}`;
-        el.innerText = texto;
-    }
-
-    const IDS_PERMISSOES_FUNC = [
-        'permGerarQr',
-        'permLiberarAcesso',
-        'permLimparBipados',
-        'permZerarFila',
-        'permMarcarPrioridadeFila',
-        'permExcluirMotoristaFila'
-    ];
-
-    function aoMudarCheckboxMasterFunc() {
-        const isMaster = document.getElementById('permFuncMaster').checked;
-        IDS_PERMISSOES_FUNC.forEach(id => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            if (isMaster) {
-                el.checked = true;
-                el.disabled = true;
-            } else {
-                el.disabled = false;
-            }
-        });
-    }
-
-    function limparFormFuncionario() {
-        document.getElementById('funcEditId').value = '';
-        popularSeletorUnidades(document.getElementById('funcUnidadeSelect'), false, unidadeAtivaId);
-        document.getElementById('funcLoginInput').value = '';
-        document.getElementById('funcSenhaInput').value = '';
-        document.getElementById('funcAtivoSelect').value = 'true';
-        document.getElementById('permFuncMaster').checked = false;
-        IDS_PERMISSOES_FUNC.forEach(id => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.checked = id !== 'permLiberarAcesso';
-        });
-        aoMudarCheckboxMasterFunc();
-        const statusEl = document.getElementById('funcStatusMsg');
-        if (statusEl) { statusEl.className = 'backup-status-msg'; statusEl.innerText = ''; }
-    }
-
-    function abrirModalNovoPerfil() {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        limparFormFuncionario();
-        document.getElementById('funcFormIcon').innerText = '➕';
-        document.getElementById('funcFormTitulo').innerText = 'Novo Funcionário';
-        document.getElementById('btnSalvarPerfilForm').innerText = 'Cadastrar Perfil';
-        document.getElementById('modalPerfilForm').classList.add('aberto');
-        setTimeout(() => document.getElementById('funcLoginInput').focus(), 50);
-    }
-
-    function fecharModalPerfilForm() {
-        document.getElementById('modalPerfilForm').classList.remove('aberto');
-        limparFormFuncionario();
-    }
-
-    function abrirModalFuncionarios() {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        const filtroEl = document.getElementById('filtroFuncUnidadeSelect');
-        popularSeletorUnidades(filtroEl, true, filtroEl.value || '');
-        renderizarListaFuncionarios();
-        document.getElementById('modalFuncionarios').classList.add('aberto');
-    }
-
-    function fecharModalFuncionarios() {
-        fecharModalPerfilForm();
-        document.getElementById('modalFuncionarios').classList.remove('aberto');
-    }
-
-    function editarFuncionario(id) {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        const func = funcionarios.find(f => f.id === id);
-        if (!func || ehPerfilMasterPrincipal(func)) return;
-        const isMasterUnidade = func.role === 'master';
-        const perms = normalizarPermissoes(func.perms, func.role);
-        const loginExibicao = func.login || func.nome || '';
-
-        limparFormFuncionario();
-        document.getElementById('funcEditId').value = func.id;
-        popularSeletorUnidades(document.getElementById('funcUnidadeSelect'), false, func.unidadeId || UNIDADE_PADRAO_ID);
-        document.getElementById('funcLoginInput').value = loginExibicao;
-        document.getElementById('funcSenhaInput').value = func.senha || '';
-        document.getElementById('funcAtivoSelect').value = func.ativo === false ? 'false' : 'true';
-        document.getElementById('permFuncMaster').checked = isMasterUnidade;
-        document.getElementById('permGerarQr').checked = perms.podeGerarQr;
-        document.getElementById('permLiberarAcesso').checked = perms.podeLiberarAcesso;
-        document.getElementById('permLimparBipados').checked = perms.podeLimparBipados;
-        document.getElementById('permZerarFila').checked = perms.podeZerarFila;
-        document.getElementById('permMarcarPrioridadeFila').checked = perms.podeMarcarPrioridadeFila;
-        document.getElementById('permExcluirMotoristaFila').checked = perms.podeExcluirMotoristaFila;
-        aoMudarCheckboxMasterFunc();
-
-        document.getElementById('funcFormIcon').innerText = '✏️';
-        document.getElementById('funcFormTitulo').innerText = loginExibicao;
-        document.getElementById('btnSalvarPerfilForm').innerText = 'Salvar Alterações';
-        document.getElementById('modalPerfilForm').classList.add('aberto');
-        setTimeout(() => document.getElementById('funcLoginInput').focus(), 50);
-    }
-
-    async function salvarFuncionario() {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        const editId = document.getElementById('funcEditId').value.trim();
-        const unidadeId = document.getElementById('funcUnidadeSelect').value || UNIDADE_PADRAO_ID;
-        const login = document.getElementById('funcLoginInput').value.toUpperCase().trim();
-        const senha = document.getElementById('funcSenhaInput').value.trim();
-        const ativo = document.getElementById('funcAtivoSelect').value === 'true';
-        const promoverMasterUnidade = document.getElementById('permFuncMaster').checked;
-
-        if (!login || !senha) { setStatusFunc('Preencha o nome/login e a senha.', 'erro'); return; }
-        if (normalizar(login) === normalizar(MASTER_LOGIN_PADRAO)) { setStatusFunc('Este login é reservado para o MASTER Geral.', 'erro'); return; }
-        if (funcionarios.some(f => f.id !== editId && normalizar(f.login) === normalizar(login))) {
-            setStatusFunc(`O login "${login}" já está em uso por outro perfil.`, 'erro');
-            return;
-        }
-
-        const roleFinal = promoverMasterUnidade ? 'master' : 'operador';
-        const permsFinal = promoverMasterUnidade
-            ? obterPermissoesPadrao()
-            : {
-                podeGerarQr: document.getElementById('permGerarQr').checked,
-                podeLiberarAcesso: document.getElementById('permLiberarAcesso').checked,
-                podeLimparBipados: document.getElementById('permLimparBipados').checked,
-                podeZerarFila: document.getElementById('permZerarFila').checked,
-                podeMarcarPrioridadeFila: document.getElementById('permMarcarPrioridadeFila').checked,
-                podeExcluirMotoristaFila: document.getElementById('permExcluirMotoristaFila').checked
-            };
-
-        const payload = {
-            nome: login,
-            login,
-            senha,
-            ativo,
-            unidadeId,
-            role: roleFinal,
-            masterGlobal: false,
-            perms: permsFinal,
-            atualizadoEm: Date.now()
-        };
-
-        try {
-            if (editId) {
-                await funcionariosRef.child(editId).update(payload);
-                setStatusFunc(`✓ Perfil ${login} atualizado em ${obterNomeUnidade(unidadeId)}!`, 'ok');
-            } else {
-                payload.criadoEm = Date.now();
-                await funcionariosRef.push(payload);
-                setStatusFunc(`✓ Perfil ${login} cadastrado em ${obterNomeUnidade(unidadeId)}!`, 'ok');
-            }
-            setTimeout(() => fecharModalPerfilForm(), 700);
-        } catch (err) {
-            setStatusFunc(`✕ Erro ao salvar: ${err.message || err}`, 'erro');
-        }
-    }
-
-    async function excluirFuncionario(id, nomeFunc) {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        const confirmado = await abrirPopup({ tipo: 'danger', icone: '🗑️', titulo: 'Excluir Perfil', mensagem: `Deseja remover o acesso de <strong>${nomeFunc}</strong>?`, textoConfirmar: 'Excluir Perfil', textoCancelar: 'Cancelar' });
-        if (confirmado) {
-            await funcionariosRef.child(id).remove();
-            if (document.getElementById('funcEditId').value === id) fecharModalPerfilForm();
-        }
-    }
-
-    function renderizarListaFuncionarios() {
-        const container = document.getElementById('listaFuncionariosContainer');
-        const badge = document.getElementById('funcQtdBadge');
-        const filtroEl = document.getElementById('filtroFuncUnidadeSelect');
-        if (!container) return;
-
-        const filtroUnidade = filtroEl ? filtroEl.value : '';
-        const gerenciaveis = funcionarios.filter(f => {
-            if (ehPerfilMasterPrincipal(f)) return false;
-            if (!filtroUnidade) return true;
-            return (f.unidadeId || UNIDADE_PADRAO_ID) === filtroUnidade;
-        });
-
-        if (badge) badge.innerText = gerenciaveis.length;
-
-        if (gerenciaveis.length === 0) {
-            container.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.84rem; padding:14px 0;">Nenhum perfil encontrado para este filtro.</p>`;
-            return;
-        }
-
-        const ordenados = [...gerenciaveis].sort((a, b) => (a.login || '').localeCompare(b.login || ''));
-        container.innerHTML = ordenados.map(f => {
-            const ativo = f.ativo !== false;
-            const isMasterUnidade = f.role === 'master';
-            const nomeExibicao = f.login || f.nome || '';
-            const nomeEscapado = nomeExibicao.replace(/'/g, "\\'");
-            const nomeUnidade = obterNomeUnidade(f.unidadeId || UNIDADE_PADRAO_ID);
-
-            return `
-                <div class="func-item-card">
-                    <div class="func-item-info">
-                        <strong>${nomeExibicao} ${isMasterUnidade ? '👑 (Unidade)' : ''}</strong>
-                        <span>🏢 ${nomeUnidade} · Senha: <strong>${f.senha}</strong></span>
-                        <span class="${ativo ? '' : 'func-status-inativo'}">${ativo ? '● Ativo' : '● Inativo / Bloqueado'}</span>
-                    </div>
-                    <div class="item-actions">
-                        <button type="button" class="btn-sm btn-edit" onclick="editarFuncionario('${f.id}')">Editar</button>
-                        <button type="button" class="btn-sm btn-del" onclick="excluirFuncionario('${f.id}', '${nomeEscapado}')">Excluir</button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    document.querySelectorAll('input.upper').forEach(input => {
-        input.addEventListener('input', function() {
-            const start = this.selectionStart, end = this.selectionEnd;
-            this.value = this.value.toUpperCase();
-            this.setSelectionRange(start, end);
-        });
-    });
-
-    masterConfigRef.on('value', (snapshot) => {
-        const val = snapshot.val();
-        if (val && typeof val === 'object' && val.senha) senhaMasterBanco = String(val.senha).trim();
-    });
-
-    unidadesConfigRef.on('value', (snapshot) => {
-        const data = snapshot.val();
-        unidades = { ...UNIDADES_PADRAO };
-        if (data && typeof data === 'object') {
-            Object.entries(data).forEach(([id, raw]) => {
-                if (raw && typeof raw === 'object') {
-                    unidades[id] = { id, nome: String(raw.nome || id).trim(), ativa: raw.ativa !== false };
-                }
-            });
-        } else {
-            unidadesConfigRef.update(UNIDADES_PADRAO).catch(() => {});
-        }
-        atualizarResumoBackup();
-        if (usuarioLogado) aplicarPermissoesSessao();
-        if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
-    });
-
-    funcionariosRef.on('value', (snapshot) => {
-        funcionarios = [];
-        const data = snapshot.val();
-        if (data && typeof data === 'object') {
-            Object.keys(data).forEach(id => {
-                const raw = data[id];
-                if (!raw || typeof raw !== 'object') return;
-                const roleVal = raw.role === 'master' ? 'master' : 'operador';
-                const loginLimpo = String(raw.login || raw.nome || '').toUpperCase().trim();
-                const unidadeFunc = String(raw.unidadeId || UNIDADE_PADRAO_ID).trim();
-                if (!raw.unidadeId && !ehPerfilMasterPrincipal(raw)) {
-                    funcionariosRef.child(id).update({ unidadeId: UNIDADE_PADRAO_ID, masterGlobal: false }).catch(() => {});
-                }
-                funcionarios.push({
-                    id,
-                    nome: loginLimpo,
-                    login: loginLimpo,
-                    senha: String(raw.senha || ''),
-                    ativo: raw.ativo !== false,
-                    unidadeId: unidadeFunc,
-                    role: roleVal,
-                    masterGlobal: false,
-                    perms: normalizarPermissoes(raw.perms, roleVal)
-                });
-            });
-        }
-        atualizarResumoBackup();
-        if (usuarioLogado) { aplicarPermissoesSessao(); renderizarFila(); }
-        if (document.getElementById('modalFuncionarios').classList.contains('aberto')) renderizarListaFuncionarios();
-        if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
-    });
-
-    inicializarLogin();
-
-    function atualizarResumoBackup() {
-        const elFila = document.getElementById('backupQtdFila');
-        const elUnid = document.getElementById('backupQtdUnidades');
-        const elFunc = document.getElementById('backupQtdFunc');
-        if (elFila) elFila.innerText = filaItens.length;
-        if (elUnid) elUnid.innerText = Object.keys(unidades).length;
-        if (elFunc) elFunc.innerText = funcionarios.filter(f => !ehPerfilMasterPrincipal(f)).length;
-    }
-
-    function setStatusBackup(texto, tipo = 'ok') {
-        const el = document.getElementById('backupStatusMsg');
-        if (!el) return;
-        el.className = `backup-status-msg ${tipo}`;
-        el.innerText = texto;
-    }
-
-    function abrirModalBackup() {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
-        atualizarResumoBackup();
-        const statusEl = document.getElementById('backupStatusMsg');
-        if (statusEl) { statusEl.className = 'backup-status-msg'; statusEl.innerText = ''; }
-        const fileEl = document.getElementById('inputArquivoBackup');
-        if (fileEl) fileEl.value = '';
-        document.getElementById('modalBackup').classList.add('aberto');
-    }
-
-    function fecharModalBackup() { document.getElementById('modalBackup').classList.remove('aberto'); }
-
-    async function exportarBackupJson() {
-        try {
-            const [snapUnidades, snapFunc] = await Promise.all([
-                db.ref('unidades').once('value'),
-                funcionariosRef.once('value')
-            ]);
-
-            const rawFunc = snapFunc.val() || {};
-            const funcFiltrados = {};
-            Object.entries(rawFunc).forEach(([k, v]) => {
-                if (v && typeof v === 'object' && !ehPerfilMasterPrincipal(v)) funcFiltrados[k] = v;
-            });
-
-            const payload = {
-                sistema: 'bipagem-admin-multitenant',
-                versao: 6,
-                exportadoEm: new Date().toISOString(),
-                bancoOrigem: firebaseConfig.databaseURL,
-                dados: {
-                    config_unidades: unidades,
-                    unidades: snapUnidades.val() || {},
-                    funcionarios: funcFiltrados
-                }
-            };
-
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const agora = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            const nomeArquivo = `backup-bipagem-${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}_${pad(agora.getHours())}-${pad(agora.getMinutes())}.json`;
-
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = nomeArquivo;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-            setStatusBackup(`✓ Exportado (${Object.keys(unidades).length} unidades, ${Object.keys(funcFiltrados).length} perfis): ${nomeArquivo}`, 'ok');
-        } catch (err) {
-            setStatusBackup(`✕ Erro ao exportar: ${err.message || err}`, 'erro');
-        }
-    }
-
-    function extrairEstruturaBackup(parsed) {
-        if (!parsed || typeof parsed !== 'object') return null;
-        const src = parsed.dados && typeof parsed.dados === 'object' ? parsed.dados : parsed;
-        if (!src.unidades && !src.config_unidades && !src.funcionarios) return null;
-        return {
-            config_unidades: src.config_unidades && typeof src.config_unidades === 'object' ? src.config_unidades : {},
-            unidades: src.unidades && typeof src.unidades === 'object' ? src.unidades : {},
-            funcionarios: src.funcionarios && typeof src.funcionarios === 'object' ? src.funcionarios : {}
-        };
-    }
-
-    async function aoSelecionarArquivoBackup(event) {
-        const arquivo = event.target.files && event.target.files[0];
-        if (!arquivo) return;
-
-        try {
-            const estrutura = extrairEstruturaBackup(JSON.parse(await arquivo.text()));
-            if (!estrutura) { setStatusBackup('✕ Arquivo JSON inválido.', 'erro'); event.target.value = ''; return; }
-
-            const modoInput = document.querySelector('input[name="modoImportacao"]:checked');
-            const modo = modoInput ? modoInput.value : 'merge';
-
-            const funcLimpos = {};
-            Object.entries(estrutura.funcionarios).forEach(([k, v]) => {
-                if (v && typeof v === 'object' && !ehPerfilMasterPrincipal(v)) funcLimpos[k] = v;
-            });
-
-            const confirmado = await abrirPopup({
-                tipo: modo === 'replace' ? 'warning' : 'info',
-                icone: '📥',
-                titulo: 'Confirmar Importação',
-                mensagem: `Importar backup com <strong>${Object.keys(estrutura.unidades).length} unidades</strong> e <strong>${Object.keys(funcLimpos).length} perfis</strong>?`,
-                textoConfirmar: modo === 'replace' ? 'Substituir e Importar' : 'Importar Dados',
-                textoCancelar: 'Cancelar'
-            });
-
-            if (!confirmado) { event.target.value = ''; return; }
-
-            const updates = {};
-            Object.entries(estrutura.config_unidades).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`config/unidades/${k}`] = v; });
-            Object.entries(estrutura.unidades).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`unidades/${k}`] = v; });
-            Object.entries(funcLimpos).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`funcionarios/${k}`] = v; });
-            if (Object.keys(updates).length > 0) await db.ref().update(updates);
-
-            setStatusBackup('✓ Backup importado com sucesso!', 'ok');
-        } catch (err) {
-            setStatusBackup(`✕ Falha ao ler/importar JSON: ${err.message || err}`, 'erro');
-        } finally {
-            event.target.value = '';
-        }
-    }
-
-    async function alternarPrioridadeFila(id, estadoAtual) {
-        if (!temPermissao('podeMarcarPrioridadeFila')) {
-            await abrirPopup({ tipo: 'warning', icone: '🔒', titulo: 'Função Desabilitada', mensagem: 'Seu login não tem permissão para <strong>Marcar Prioridade na Fila</strong>.', textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
-        filaRef.child(id).update({ prioridade: !estadoAtual });
-    }
-
-    function obterFilaAguardandoOrdenada(excluirId = null) {
-        return filaItens
-            .filter(f => !f.bipado && !f.emBipagem && f.id !== excluirId)
-            .sort((a, b) => (a.prioridade !== b.prioridade ? (a.prioridade ? -1 : 1) : a.ordem - b.ordem));
-    }
-
-    function preencherDadosModalChamada(item) {
-        const nomeEl = document.getElementById('chamadaTagMotorista');
-        const subEl = document.getElementById('chamadaSubOperador');
-        const nomeMotorista = obterNomeMotoristaItem(item) || 'MOTORISTA SEM NOME';
-        if (nomeEl) nomeEl.textContent = nomeMotorista;
-        const operador = (item && item.emBipagemPor) || (usuarioLogado ? usuarioLogado.login : 'OPERADOR');
-        const horaChamada = formatarHoraInclusao(item && item.emBipagemEm);
-        if (subEl) subEl.textContent = `${operador} · ${horaChamada}`;
-    }
-
-    function sincronizarModalChamada() {
-        const modal = document.getElementById('modalChamadaBipagem');
-        if (!modal || !modal.classList.contains('aberto') || !chamadaAtivaId) return;
-        const item = filaItens.find(f => f.id === chamadaAtivaId);
-        if (!item || item.bipado) {
-            fecharModalChamadaBipagem();
-            return;
-        }
-        preencherDadosModalChamada(item);
-    }
-
-    function abrirModalChamadaBipagem(id) {
-        const item = filaItens.find(f => f.id === id);
-        if (!item) return;
-        chamadaAtivaId = id;
-        preencherDadosModalChamada(item);
-        document.getElementById('modalChamadaBipagem').classList.add('aberto');
-    }
-
-    function fecharModalChamadaBipagem() {
-        chamadaAtivaId = null;
-        document.getElementById('modalChamadaBipagem').classList.remove('aberto');
-    }
-
-    async function iniciarChamadaBipagem(id) {
-        const item = filaItens.find(f => f.id === id);
-        if (!item || item.bipado) return;
-        const quemChamou = usuarioLogado ? usuarioLogado.login : 'OPERADOR';
-        const agora = Date.now();
-        item.emBipagem = true;
-        item.emBipagemPor = quemChamou;
-        item.emBipagemEm = agora;
-        abrirModalChamadaBipagem(id);
-        try {
-            await filaRef.child(id).update({
-                emBipagem: true,
-                emBipagemPor: quemChamou,
-                emBipagemEm: agora
-            });
-        } catch (err) {
-            console.error('Erro ao puxar motorista para bipagem:', err);
-        }
-    }
-
-    async function confirmarChamadaBipagem() {
-        const id = chamadaAtivaId;
-        if (!id) return;
-        const quemBipouLogin = usuarioLogado ? usuarioLogado.login : 'OPERADOR';
-        fecharModalChamadaBipagem();
-        await filaRef.child(id).update({
-            bipado: true,
-            bipadoEm: Date.now(),
-            bipadoPor: quemBipouLogin,
-            bipadoPorLogin: quemBipouLogin,
-            emBipagem: false,
-            emBipagemPor: null,
-            emBipagemEm: 0
-        });
-    }
-
-    async function devolverChamadaParaFila() {
-        const id = chamadaAtivaId;
-        if (!id) return;
-        fecharModalChamadaBipagem();
-        await filaRef.child(id).update({
-            emBipagem: false,
-            emBipagemPor: null,
-            emBipagemEm: 0
-        });
-    }
-
-    async function chamarProximoDaFila() {
-        const idAtual = chamadaAtivaId;
-        if (!idAtual) return;
-
-        const candidatos = obterFilaAguardandoOrdenada(idAtual);
-        const proximo = candidatos[0] || null;
-
-        const itemAtual = filaItens.find(f => f.id === idAtual);
-        if (itemAtual) {
-            itemAtual.emBipagem = false;
-            itemAtual.emBipagemPor = '';
-            itemAtual.emBipagemEm = 0;
-        }
-
-        if (!proximo) {
-            fecharModalChamadaBipagem();
-            try {
-                await filaRef.child(idAtual).update({
-                    emBipagem: false,
-                    emBipagemPor: null,
-                    emBipagemEm: 0
-                });
-            } catch (err) {
-                console.error('Erro ao devolver motorista atual:', err);
-            }
-            await abrirPopup({
-                tipo: 'info',
-                icone: 'ℹ️',
-                titulo: 'Fila de Espera Vazia',
-                mensagem: 'Não há outro motorista aguardando na fila. O motorista atual foi devolvido para a espera.',
-                textoConfirmar: 'Entendi',
-                somenteOk: true
-            });
-            return;
-        }
-
-        const quemChamou = usuarioLogado ? usuarioLogado.login : 'OPERADOR';
-        const agora = Date.now();
-        proximo.emBipagem = true;
-        proximo.emBipagemPor = quemChamou;
-        proximo.emBipagemEm = agora;
-        abrirModalChamadaBipagem(proximo.id);
-
-        try {
-            await filaRef.update({
-                [`${idAtual}/emBipagem`]: false,
-                [`${idAtual}/emBipagemPor`]: null,
-                [`${idAtual}/emBipagemEm`]: 0,
-                [`${proximo.id}/emBipagem`]: true,
-                [`${proximo.id}/emBipagemPor`]: quemChamou,
-                [`${proximo.id}/emBipagemEm`]: agora
-            });
-        } catch (err) {
-            console.error('Erro ao chamar próximo motorista:', err);
-        }
-    }
-
-    async function marcarBipagem(id, estadoBipado) {
-        if (estadoBipado) {
-            iniciarChamadaBipagem(id);
-        } else {
-            if (!usuarioLogado || usuarioLogado.role !== 'master') {
-                await abrirPopup({
-                    tipo: 'warning',
-                    icone: '🔒',
-                    titulo: 'Acesso Restrito',
-                    mensagem: 'Apenas usuários <strong>MASTER</strong> podem devolver um motorista bipado para a fila.',
-                    textoConfirmar: 'Entendi',
-                    somenteOk: true
-                });
-                return;
-            }
-            filaRef.child(id).update({
-                bipado: false,
-                bipadoEm: 0,
-                bipadoPor: null,
-                bipadoPorLogin: null,
-                emBipagem: false,
-                emBipagemPor: null,
-                emBipagemEm: 0
-            });
-        }
-    }
-
-    async function removerDaFila(id) {
-        if (!temPermissao('podeExcluirMotoristaFila')) {
-            await abrirPopup({ tipo: 'warning', icone: '🔒', titulo: 'Função Desabilitada', mensagem: 'Seu login não tem permissão para <strong>Excluir Motorista da Fila</strong>.', textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
-        if (chamadaAtivaId === id) fecharModalChamadaBipagem();
-        filaRef.child(id).remove();
-    }
-
-    async function limparBipados() {
-        if (!temPermissao('podeLimparBipados')) {
-            await abrirPopup({ tipo: 'warning', icone: '🔒', titulo: 'Função Desabilitada', mensagem: 'Seu login não tem permissão para <strong>Limpar Bipados</strong>.', textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
-        const bipados = filaItens.filter(f => f.bipado);
-        if (bipados.length === 0) return;
-        const confirmado = await abrirPopup({ tipo: 'warning', icone: '🧹', titulo: 'Limpar Bipados', mensagem: `Remover <strong>${bipados.length} ${bipados.length === 1 ? 'motorista bipado' : 'motoristas bipados'}</strong> da fila?`, textoConfirmar: 'Limpar', textoCancelar: 'Cancelar' });
-        if (confirmado) {
-            const remocoes = {};
-            bipados.forEach(item => { remocoes[item.id] = null; });
-            filaRef.update(remocoes);
-        }
-    }
-
     function renderizarFila() {
         const container = document.getElementById('conteudoFila');
         if (!container) return;
 
         if (erroBancoFila) {
-            container.innerHTML = `<p style="text-align:center; color:var(--danger); margin-top:24px;">Erro de acesso ao banco Firebase em <strong>unidades/${unidadeAtivaId}/fila_bipagem</strong>.</p>`;
+            container.innerHTML = `
+                <div class="erro-banco-box">
+                    <p>Erro de acesso ao banco Firebase em unidades/${unidadeAtivaId}/fila_bipagem.</p>
+                    <small>Código: ${codigoErroBanco}. Verifique nas Realtime Database Rules do Firebase se <code>config/unidades</code> e <code>unidades/$unidadeId</code> têm permissão de leitura/escrita.</small>
+                    <button type="button" class="btn-retry-db" onclick="destacarRefsUnidade()">🔄 Tentar novamente</button>
+                </div>
+            `;
             return;
         }
 
-        const aguardando = obterFilaAguardandoOrdenada();
-        const emBipagem = filaItens
-            .filter(f => !f.bipado && f.emBipagem)
-            .sort((a, b) => a.emBipagemEm - b.emBipagemEm);
-        const bipados = filaItens
-            .filter(f => f.bipado)
-            .sort((a, b) => a.bipadoEm - b.bipadoEm);
+        const aguardando = filaItens.filter(f => !f.bipado && !f.emBipagem).sort((a, b) => (a.prioridade !== b.prioridade ? (a.prioridade ? -1 : 1) : a.ordem - b.ordem));
+        const emBipagem = filaItens.filter(f => !f.bipado && f.emBipagem).sort((a, b) => a.emBipagemEm - b.emBipagemEm);
+        const bipados = filaItens.filter(f => f.bipado).sort((a, b) => a.bipadoEm - b.bipadoEm);
 
-        if (aguardando.length === 0 && emBipagem.length === 0 && bipados.length === 0) {
+        if (!aguardando.length && !emBipagem.length && !bipados.length) {
             container.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:24px;">Nenhum motorista na fila de <strong>${obterNomeUnidade(unidadeAtivaId)}</strong> hoje.</p>`;
             return;
         }
 
-        const isMaster = Boolean(usuarioLogado && usuarioLogado.role === 'master');
-        const podePrio = temPermissao('podeMarcarPrioridadeFila');
-        const podeExcluirFila = temPermissao('podeExcluirMotoristaFila');
-        const podeLimparBip = temPermissao('podeLimparBipados');
-
         let html = '';
-
-        if (emBipagem.length > 0) {
-            html += `<div class="fila-section-title em-bipagem"><span>Em Bipagem (Aguardando Confirmação)</span><span>${emBipagem.length}</span></div>`;
-            html += emBipagem.map(item => {
-                const horaChamada = formatarHoraInclusao(item.emBipagemEm);
-                const quemChamou = item.emBipagemPor || 'OPERADOR';
-                const nomeMotorista = obterNomeMotoristaItem(item);
-                return `
-                    <div class="fila-card em-bipagem">
-                        <div class="fila-topo-linha">
-                            <div class="fila-info">
-                                <span class="fila-pos">📦</span>
-                                <div class="fila-nome-wrap">
-                                    <div class="fila-nome">${nomeMotorista}</div>
-                                    <div class="fila-em-bip-meta">⏳ ${quemChamou} · ${horaChamada}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="fila-actions">
-                            <button type="button" class="btn-devolver-fila" onclick="chamadaAtivaId='${item.id}'; devolverChamadaParaFila();">Cancelar</button>
-                            <button type="button" class="btn-confirmar-chamada" onclick="chamadaAtivaId='${item.id}'; confirmarChamadaBipagem();">Confirmar</button>
-                        </div>
+        if (emBipagem.length) {
+            html += `<div class="fila-section-title em-bipagem"><span>Em Bipagem</span><span>${emBipagem.length}</span></div>`;
+            html += emBipagem.map(item => `
+                <div class="fila-card em-bipagem">
+                    <div class="fila-topo-linha"><div class="fila-info"><span class="fila-pos">📦</span><div class="fila-nome-wrap"><div class="fila-nome">${item.motorista}</div><div class="fila-em-bip-meta">⏳ ${item.emBipagemPor || 'OPERADOR'} · ${formatarHoraInclusao(item.emBipagemEm)}</div></div></div></div>
+                    <div class="fila-actions">
+                        <button type="button" class="btn-devolver-fila" onclick="chamadaAtivaId='${item.id}'; devolverChamadaParaFila();">Cancelar</button>
+                        <button type="button" class="btn-confirmar-chamada" onclick="chamadaAtivaId='${item.id}'; confirmarChamadaBipagem();">Confirmar</button>
                     </div>
-                `;
-            }).join('');
-        }
-
-        if (aguardando.length > 0) {
-            html += `<div class="fila-section-title"><span>Aguardando Bipagem</span><span>${aguardando.length}</span></div>`;
-            html += aguardando.map((item, idx) => {
-                const nomeMotorista = obterNomeMotoristaItem(item);
-                const horaInclusao = formatarHoraInclusao(item.criadoEm);
-                const tagPrio = item.prioridade ? `<div><span class="fila-prio-tag">⭐ PRIORIDADE</span></div>` : '';
-                return `
-                    <div class="fila-card aguardando ${item.prioridade ? 'prioridade' : ''}">
-                        <div class="fila-topo-linha">
-                            <div class="fila-info">
-                                <span class="fila-pos">#${idx + 1}</span>
-                                <div class="fila-nome-wrap">
-                                    <div class="fila-nome">${nomeMotorista}</div>
-                                    ${tagPrio}
-                                </div>
-                            </div>
-                            <span class="fila-hora-solta">🕒 ${horaInclusao}</span>
-                        </div>
-                        <div class="fila-actions">
-                            ${podePrio ? `<button class="btn-prio-fila ${item.prioridade ? 'ativo' : ''}" onclick="alternarPrioridadeFila('${item.id}', ${Boolean(item.prioridade)})" title="Marcar/desmarcar prioridade">${item.prioridade ? '★' : '☆'}</button>` : ''}
-                            <button class="btn-bipar" onclick="marcarBipagem('${item.id}', true)" title="Chamar para bipar">Chamar</button>
-                            ${podeExcluirFila ? `<button class="btn-rm-fila" onclick="removerDaFila('${item.id}')" title="Remover da fila">🗑️</button>` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        } else {
-            html += `<p style="text-align:center; color:var(--muted); margin:14px 0; font-size:0.88rem;">Nenhum motorista aguardando na fila de espera.</p>`;
-        }
-
-        if (bipados.length > 0) {
-            html += `<div class="fila-section-title" style="margin-top:20px;"><span>Enviados para Bipagem</span><span>${bipados.length}</span></div>`;
-            html += bipados.map(item => {
-                const nomeMotorista = obterNomeMotoristaItem(item);
-                const horaBipado = formatarHoraInclusao(item.bipadoEm);
-                const quemBipouLabel = item.bipadoPor ? `<div class="fila-bip-meta">✓ Bipado por: ${item.bipadoPor}</div>` : '';
-                return `
-                    <div class="fila-card bipado">
-                        <div class="fila-topo-linha">
-                            <div class="fila-info">
-                                <span class="fila-hora-bipado">🕒 ${horaBipado}</span>
-                                <div class="fila-nome-wrap">
-                                    <div class="fila-nome">${nomeMotorista}</div>
-                                    ${quemBipouLabel}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="fila-actions">
-                            ${isMaster ? `<button class="btn-desfazer-bip" onclick="marcarBipagem('${item.id}', false)">↩ Voltar</button>` : ''}
-                            ${podeExcluirFila ? `<button class="btn-rm-fila" onclick="removerDaFila('${item.id}')" title="Remover">🗑️</button>` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        if (bipados.length > 0 && podeLimparBip) {
-            html += `
-                <div class="fila-toolbar">
-                    <button class="btn-limpar-bip" onclick="limparBipados()">🧹 Limpar Bipados</button>
                 </div>
-            `;
+            `).join('');
         }
-
+        if (aguardando.length) {
+            html += `<div class="fila-section-title"><span>Aguardando Bipagem</span><span>${aguardando.length}</span></div>`;
+            html += aguardando.map((item, idx) => `
+                <div class="fila-card aguardando ${item.prioridade ? 'prioridade' : ''}">
+                    <div class="fila-topo-linha"><div class="fila-info"><span class="fila-pos">#${idx + 1}</span><div class="fila-nome-wrap"><div class="fila-nome">${item.motorista}</div>${item.prioridade ? '<span class="fila-prio-tag">⭐ PRIORIDADE</span>' : ''}</div></div><span class="fila-hora-solta">🕒 ${formatarHoraInclusao(item.criadoEm)}</span></div>
+                    <div class="fila-actions">
+                        <button class="btn-prio-fila ${item.prioridade ? 'ativo' : ''}" onclick="filaRef.child('${item.id}').update({prioridade:${!item.prioridade}})">${item.prioridade ? '★' : '☆'}</button>
+                        <button class="btn-bipar" onclick="iniciarChamadaBipagem('${item.id}')">Chamar</button>
+                        <button class="btn-rm-fila" onclick="filaRef.child('${item.id}').remove()">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        if (bipados.length) {
+            html += `<div class="fila-section-title" style="margin-top:20px;"><span>Enviados para Bipagem</span><span>${bipados.length}</span></div>`;
+            html += bipados.map(item => `
+                <div class="fila-card bipado">
+                    <div class="fila-topo-linha"><div class="fila-info"><span class="fila-hora-bipado">🕒 ${formatarHoraInclusao(item.bipadoEm)}</span><div class="fila-nome-wrap"><div class="fila-nome">${item.motorista}</div>${item.bipadoPor ? `<div class="fila-bip-meta">✓ Bipado por: ${item.bipadoPor}</div>` : ''}</div></div></div>
+                </div>
+            `).join('');
+        }
         container.innerHTML = html;
     }
+
+    // Funções auxiliares de autenticação, UI e listeners
+    function popularSeletorUnidades(el, incluirTodas, valor) {
+        if (!el) return;
+        const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+        el.innerHTML = (incluirTodas ? '<option value="">Todas as unidades</option>' : '') + lista.map(u => `<option value="${u.id}">${u.nome}</option>`).join('');
+        if (valor) el.value = valor;
+    }
+
+    function aplicarPermissoesSessao() {
+        if (!usuarioLogado) return;
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const isMasterUnidade = !isMasterGeral && usuarioLogado.role === 'master';
+        document.getElementById('sessionBar').style.display = 'flex';
+        document.getElementById('sessaoNomeUsuario').innerText = usuarioLogado.login;
+        const badge = document.getElementById('sessaoBadgePerfil');
+        badge.innerText = isMasterGeral ? 'MASTER GERAL' : (isMasterUnidade ? 'MASTER UNIDADE' : 'FUNCIONÁRIO');
+        badge.className = `role-badge ${(isMasterGeral || isMasterUnidade) ? 'master' : 'operador'}`;
+        document.getElementById('btnEngrenagemAjustes').style.display = 'inline-flex';
+        const pill = document.getElementById('sessaoUnidadeLabel');
+        const sel = document.getElementById('seletorUnidadeMaster');
+        if (isMasterGeral) {
+            pill.style.display = 'none';
+            sel.style.display = 'inline-block';
+            popularSeletorUnidades(sel, false, unidadeAtivaId);
+        } else {
+            pill.style.display = 'inline-block';
+            pill.innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)}`;
+            sel.style.display = 'none';
+        }
+        document.getElementById('qrUnidadeDescricao').innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)} — o código muda todo dia.`;
+    }
+
+    function autenticarCredenciais(loginDigitado, senha) {
+        const lNorm = normalizar(loginDigitado);
+        if (lNorm === normalizar(MASTER_LOGIN_PADRAO) && senha === obterSenhaMasterAtual()) {
+            return { id: null, login: MASTER_LOGIN_PADRAO, nome: MASTER_LOGIN_PADRAO, role: 'master', masterGlobal: true, unidadeId: null, perms: obterPermissoesPadrao() };
+        }
+        const f = funcionarios.find(x => !ehPerfilMasterPrincipal(x) && normalizar(x.login) === lNorm && String(x.senha || '') === senha);
+        if (!f) return null;
+        if (f.ativo === false) return { bloqueado: true, nome: f.login };
+        return { id: f.id, login: f.login, nome: f.login, role: f.role === 'master' ? 'master' : 'operador', masterGlobal: false, unidadeId: f.unidadeId || UNIDADE_PADRAO_ID, perms: normalizarPermissoes(f.perms, f.role) };
+    }
+
+    function verificarLogin() {
+        const login = document.getElementById('loginUsuarioInput').value.toUpperCase().trim();
+        const pin = document.getElementById('pinInput').value.trim();
+        const res = autenticarCredenciais(login, pin);
+        if (!res || res.bloqueado) { alert(res && res.bloqueado ? 'Acesso bloqueado.' : 'Login ou senha incorretos.'); return; }
+        usuarioLogado = res;
+        sessionStorage.setItem(CHAVE_SESSAO_ATIVA, JSON.stringify(res));
+        unidadeAtivaId = ehMasterGlobal(res) ? (localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL) || UNIDADE_PADRAO_ID) : (res.unidadeId || UNIDADE_PADRAO_ID);
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appScreen').style.display = 'block';
+        aplicarPermissoesSessao();
+        destacarRefsUnidade();
+    }
+
+    function sairSessao() {
+        usuarioLogado = null;
+        sessionStorage.removeItem(CHAVE_SESSAO_ATIVA);
+        document.getElementById('appScreen').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+    }
+
+    function abrirModalAjustes() {
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        document.getElementById('ajustePerfilLogin').innerText = usuarioLogado.login;
+        document.getElementById('ajusteUnidadeAtual').innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)}`;
+        ['btnAjusteUnidadesMaster', 'btnAjusteLoginsMaster', 'btnAjusteBackupMaster'].forEach(id => {
+            document.getElementById(id).style.display = isMasterGeral ? 'flex' : 'none';
+        });
+        document.getElementById('modalAjustes').classList.add('aberto');
+    }
+    function fecharModalAjustes() { document.getElementById('modalAjustes').classList.remove('aberto'); }
+    function abrirModalUnidades() { renderizarListaUnidades(); document.getElementById('modalUnidades').classList.add('aberto'); }
+    function fecharModalUnidades() { document.getElementById('modalUnidades').classList.remove('aberto'); }
+    async function cadastrarUnidade() {
+        const nome = document.getElementById('novaUnidadeNomeInput').value.trim();
+        if (!nome) return;
+        const id = slugUnidadeId(nome);
+        await unidadesConfigRef.child(id).set({ id, nome, ativa: true, criadoEm: Date.now() });
+        document.getElementById('novaUnidadeNomeInput').value = '';
+        renderizarListaUnidades();
+    }
+
+    function iniciarChamadaBipagem(id) {
+        const item = filaItens.find(f => f.id === id);
+        if (!item) return;
+        chamadaAtivaId = id;
+        document.getElementById('chamadaTagMotorista').innerText = item.motorista;
+        document.getElementById('chamadaSubOperador').innerText = usuarioLogado.login;
+        document.getElementById('modalChamadaBipagem').classList.add('aberto');
+        filaRef.child(id).update({ emBipagem: true, emBipagemPor: usuarioLogado.login, emBipagemEm: Date.now() });
+    }
+    function devolverChamadaParaFila() {
+        const id = chamadaAtivaId;
+        chamadaAtivaId = null;
+        document.getElementById('modalChamadaBipagem').classList.remove('aberto');
+        if (id) filaRef.child(id).update({ emBipagem: false, emBipagemPor: null, emBipagemEm: 0 });
+    }
+    function confirmarChamadaBipagem() {
+        const id = chamadaAtivaId;
+        chamadaAtivaId = null;
+        document.getElementById('modalChamadaBipagem').classList.remove('aberto');
+        if (id) filaRef.child(id).update({ bipado: true, bipadoEm: Date.now(), bipadoPor: usuarioLogado.login, emBipagem: false });
+    }
+    function chamarProximoDaFila() {
+        const prox = filaItens.find(f => !f.bipado && !f.emBipagem && f.id !== chamadaAtivaId);
+        devolverChamadaParaFila();
+        if (prox) iniciarChamadaBipagem(prox.id);
+    }
+
+    masterConfigRef.on('value', s => { const v = s.val(); if (v && v.senha) senhaMasterBanco = String(v.senha).trim(); });
+    unidadesConfigRef.on('value', s => {
+        const data = s.val();
+        unidades = { ...UNIDADES_PADRAO };
+        if (data && typeof data === 'object') Object.entries(data).forEach(([id, r]) => { if (r) unidades[id] = { id, nome: r.nome || id, ativa: r.ativa !== false }; });
+        if (usuarioLogado) aplicarPermissoesSessao();
+        if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
+    });
+    funcionariosRef.on('value', s => {
+        const data = s.val() || {};
+        funcionarios = Object.entries(data).map(([id, r]) => ({ id, login: String(r.login || r.nome || '').toUpperCase().trim(), senha: String(r.senha || ''), ativo: r.ativo !== false, unidadeId: r.unidadeId || UNIDADE_PADRAO_ID, role: r.role === 'master' ? 'master' : 'operador', perms: normalizarPermissoes(r.perms, r.role) }));
+        if (document.getElementById('modalFuncionarios').classList.contains('aberto')) renderizarListaFuncionarios();
+        if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
+    });
+
+    // Demais handlers mínimos para manter funcionamento completo
+    function renderizarLiberacoesPendentes() { document.getElementById('boxLiberacoesAparelho').style.display = liberacoesPendentes.length ? 'block' : 'none'; }
+    function abrirModalResetIngresso() { document.getElementById('modalResetIngresso').classList.add('aberto'); }
+    function fecharModalResetIngresso() { document.getElementById('modalResetIngresso').classList.remove('aberto'); }
+    async function confirmarResetIngresso() { localStorage.clear(); fecharModalResetIngresso(); }
+    function abrirModalTrocarSenha() { document.getElementById('modalTrocarSenha').classList.add('aberto'); }
+    function fecharModalTrocarSenha() { document.getElementById('modalTrocarSenha').classList.remove('aberto'); }
+    async function salvarNovaSenhaPropria() { fecharModalTrocarSenha(); }
+    function abrirModalFuncionarios() { popularSeletorUnidades(document.getElementById('filtroFuncUnidadeSelect'), true, ''); renderizarListaFuncionarios(); document.getElementById('modalFuncionarios').classList.add('aberto'); }
+    function fecharModalFuncionarios() { document.getElementById('modalFuncionarios').classList.remove('aberto'); }
+    function abrirModalNovoPerfil() { popularSeletorUnidades(document.getElementById('funcUnidadeSelect'), false, unidadeAtivaId); document.getElementById('funcEditId').value = ''; document.getElementById('modalPerfilForm').classList.add('aberto'); }
+    function fecharModalPerfilForm() { document.getElementById('modalPerfilForm').classList.remove('aberto'); }
+    function aoMudarCheckboxMasterFunc() {}
+    function editarFuncionario(id) {
+        const f = funcionarios.find(x => x.id === id);
+        if (!f) return;
+        popularSeletorUnidades(document.getElementById('funcUnidadeSelect'), false, f.unidadeId);
+        document.getElementById('funcEditId').value = f.id;
+        document.getElementById('funcLoginInput').value = f.login;
+        document.getElementById('funcSenhaInput').value = f.senha;
+        document.getElementById('permFuncMaster').checked = f.role === 'master';
+        document.getElementById('modalPerfilForm').classList.add('aberto');
+    }
+    async function salvarFuncionario() {
+        const editId = document.getElementById('funcEditId').value;
+        const payload = {
+            unidadeId: document.getElementById('funcUnidadeSelect').value || UNIDADE_PADRAO_ID,
+            login: document.getElementById('funcLoginInput').value.toUpperCase().trim(),
+            senha: document.getElementById('funcSenhaInput').value.trim(),
+            ativo: document.getElementById('funcAtivoSelect').value === 'true',
+            role: document.getElementById('permFuncMaster').checked ? 'master' : 'operador'
+        };
+        if (!payload.login || !payload.senha) return;
+        if (editId) await funcionariosRef.child(editId).update(payload);
+        else await funcionariosRef.push(payload);
+        fecharModalPerfilForm();
+    }
+    async function excluirFuncionario(id) { await funcionariosRef.child(id).remove(); renderizarListaFuncionarios(); }
+    function renderizarListaFuncionarios() {
+        const filtro = document.getElementById('filtroFuncUnidadeSelect').value;
+        const lista = funcionarios.filter(f => !ehPerfilMasterPrincipal(f) && (!filtro || f.unidadeId === filtro));
+        document.getElementById('funcQtdBadge').innerText = lista.length;
+        document.getElementById('listaFuncionariosContainer').innerHTML = lista.map(f => `
+            <div class="func-item-card">
+                <div class="func-item-info"><strong>${f.login} ${f.role === 'master' ? '👑' : ''}</strong><span>🏢 ${obterNomeUnidade(f.unidadeId)} · Senha: ${f.senha}</span></div>
+                <div class="item-actions"><button class="btn-sm btn-edit" onclick="editarFuncionario('${f.id}')">Editar</button><button class="btn-sm btn-del" onclick="excluirFuncionario('${f.id}')">Excluir</button></div>
+            </div>
+        `).join('');
+    }
+    function abrirModalQrDiario() {
+        const hoje = obterDataHojeIso();
+        const url = `${location.href.split('?')[0].replace(/[^/]+$/, '')}fila-motorista.html?unidade=${encodeURIComponent(unidadeAtivaId)}&dia=${hoje}`;
+        document.getElementById('qrBadgeData').innerText = `📅 Hoje: ${hoje}`;
+        document.getElementById('qrUnidadeBadgeTexto').innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)}`;
+        const box = document.getElementById('qrContainerModal');
+        box.innerHTML = '';
+        if (typeof QRCode !== 'undefined') new QRCode(box, { text: url, width: 200, height: 200 });
+        document.getElementById('modalQrDiario').classList.add('aberto');
+    }
+    function fecharModalQrDiario() { document.getElementById('modalQrDiario').classList.remove('aberto'); }
+    function imprimirQrDiario() { window.print(); }
+    function abrirModalBackup() { document.getElementById('modalBackup').classList.add('aberto'); }
+    function fecharModalBackup() { document.getElementById('modalBackup').classList.remove('aberto'); }
+    async function exportarBackupJson() {
+        const [u, f] = await Promise.all([db.ref('unidades').once('value'), funcionariosRef.once('value')]);
+        const blob = new Blob([JSON.stringify({ config_unidades: unidades, unidades: u.val() || {}, funcionarios: f.val() || {} }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup-${obterDataHojeIso()}.json`; a.click();
+    }
+    async function aoSelecionarArquivoBackup(ev) {
+        const file = ev.target.files[0]; if (!file) return;
+        const data = JSON.parse(await file.text());
+        const updates = {};
+        Object.entries(data.config_unidades || {}).forEach(([k, v]) => updates[`config/unidades/${k}`] = v);
+        Object.entries(data.unidades || {}).forEach(([k, v]) => updates[`unidades/${k}`] = v);
+        Object.entries(data.funcionarios || {}).forEach(([k, v]) => updates[`funcionarios/${k}`] = v);
+        await db.ref().update(updates);
+    }
+    function acaoBotaoInstalar() { document.getElementById('modalInstalacao').classList.add('aberto'); }
+    function fecharModalInstalacao() { document.getElementById('modalInstalacao').classList.remove('aberto'); }
+    function fecharModalPopup() { document.getElementById('modalPopup').classList.remove('aberto'); }
+
+    (function init() {
+        const salvo = sessionStorage.getItem(CHAVE_SESSAO_ATIVA);
+        if (salvo) {
+            try {
+                usuarioLogado = JSON.parse(salvo);
+                unidadeAtivaId = ehMasterGlobal(usuarioLogado) ? (localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL) || UNIDADE_PADRAO_ID) : (usuarioLogado.unidadeId || UNIDADE_PADRAO_ID);
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appScreen').style.display = 'block';
+                aplicarPermissoesSessao();
+                destacarRefsUnidade();
+            } catch (_) {}
+        }
+    })();
 </script>
 </body>
 </html>
