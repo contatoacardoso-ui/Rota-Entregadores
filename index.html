@@ -190,7 +190,24 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
+    const UNIDADE_PADRAO_ID = "jt_taquara";
+    const NOMES_UNIDADE_PADRAO = {
+        jt_taquara: "J&T - Franquia Taquara",
+        imile_curicica: "Imile - Franquia Curicica"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const unidadeId = (params.get('unidade') || UNIDADE_PADRAO_ID).replace(/[^a-zA-Z0-9_-]/g, '') || UNIDADE_PADRAO_ID;
+
     let filaMotoristas = [];
+    let filaRefAtual = null;
+    let unidadeNomeRefAtual = null;
+
+    function obterDataHojeIso() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
 
     function extrairTimestampFirebasePush(pushId) {
         if (!pushId || typeof pushId !== 'string') return 0;
@@ -212,29 +229,51 @@
         return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    db.ref('fila_bipagem').on('value', (snapshot) => {
-        filaMotoristas = [];
-        const data = snapshot.val();
-        if (data) {
-            Object.keys(data).forEach(id => {
-                const raw = data[id] || {};
-                const tsCriacao = Number(raw.criadoEm) || extrairTimestampFirebasePush(id) || 0;
-                filaMotoristas.push({
-                    id,
-                    motorista: (raw.motorista || "").toUpperCase().trim(),
-                    ordem: Number(raw.ordem) || 0,
-                    bipado: Boolean(raw.bipado),
-                    bipadoEm: Number(raw.bipadoEm) || 0,
-                    bipadoPor: (raw.bipadoPor || raw.bipadoPorLogin || "").toString().toUpperCase().trim(),
-                    criadoEm: tsCriacao,
-                    prioridade: Boolean(raw.prioridade)
+    function atualizarCabecalhoUnidade(nomeUnidade) {
+        const sub = document.getElementById('subtituloHeader');
+        if (sub) sub.textContent = `${nomeUnidade} · Acompanhe sua ordem de bipagem`;
+    }
+
+    function assinarUnidade(idUnidade) {
+        if (filaRefAtual) filaRefAtual.off();
+        if (unidadeNomeRefAtual) unidadeNomeRefAtual.off();
+
+        const nomeFallback = NOMES_UNIDADE_PADRAO[idUnidade] || idUnidade;
+        atualizarCabecalhoUnidade(nomeFallback);
+
+        unidadeNomeRefAtual = db.ref(`config/unidades/${idUnidade}/nome`);
+        unidadeNomeRefAtual.on('value', (snap) => {
+            const nomeBanco = snap.val();
+            if (nomeBanco) atualizarCabecalhoUnidade(String(nomeBanco));
+        }, () => {});
+
+        const hoje = obterDataHojeIso();
+        filaRefAtual = db.ref(`unidades/${idUnidade}/fila_bipagem`);
+        filaRefAtual.on('value', (snapshot) => {
+            filaMotoristas = [];
+            const data = snapshot.val();
+            if (data) {
+                Object.keys(data).forEach(id => {
+                    const raw = data[id] || {};
+                    if (raw.dataFila && raw.dataFila < hoje) return;
+                    const tsCriacao = Number(raw.criadoEm) || extrairTimestampFirebasePush(id) || 0;
+                    filaMotoristas.push({
+                        id,
+                        motorista: (raw.motorista || raw.nome || "").toUpperCase().trim(),
+                        ordem: Number(raw.ordem) || 0,
+                        bipado: Boolean(raw.bipado),
+                        bipadoEm: Number(raw.bipadoEm) || 0,
+                        bipadoPor: (raw.bipadoPor || raw.bipadoPorLogin || "").toString().toUpperCase().trim(),
+                        criadoEm: tsCriacao,
+                        prioridade: Boolean(raw.prioridade)
+                    });
                 });
-            });
-        }
-        renderizarFilaMotoristas();
-    }, () => {
-        document.getElementById('conteudoFilaMotoristas').innerHTML = `<div class="status" style="color:#ef4444;">Erro de permissão no Firebase: verifique as Regras do Realtime Database.</div>`;
-    });
+            }
+            renderizarFilaMotoristas();
+        }, () => {
+            document.getElementById('conteudoFilaMotoristas').innerHTML = `<div class="status" style="color:#ef4444;">Erro de permissão no Firebase: verifique as Regras do Realtime Database em unidades/${idUnidade}/fila_bipagem.</div>`;
+        });
+    }
 
     function renderizarFilaMotoristas() {
         const container = document.getElementById('conteudoFilaMotoristas');
@@ -305,6 +344,8 @@
 
         container.innerHTML = html;
     }
+
+    assinarUnidade(unidadeId);
 </script>
 </body>
 </html>
