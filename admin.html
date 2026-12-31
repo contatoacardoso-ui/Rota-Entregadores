@@ -294,6 +294,7 @@
             align-items: center;
             gap: 8px;
         }
+        .fila-section-title.em-bipagem { color: var(--warning); }
 
         /* Card da fila */
         .fila-card {
@@ -314,6 +315,11 @@
             border-left: 4px solid var(--warning);
             background: rgba(245, 158, 11, 0.08);
         }
+        .fila-card.em-bipagem {
+            border-color: rgba(245, 158, 11, 0.55);
+            border-left: 4px solid var(--warning);
+            background: rgba(245, 158, 11, 0.09);
+        }
         .fila-topo-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: 0; }
         .fila-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
         .fila-pos {
@@ -326,6 +332,7 @@
             flex-shrink: 0;
         }
         .fila-card.aguardando.prioridade .fila-pos { background: rgba(245, 158, 11, 0.22); color: var(--warning); }
+        .fila-card.em-bipagem .fila-pos { background: rgba(245, 158, 11, 0.22); color: var(--warning); }
         .fila-hora-bipado {
             background: rgba(148, 163, 184, 0.12);
             color: var(--muted);
@@ -359,6 +366,7 @@
             border-radius: 5px;
             margin-top: 5px;
         }
+        .fila-em-bip-meta { font-size: 0.75rem; color: var(--warning); font-weight: 700; margin-top: 4px; }
         .fila-bip-meta { font-size: 0.75rem; color: var(--success); font-weight: 600; margin-top: 4px; }
         .fila-hora-solta { font-size: 0.78rem; font-weight: 700; color: var(--muted); line-height: 1.2; white-space: nowrap; flex-shrink: 0; }
         .fila-actions {
@@ -405,6 +413,28 @@
             font-size: 0.9rem;
             font-weight: 800;
             line-height: 1;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-confirmar-chamada {
+            background: var(--success);
+            color: #06281e;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-devolver-fila {
+            background: rgba(245, 158, 11, 0.18);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
         }
@@ -594,6 +624,7 @@
         .modal-backdrop.aberto { display: flex; animation: fadeIn 0.16s ease; }
         #modalPerfilForm { z-index: 1040; }
         #modalResetIngresso { z-index: 1050; }
+        #modalChamadaBipagem { z-index: 1055; }
         #modalPopup { z-index: 1060; }
 
         .modal-card {
@@ -611,6 +642,7 @@
         .modal-card.tipo-warning { border-color: var(--warning); }
         .modal-card.tipo-danger { border-color: var(--danger); }
         .modal-card.tipo-info { border-color: var(--primary); }
+        .modal-card.tipo-bipagem { border-color: rgba(16, 185, 129, 0.65); }
 
         .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
         .modal-header-left { display: flex; align-items: center; gap: 10px; }
@@ -627,11 +659,13 @@
         .tipo-warning .modal-icon { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
         .tipo-danger .modal-icon { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
         .tipo-info .modal-icon { background: rgba(59, 130, 246, 0.16); color: var(--primary); }
+        .tipo-bipagem .modal-icon { background: rgba(16, 185, 129, 0.18); color: var(--success); }
 
         .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
         .tipo-warning .modal-header h3 { color: var(--warning); }
         .tipo-danger .modal-header h3 { color: var(--danger); }
         .tipo-info .modal-header h3 { color: var(--primary); }
+        .tipo-bipagem .modal-header h3 { color: var(--success); }
 
         .btn-modal-x {
             background: transparent;
@@ -663,6 +697,66 @@
         .modal-highlight-box p { margin-bottom: 4px; color: var(--muted); }
         .modal-highlight-box p:last-child { margin-bottom: 0; }
         .modal-highlight-box strong { color: var(--text); }
+
+        .chamada-motorista-destaque {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .chamada-motorista-destaque .tag-temp {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--warning);
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 3px 8px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        .chamada-motorista-destaque .nome-motorista {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text);
+            word-break: break-word;
+        }
+        .chamada-motorista-destaque .sub-operador {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+        .chamada-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .btn-chamada-voltar {
+            flex: 1;
+            padding: 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .btn-chamada-confirmar {
+            flex: 1.2;
+            padding: 12px;
+            border-radius: 9px;
+            border: none;
+            background: var(--success);
+            color: #06281e;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
 
         .backup-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
         .backup-stat-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
@@ -809,6 +903,34 @@
             📲 Instalar aplicativo na tela inicial
         </button>
     </footer>
+</div>
+
+<!-- Modal Confirmação de Chamada para Bipagem -->
+<div id="modalChamadaBipagem" class="modal-backdrop" onclick="if(event.target===this) fecharModalChamadaBipagem()">
+    <div class="modal-card tipo-bipagem">
+        <div class="modal-header">
+            <div class="modal-header-left">
+                <div class="modal-icon">📦</div>
+                <h3>Chamando para Bipagem</h3>
+            </div>
+            <button class="btn-modal-x" onclick="fecharModalChamadaBipagem()" title="Fechar (mantém em bipagem)">✕</button>
+        </div>
+
+        <div class="chamada-motorista-destaque">
+            <span class="tag-temp">⏳ Fora da fila de espera</span>
+            <div class="nome-motorista" id="chamadaNomeMotorista">-</div>
+            <div class="sub-operador" id="chamadaSubOperador">-</div>
+        </div>
+
+        <p class="modal-body" style="margin-bottom: 6px; text-align:center;">
+            O motorista foi para bipagem com você?
+        </p>
+
+        <div class="chamada-footer">
+            <button type="button" class="btn-chamada-voltar" onclick="devolverChamadaParaFila()">↩ Voltar para a Fila</button>
+            <button type="button" class="btn-chamada-confirmar" onclick="confirmarChamadaBipagem()">✓ Confirmar Bipagem</button>
+        </div>
+    </div>
 </div>
 
 <!-- Modal Central de Ajustes (Todos os Perfis) -->
@@ -1447,6 +1569,7 @@
     let senhaMasterBanco = null;
     let usuarioLogado = null;
     let erroBancoFila = false;
+    let chamadaAtivaId = null;
 
     const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
     const ARQUIVO_FILA_MOTORISTA = "fila-motorista.html";
@@ -1966,6 +2089,7 @@
     }
 
     function sairSessao() {
+        fecharModalChamadaBipagem();
         fecharModalAjustes();
         usuarioLogado = null;
         sessionStorage.removeItem(CHAVE_SESSAO_ATIVA);
@@ -2377,6 +2501,9 @@
                     bipadoEm: Number(raw.bipadoEm) || 0,
                     bipadoPor: String(raw.bipadoPor || raw.bipadoPorLogin || "").toUpperCase().trim(),
                     bipadoPorLogin: String(raw.bipadoPorLogin || raw.bipadoPor || "").toUpperCase().trim(),
+                    emBipagem: Boolean(raw.emBipagem),
+                    emBipagemPor: String(raw.emBipagemPor || "").toUpperCase().trim(),
+                    emBipagemEm: Number(raw.emBipagemEm) || 0,
                     criadoEm: tsCriacao,
                     dataFila: dataItem,
                     origem: raw.origem || 'qrcode',
@@ -2389,6 +2516,7 @@
         if (haRegistrosDiaAnterior && !resetEmAndamento) { resetarFilaViradaDia('registros-dia-anterior'); return; }
         atualizarResumoBackup();
         renderizarFila();
+        sincronizarModalChamada();
     }, (err) => {
         erroBancoFila = true;
         console.error('Erro ao ler fila_bipagem:', err);
@@ -2562,12 +2690,89 @@
         filaRef.child(id).update({ motorista: novoNome });
     }
 
+    function sincronizarModalChamada() {
+        const modal = document.getElementById('modalChamadaBipagem');
+        if (!modal || !modal.classList.contains('aberto') || !chamadaAtivaId) return;
+        const item = filaItens.find(f => f.id === chamadaAtivaId);
+        if (!item || !item.emBipagem || item.bipado) {
+            fecharModalChamadaBipagem();
+            return;
+        }
+        document.getElementById('chamadaNomeMotorista').innerText = item.motorista || '-';
+        const operador = item.emBipagemPor || (usuarioLogado ? usuarioLogado.login : 'OPERADOR');
+        const horaChamada = formatarHoraInclusao(item.emBipagemEm);
+        document.getElementById('chamadaSubOperador').innerText = `Chamado por ${operador} às ${horaChamada}`;
+    }
+
+    function abrirModalChamadaBipagem(id) {
+        const item = filaItens.find(f => f.id === id);
+        if (!item) return;
+        chamadaAtivaId = id;
+        sincronizarModalChamada();
+        document.getElementById('modalChamadaBipagem').classList.add('aberto');
+    }
+
+    function fecharModalChamadaBipagem() {
+        chamadaAtivaId = null;
+        document.getElementById('modalChamadaBipagem').classList.remove('aberto');
+    }
+
+    async function iniciarChamadaBipagem(id) {
+        const item = filaItens.find(f => f.id === id);
+        if (!item || item.bipado) return;
+        const quemChamou = usuarioLogado ? usuarioLogado.login : 'OPERADOR';
+        try {
+            await filaRef.child(id).update({
+                emBipagem: true,
+                emBipagemPor: quemChamou,
+                emBipagemEm: Date.now()
+            });
+            abrirModalChamadaBipagem(id);
+        } catch (err) {
+            console.error('Erro ao puxar motorista para bipagem:', err);
+        }
+    }
+
+    async function confirmarChamadaBipagem() {
+        const id = chamadaAtivaId;
+        if (!id) return;
+        const quemBipouLogin = usuarioLogado ? usuarioLogado.login : 'OPERADOR';
+        fecharModalChamadaBipagem();
+        await filaRef.child(id).update({
+            bipado: true,
+            bipadoEm: Date.now(),
+            bipadoPor: quemBipouLogin,
+            bipadoPorLogin: quemBipouLogin,
+            emBipagem: false,
+            emBipagemPor: null,
+            emBipagemEm: 0
+        });
+    }
+
+    async function devolverChamadaParaFila() {
+        const id = chamadaAtivaId;
+        if (!id) return;
+        fecharModalChamadaBipagem();
+        await filaRef.child(id).update({
+            emBipagem: false,
+            emBipagemPor: null,
+            emBipagemEm: 0
+        });
+    }
+
     function marcarBipagem(id, estadoBipado) {
         if (estadoBipado) {
-            const quemBipouLogin = usuarioLogado ? usuarioLogado.login : 'OPERADOR';
-            filaRef.child(id).update({ bipado: true, bipadoEm: Date.now(), bipadoPor: quemBipouLogin, bipadoPorLogin: quemBipouLogin });
+            iniciarChamadaBipagem(id);
         } else {
-            filaRef.child(id).update({ bipado: false, bipadoEm: 0, bipadoPor: null, bipadoPorLogin: null });
+            filaRef.child(id).update({
+                bipado: false,
+                bipadoEm: 0,
+                bipadoPor: null,
+                bipadoPorLogin: null,
+                emBipagem: false,
+                emBipagemPor: null,
+                emBipagemEm: 0
+            });
         }
     }
 
@@ -2576,6 +2781,7 @@
             await abrirPopup({ tipo: 'warning', icone: '🔒', titulo: 'Função Desabilitada', mensagem: 'Seu login não tem permissão para <strong>Excluir Motorista da Fila</strong>.', textoConfirmar: 'Entendi', somenteOk: true });
             return;
         }
+        if (chamadaAtivaId === id) fecharModalChamadaBipagem();
         filaRef.child(id).remove();
     }
 
@@ -2601,7 +2807,10 @@
         }
         if (filaItens.length === 0) return;
         const confirmado = await abrirPopup({ tipo: 'danger', icone: '🗑️', titulo: 'Zerar Fila de Bipagem', mensagem: `Deseja zerar toda a fila de bipagem com <strong>${filaItens.length} ${filaItens.length === 1 ? 'motorista' : 'motoristas'}</strong>?`, textoConfirmar: 'Zerar Fila', textoCancelar: 'Cancelar' });
-        if (confirmado) filaRef.remove();
+        if (confirmado) {
+            fecharModalChamadaBipagem();
+            filaRef.remove();
+        }
     }
 
     function renderizarFila() {
@@ -2613,10 +2822,17 @@
             return;
         }
 
-        const aguardando = filaItens.filter(f => !f.bipado).sort((a, b) => (a.prioridade !== b.prioridade ? (a.prioridade ? -1 : 1) : a.ordem - b.ordem));
-        const bipados = filaItens.filter(f => f.bipado).sort((a, b) => a.bipadoEm - b.bipadoEm);
+        const aguardando = filaItens
+            .filter(f => !f.bipado && !f.emBipagem)
+            .sort((a, b) => (a.prioridade !== b.prioridade ? (a.prioridade ? -1 : 1) : a.ordem - b.ordem));
+        const emBipagem = filaItens
+            .filter(f => !f.bipado && f.emBipagem)
+            .sort((a, b) => a.emBipagemEm - b.emBipagemEm);
+        const bipados = filaItens
+            .filter(f => f.bipado)
+            .sort((a, b) => a.bipadoEm - b.bipadoEm);
 
-        if (aguardando.length === 0 && bipados.length === 0) {
+        if (aguardando.length === 0 && emBipagem.length === 0 && bipados.length === 0) {
             container.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:24px;">Nenhum motorista na fila de bipagem hoje.</p>';
             return;
         }
@@ -2628,6 +2844,32 @@
         const podeZerar = temPermissao('podeZerarFila');
 
         let html = '';
+
+        if (emBipagem.length > 0) {
+            html += `<div class="fila-section-title em-bipagem"><span>Em Bipagem (Aguardando Confirmação)</span><span>${emBipagem.length}</span></div>`;
+            html += emBipagem.map(item => {
+                const horaChamada = formatarHoraInclusao(item.emBipagemEm);
+                const quemChamou = item.emBipagemPor ? `Chamado por ${item.emBipagemPor}` : 'Em chamada';
+                return `
+                    <div class="fila-card em-bipagem">
+                        <div class="fila-topo-linha">
+                            <div class="fila-info">
+                                <span class="fila-pos">📦</span>
+                                <div class="fila-nome-wrap">
+                                    <div class="fila-nome">${item.motorista}</div>
+                                    <div class="fila-em-bip-meta">⏳ ${quemChamou} às ${horaChamada}</div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-sm btn-edit" onclick="abrirModalChamadaBipagem('${item.id}')">Confirmar</button>
+                        </div>
+                        <div class="fila-actions">
+                            <button type="button" class="btn-devolver-fila" onclick="chamadaAtivaId='${item.id}'; devolverChamadaParaFila();">↩ Voltar p/ Fila</button>
+                            <button type="button" class="btn-confirmar-chamada" onclick="chamadaAtivaId='${item.id}'; confirmarChamadaBipagem();">✓ Bipado</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
         if (aguardando.length > 0) {
             html += `<div class="fila-section-title"><span>Aguardando Bipagem</span><span>${aguardando.length}</span></div>`;
@@ -2650,14 +2892,14 @@
                         <div class="fila-actions">
                             ${podePrio ? `<button class="btn-prio-fila ${item.prioridade ? 'ativo' : ''}" onclick="alternarPrioridadeFila('${item.id}', ${Boolean(item.prioridade)})" title="Marcar/desmarcar prioridade">${item.prioridade ? '★' : '☆'}</button>` : ''}
                             ${podeEditarFila ? `<button class="btn-edit-fila" onclick="editarMotoristaFila('${item.id}', '${nomeEscapado}')" title="Editar motorista">✏️</button>` : ''}
-                            <button class="btn-bipar" onclick="marcarBipagem('${item.id}', true)" title="Marcar como bipado">✓</button>
+                            <button class="btn-bipar" onclick="marcarBipagem('${item.id}', true)" title="Puxar para bipar">✓</button>
                             ${podeExcluirFila ? `<button class="btn-rm-fila" onclick="removerDaFila('${item.id}')" title="Remover da fila">✕</button>` : ''}
                         </div>
                     </div>
                 `;
             }).join('');
         } else {
-            html += `<p style="text-align:center; color:var(--muted); margin:14px 0; font-size:0.88rem;">Todos os motoristas da fila já foram para bipagem.</p>`;
+            html += `<p style="text-align:center; color:var(--muted); margin:14px 0; font-size:0.88rem;">Nenhum motorista aguardando na fila de espera.</p>`;
         }
 
         if (bipados.length > 0) {
