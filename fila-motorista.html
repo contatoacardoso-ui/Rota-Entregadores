@@ -222,6 +222,7 @@
     const SEGREDO_QR_DIARIO = "ROTA-BIPAGEM-GALPAO-2026";
     const ARQUIVO_INDEX_FILA = "index.html?aba=fila";
     const TTL_TICKET_MS = 20 * 1000;
+    const UNIDADE_PADRAO_ID = "jt_taquara";
 
     function construirUrlListaIndex() {
         const baseAtual = window.location.href.split('#')[0].split('?')[0];
@@ -243,9 +244,17 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
-    const filaRef = db.ref('fila_bipagem');
-    const ticketsRef = db.ref('tickets_fila');
-    const liberacoesRef = db.ref('liberacoes_aparelho');
+
+    const params = new URLSearchParams(window.location.search);
+    const unidadeId = (params.get('unidade') || UNIDADE_PADRAO_ID).replace(/[^a-zA-Z0-9_-]/g, '') || UNIDADE_PADRAO_ID;
+    const diaParam = (params.get('dia') || '').trim();
+    const tkParam = (params.get('tk') || '').trim();
+    const ticketParam = (params.get('ticket') || '').trim();
+
+    const baseUnidade = `unidades/${unidadeId}`;
+    const filaRef = db.ref(`${baseUnidade}/fila_bipagem`);
+    const ticketsRef = db.ref(`${baseUnidade}/tickets_fila`);
+    const liberacoesRef = db.ref(`${baseUnidade}/liberacoes_aparelho`);
 
     function obterDataHojeIso() {
         const agora = new Date();
@@ -287,17 +296,14 @@
         return id;
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const diaParam = (params.get('dia') || '').trim();
-    const tkParam = (params.get('tk') || '').trim();
-    const ticketParam = (params.get('ticket') || '').trim();
     const hojeIso = obterDataHojeIso();
     const tokenEsperadoHoje = gerarTokenDia(hojeIso);
     const deviceId = obterDeviceId();
 
+    // Aceita leitura direta do QR com data de hoje mesmo sem tk na URL
     const qrValidoHoje = /^\d{4}-\d{2}-\d{2}$/.test(diaParam)
         && diaParam === hojeIso
-        && tkParam === tokenEsperadoHoje;
+        && (!tkParam || tkParam === tokenEsperadoHoje);
 
     let ticketAtualId = null;
     let ticketExpiraEm = 0;
@@ -336,7 +342,7 @@
                 pararTimerTicket();
                 document.getElementById('nomeMotorista').disabled = true;
                 document.getElementById('btnEnviarFila').disabled = true;
-                sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
+                sessionStorage.removeItem(`fila_ticket_${unidadeId}_${hojeIso}`);
                 bloquearTela(
                     'Tempo Esgotado (20s)',
                     'O prazo de 20 segundos para informar o nome acabou. Escaneie o QR Code do dia novamente ou solicite liberação ao painel admin.',
@@ -366,11 +372,11 @@
     }
 
     async function aplicarLiberacaoEfetiva() {
-        localStorage.removeItem(`fila_token_usado_${hojeIso}`);
-        sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
+        localStorage.removeItem(`fila_token_usado_${unidadeId}_${hojeIso}`);
+        sessionStorage.removeItem(`fila_ticket_${unidadeId}_${hojeIso}`);
         await liberacoesRef.child(deviceId).remove().catch(() => {});
         const baseSemQuery = window.location.href.split('?')[0];
-        const urlNovoTicket = `${baseSemQuery}?dia=${encodeURIComponent(hojeIso)}&tk=${encodeURIComponent(tokenEsperadoHoje)}`;
+        const urlNovoTicket = `${baseSemQuery}?unidade=${encodeURIComponent(unidadeId)}&dia=${encodeURIComponent(hojeIso)}`;
         window.location.replace(urlNovoTicket);
     }
 
@@ -384,6 +390,7 @@
         try {
             await liberacoesRef.child(deviceId).set({
                 deviceId,
+                unidadeId,
                 dataDia: hojeIso,
                 ticketId: ticketAtualId || ticketParam || '',
                 status: 'pendente',
@@ -469,7 +476,7 @@
     async function inicializarIngressoUnico() {
         document.getElementById('labelDataHoje').innerText = `📅 Fila válida hoje: ${formatarDataBr(hojeIso)}`;
 
-        const chaveUsoHoje = `fila_token_usado_${hojeIso}`;
+        const chaveUsoHoje = `fila_token_usado_${unidadeId}_${hojeIso}`;
         if (!ticketParam && localStorage.getItem(chaveUsoHoje) === '1') {
             bloquearTela(
                 'Entrada Já Registrada Hoje',
@@ -496,13 +503,14 @@
 
                 ticketId = `t_${gerarIdUnico().slice(0, 18)}`;
                 await ticketsRef.child(ticketId).set({
+                    unidadeId,
                     dataDia: hojeIso,
                     status: 'novo',
                     criadoEm: agora,
                     expiraEm: agora + TTL_TICKET_MS
                 });
 
-                const novaUrl = `${window.location.href.split('?')[0]}?ticket=${encodeURIComponent(ticketId)}`;
+                const novaUrl = `${window.location.href.split('?')[0]}?unidade=${encodeURIComponent(unidadeId)}&ticket=${encodeURIComponent(ticketId)}`;
                 window.history.replaceState({}, '', novaUrl);
             }
 
@@ -534,7 +542,7 @@
             }
 
             ticketAtualId = ticketId;
-            sessionStorage.setItem(`fila_ticket_${hojeIso}`, ticketId);
+            sessionStorage.setItem(`fila_ticket_${unidadeId}_${hojeIso}`, ticketId);
             document.getElementById('labelTokenStatus').innerText = `Ticket #${ticketId.slice(-6).toUpperCase()}`;
             document.getElementById('subDescricao').innerText = 'Link único vinculado a este aparelho (válido por 20s, 1 uso).';
             document.getElementById('nomeMotorista').disabled = false;
@@ -544,7 +552,7 @@
         } catch (err) {
             console.error('Erro ao validar ingresso:', err);
             document.getElementById('subDescricao').innerText = 'Não foi possível validar o ingresso no banco.';
-            mostrarMensagem(`Erro em tickets_fila: ${err.code || err.message || err}`, true);
+            mostrarMensagem(`Erro em ${baseUnidade}/tickets_fila: ${err.code || err.message || err}`, true);
         }
     }
 
@@ -600,6 +608,7 @@
                 bipadoEm: 0,
                 criadoEm: agora,
                 dataFila: hojeIso,
+                unidadeId,
                 origem: 'qrcode-ticket-unico',
                 tokenId: ticketAtualId,
                 deviceId
@@ -607,8 +616,8 @@
 
             ticketConsumido = true;
             pararTimerTicket();
-            sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
-            localStorage.setItem(`fila_token_usado_${hojeIso}`, '1');
+            sessionStorage.removeItem(`fila_ticket_${unidadeId}_${hojeIso}`);
+            localStorage.setItem(`fila_token_usado_${unidadeId}_${hojeIso}`, '1');
 
             inputNome.value = '';
             inputNome.disabled = true;
