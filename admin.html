@@ -37,7 +37,15 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding: var(--page-padding); }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: var(--page-padding);
+            overscroll-behavior-y: none;
+        }
         .container { width: 100%; max-width: var(--container-max); display: flex; flex-direction: column; min-height: calc(100vh - (var(--page-padding) * 2)); transition: max-width 0.2s ease, padding 0.2s ease; }
         header { text-align: center; margin-bottom: 14px; }
         header h1 { font-size: 1.35rem; }
@@ -223,7 +231,6 @@
         .btn-del { background: var(--danger); color: #fff; }
         .btn-approve { background: var(--success); color: #06281e; }
 
-        /* Fila de Bipagem + QR Code Diário */
         .fila-qr-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
         .fila-qr-info p { font-size: 0.88rem; font-weight: 700; color: var(--text); }
         .fila-qr-info span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
@@ -244,7 +251,6 @@
         }
         .btn-qr-dia:hover { background: rgba(16, 185, 129, 0.22); }
 
-        /* Solicitações de Liberação de Aparelho */
         .liberacoes-box {
             display: none;
             border-color: rgba(245, 158, 11, 0.45);
@@ -296,7 +302,6 @@
         }
         .fila-section-title.em-bipagem { color: var(--warning); }
 
-        /* Card da fila */
         .fila-card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -486,7 +491,6 @@
             cursor: pointer;
         }
 
-        /* Gestão de Funcionários (Master) */
         .func-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
         .func-header-bar p { font-size: 0.8rem; color: var(--muted); }
         .btn-novo-func-popup {
@@ -522,7 +526,6 @@
         .func-item-info span { display: block; font-size: 0.77rem; color: var(--muted); margin-top: 3px; }
         .func-status-inativo { color: var(--danger) !important; font-weight: 700; }
 
-        /* Rodapé discreto para instalar na tela inicial */
         .install-footer { margin-top: auto; padding-top: 26px; padding-bottom: 6px; text-align: center; }
         .btn-install-discreto {
             background: transparent;
@@ -541,7 +544,6 @@
         .btn-install-discreto:hover { border-color: var(--primary); color: var(--text); background: rgba(30, 41, 59, 0.7); }
         .btn-install-discreto:active { transform: scale(0.97); }
 
-        /* Modal QR Code Diário */
         .qr-box-preview {
             background: #ffffff;
             border-radius: 12px;
@@ -609,7 +611,6 @@
             #areaImpressaoQr p.aviso { font-size: 13px; color: #334155; max-width: 380px; }
         }
 
-        /* Modais */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -622,6 +623,10 @@
             padding: 16px;
         }
         .modal-backdrop.aberto { display: flex; animation: fadeIn 0.16s ease; }
+        #modalChamadaBipagem.aberto {
+            touch-action: none;
+            overscroll-behavior: contain;
+        }
         #modalPerfilForm { z-index: 1040; }
         #modalResetIngresso { z-index: 1050; }
         #modalChamadaBipagem { z-index: 1055; }
@@ -919,7 +924,7 @@
     </footer>
 </div>
 
-<!-- Modal Confirmação de Chamada para Bipagem (bloqueado até Cancelar ou Confirmar; bloqueia reload) -->
+<!-- Modal Confirmação de Chamada para Bipagem (bloqueado até Cancelar ou Confirmar; sem beforeunload) -->
 <div id="modalChamadaBipagem" class="modal-backdrop">
     <div class="modal-card tipo-bipagem">
         <div class="modal-header">
@@ -997,7 +1002,7 @@
     </div>
 </div>
 
-<!-- Modal Resetar Ingresso Único (Protegido por PIN do Galpão) -->
+<!-- Modal Resetar Ingresso Único -->
 <div id="modalResetIngresso" class="modal-backdrop" onclick="if(event.target===this) fecharModalResetIngresso()">
     <div class="modal-card tipo-warning">
         <div class="modal-header">
@@ -1066,7 +1071,7 @@
     </div>
 </div>
 
-<!-- Modal Lista de Funcionários e Permissões (Exclusivo Master) -->
+<!-- Modal Lista de Funcionários e Permissões -->
 <div id="modalFuncionarios" class="modal-backdrop" onclick="if(event.target===this) fecharModalFuncionarios()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
@@ -1094,7 +1099,7 @@
     </div>
 </div>
 
-<!-- Pop-up Moderno de Cadastro / Edição de Perfil e Permissões -->
+<!-- Pop-up Cadastro / Edição de Perfil -->
 <div id="modalPerfilForm" class="modal-backdrop" onclick="if(event.target===this) fecharModalPerfilForm()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
@@ -1353,21 +1358,30 @@
         return Boolean(modalChamada && modalChamada.classList.contains('aberto'));
     }
 
-    window.addEventListener('beforeunload', (e) => {
-        if (!chamadaEstaAberta()) return;
-        e.preventDefault();
-        e.returnValue = 'Confirme ou cancele a chamada para bipagem antes de sair ou atualizar.';
-        return e.returnValue;
-    });
-
+    // Sem beforeunload: evita o diálogo nativo "Atualizar o site? Cancelar | Recarregar"
     document.addEventListener('keydown', (e) => {
         if (!chamadaEstaAberta()) return;
-        const isReloadShortcut = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'r');
+        const tecla = String(e.key || '').toLowerCase();
+        const isReloadShortcut = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && tecla === 'r');
         if (e.key === 'Escape' || isReloadShortcut) {
             e.preventDefault();
             e.stopPropagation();
         }
     }, true);
+
+    let toqueInicialY = 0;
+    document.addEventListener('touchstart', (e) => {
+        if (!chamadaEstaAberta() || !e.touches || !e.touches.length) return;
+        toqueInicialY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!chamadaEstaAberta() || !e.touches || !e.touches.length) return;
+        const deltaY = e.touches[0].clientY - toqueInicialY;
+        if (window.scrollY <= 0 && deltaY > 0) {
+            e.preventDefault();
+        }
+    }, { passive: false });
 
     async function acaoBotaoInstalar() {
         if (jaEstaInstalado()) {
