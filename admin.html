@@ -715,7 +715,7 @@
             color: var(--warning);
             background: rgba(245, 158, 11, 0.16);
             border: 1px solid rgba(245, 158, 11, 0.35);
-            padding: 3px 8px;
+            padding: 3px 9px;
             border-radius: 999px;
             margin-bottom: 8px;
         }
@@ -732,29 +732,31 @@
         }
         .chamada-footer {
             display: flex;
-            gap: 10px;
-            margin-top: 14px;
+            gap: 8px;
+            margin-top: 12px;
         }
         .btn-chamada-voltar {
             flex: 1;
-            padding: 12px;
-            border-radius: 9px;
+            padding: 9px 12px;
+            border-radius: 8px;
             border: 1px solid rgba(245, 158, 11, 0.45);
             background: rgba(245, 158, 11, 0.15);
             color: var(--warning);
-            font-weight: 800;
-            font-size: 0.88rem;
+            font-weight: 700;
+            font-size: 0.84rem;
+            line-height: 1.2;
             cursor: pointer;
         }
         .btn-chamada-confirmar {
-            flex: 1.2;
-            padding: 12px;
-            border-radius: 9px;
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 8px;
             border: none;
             background: var(--success);
             color: #06281e;
             font-weight: 800;
-            font-size: 0.88rem;
+            font-size: 0.84rem;
+            line-height: 1.2;
             cursor: pointer;
         }
 
@@ -917,7 +919,7 @@
         </div>
 
         <div class="chamada-motorista-destaque">
-            <span class="tag-temp">⏳ Fora da fila de espera</span>
+            <span class="tag-temp">⏳ Fora da fila de espera · <span id="chamadaTagMotorista">-</span></span>
             <div class="nome-motorista" id="chamadaNomeMotorista">-</div>
             <div class="sub-operador" id="chamadaSubOperador">-</div>
         </div>
@@ -927,8 +929,8 @@
         </p>
 
         <div class="chamada-footer">
-            <button type="button" class="btn-chamada-voltar" onclick="devolverChamadaParaFila()">↩ Voltar para a Fila</button>
-            <button type="button" class="btn-chamada-confirmar" onclick="confirmarChamadaBipagem()">✓ Confirmar Bipagem</button>
+            <button type="button" class="btn-chamada-voltar" onclick="devolverChamadaParaFila()">Cancelar</button>
+            <button type="button" class="btn-chamada-confirmar" onclick="confirmarChamadaBipagem()">Confirmar</button>
         </div>
     </div>
 </div>
@@ -2698,7 +2700,9 @@
             fecharModalChamadaBipagem();
             return;
         }
-        document.getElementById('chamadaNomeMotorista').innerText = item.motorista || '-';
+        const nomeMotorista = item.motorista || '-';
+        document.getElementById('chamadaTagMotorista').innerText = nomeMotorista;
+        document.getElementById('chamadaNomeMotorista').innerText = nomeMotorista;
         const operador = item.emBipagemPor || (usuarioLogado ? usuarioLogado.login : 'OPERADOR');
         const horaChamada = formatarHoraInclusao(item.emBipagemEm);
         document.getElementById('chamadaSubOperador').innerText = `Chamado por ${operador} às ${horaChamada}`;
@@ -2863,8 +2867,8 @@
                             <button type="button" class="btn-sm btn-edit" onclick="abrirModalChamadaBipagem('${item.id}')">Confirmar</button>
                         </div>
                         <div class="fila-actions">
-                            <button type="button" class="btn-devolver-fila" onclick="chamadaAtivaId='${item.id}'; devolverChamadaParaFila();">↩ Voltar p/ Fila</button>
-                            <button type="button" class="btn-confirmar-chamada" onclick="chamadaAtivaId='${item.id}'; confirmarChamadaBipagem();">✓ Bipado</button>
+                            <button type="button" class="btn-devolver-fila" onclick="chamadaAtivaId='${item.id}'; devolverChamadaParaFila();">Cancelar</button>
+                            <button type="button" class="btn-confirmar-chamada" onclick="chamadaAtivaId='${item.id}'; confirmarChamadaBipagem();">Confirmar</button>
                         </div>
                     </div>
                 `;
