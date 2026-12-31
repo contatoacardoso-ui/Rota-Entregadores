@@ -604,11 +604,10 @@
 
         <div class="perm-section-box">
             <div class="perm-section-title">
-                <span>Funções Permitidas (Todos já veem a fila)</span>
+                <span>Funções Permitidas (Ver fila e chamar/bipar são padrão)</span>
                 <button type="button" class="btn-sm" style="background:rgba(59,130,246,0.2); color:#93c5fd;" onclick="alternarTodasPermissoes()">Marcar/Limpar</button>
             </div>
             <div class="perms-grid">
-                <label class="perm-check-card" for="perm_chamar_bipagem"><input type="checkbox" class="perm-item" id="perm_chamar_bipagem" value="chamar_bipagem"><span>Chamar / bipar</span></label>
                 <label class="perm-check-card" for="perm_prioridade_fila"><input type="checkbox" class="perm-item" id="perm_prioridade_fila" value="prioridade_fila"><span>Prioridade</span></label>
                 <label class="perm-check-card" for="perm_remover_fila"><input type="checkbox" class="perm-item" id="perm_remover_fila" value="remover_fila"><span>Excluir da fila</span></label>
                 <label class="perm-check-card" for="perm_qr_diario"><input type="checkbox" class="perm-item" id="perm_qr_diario" value="qr_diario"><span>QR Code do dia</span></label>
@@ -665,13 +664,13 @@
     };
 
     const PERMISSOES_LISTA = [
-        { key: "chamar_bipagem", label: "Chamar / bipar" },
         { key: "prioridade_fila", label: "Prioridade" },
         { key: "remover_fila", label: "Excluir da fila" },
         { key: "qr_diario", label: "QR Code do dia" },
         { key: "liberar_aparelho", label: "Liberar aparelho" },
         { key: "gerenciar_funcionarios", label: "Gerir logins" }
     ];
+    const PERMISSOES_PADRAO_FIXAS = ["ver_fila", "chamar_bipagem"];
 
     const unidadesConfigRef = db.ref('config/unidades');
     const funcionariosRef = db.ref('funcionarios');
@@ -740,9 +739,13 @@
         return obterUnidadesGerenciadas(obj).includes(unidadeId || UNIDADE_PADRAO_ID);
     }
     function ehPerfilMasterPrincipal(obj) { return Boolean(obj && (obj.masterGlobal === true || normalizar(obj.login || obj.nome || '') === normalizar(MASTER_LOGIN_PADRAO))); }
+    function filtrarPermissoesConfiguraveis(lista) {
+        const keysValidas = new Set(PERMISSOES_LISTA.map(p => p.key));
+        return Array.from(new Set((Array.isArray(lista) ? lista : []).filter(k => keysValidas.has(k))));
+    }
     function temPermissao(permKey) {
         if (!usuarioLogado) return false;
-        if (permKey === "ver_fila") return true;
+        if (PERMISSOES_PADRAO_FIXAS.includes(permKey)) return true;
         if (ehMasterGlobal(usuarioLogado)) return true;
         if (permKey === "gerenciar_unidades") return false;
         if (ehMasterDaUnidade(usuarioLogado, unidadeAtivaId)) return true;
@@ -1192,14 +1195,14 @@
     function autenticarCredenciais(loginDigitado, senha) {
         const lNorm = normalizar(loginDigitado);
         if (lNorm === normalizar(MASTER_LOGIN_PADRAO) && senha === obterSenhaMasterAtual()) {
-            return { id: null, login: MASTER_LOGIN_PADRAO, nome: MASTER_LOGIN_PADRAO, role: 'master', masterGlobal: true, unidadeId: null, unidadesGerenciadas: Object.keys(unidades), permissoes: ['ver_fila', ...PERMISSOES_LISTA.map(p => p.key)] };
+            return { id: null, login: MASTER_LOGIN_PADRAO, nome: MASTER_LOGIN_PADRAO, role: 'master', masterGlobal: true, unidadeId: null, unidadesGerenciadas: Object.keys(unidades), permissoes: [...PERMISSOES_PADRAO_FIXAS, ...PERMISSOES_LISTA.map(p => p.key)] };
         }
         const f = funcionarios.find(x => normalizar(x.login) === lNorm && String(x.senha || '') === senha);
         if (!f) return null;
         if (f.ativo === false) return { bloqueado: true, nome: f.login };
         const isGlobal = f.masterGlobal === true;
         const gerenciadas = obterUnidadesGerenciadas(f);
-        const permsBase = Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades') : [];
+        const permsBase = filtrarPermissoesConfiguraveis(f.permissoes);
         return {
             id: f.id,
             login: f.login,
@@ -1208,7 +1211,7 @@
             masterGlobal: isGlobal,
             unidadeId: isGlobal ? null : (f.unidadeId || gerenciadas[0] || UNIDADE_PADRAO_ID),
             unidadesGerenciadas: isGlobal ? Object.keys(unidades) : gerenciadas,
-            permissoes: isGlobal ? ['ver_fila', ...PERMISSOES_LISTA.map(p => p.key)] : ['ver_fila', ...permsBase]
+            permissoes: isGlobal ? [...PERMISSOES_PADRAO_FIXAS, ...PERMISSOES_LISTA.map(p => p.key)] : [...PERMISSOES_PADRAO_FIXAS, ...permsBase]
         };
     }
 
@@ -1420,7 +1423,7 @@
             role: 'operador',
             unidadeId: uPadrao,
             unidadesGerenciadas: [],
-            permissoes: ['chamar_bipagem']
+            permissoes: []
         });
     }
 
@@ -1516,7 +1519,7 @@
                                 unidadeId: isGlobal ? null : (f.unidadeId || gerenciadas[0] || UNIDADE_PADRAO_ID),
                                 unidadesGerenciadas: isGlobal ? [] : gerenciadas,
                                 role: (isGlobal || f.role === 'master' || gerenciadas.length > 0) ? 'master' : 'operador',
-                                permissoes: Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades') : []
+                                permissoes: filtrarPermissoesConfiguraveis(f.permissoes)
                             };
                         }
                     });
@@ -1633,7 +1636,7 @@
                 unidadeId: isGlobal ? null : uPrincipal,
                 unidadesGerenciadas: isGlobal ? [] : Array.from(new Set(gerenciadas)),
                 role: (isGlobal || r.role === 'master' || gerenciadas.length > 0) ? 'master' : 'operador',
-                permissoes: Array.isArray(r.permissoes) ? r.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades') : []
+                permissoes: filtrarPermissoesConfiguraveis(r.permissoes)
             };
         });
         if (document.getElementById('modalFuncionarios').classList.contains('aberto')) renderizarListaFuncionarios();
@@ -1708,7 +1711,7 @@
     }
 
     function preencherCheckboxesPermissao(listaPerms) {
-        const setPerms = new Set((Array.isArray(listaPerms) ? listaPerms : []).filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades'));
+        const setPerms = new Set(filtrarPermissoesConfiguraveis(listaPerms));
         document.querySelectorAll('.perm-item').forEach(cb => { cb.checked = setPerms.has(cb.value); });
         sincronizarCheckboxesPermissao();
     }
@@ -1723,7 +1726,7 @@
                 if (!selecionadas.includes(p.key)) selecionadas.push(p.key);
             });
         }
-        return selecionadas;
+        return filtrarPermissoesConfiguraveis(selecionadas);
     }
 
     function abrirModalFuncionarios() {
@@ -1768,7 +1771,7 @@
         document.getElementById('funcSenhaInput').value = '';
         document.getElementById('permFuncMaster').checked = false;
         renderizarCheckboxesUnidadesMaster([]);
-        preencherCheckboxesPermissao(['chamar_bipagem']);
+        preencherCheckboxesPermissao([]);
         const st = document.getElementById('funcStatusMsg');
         st.className = 'backup-status-msg';
         st.innerText = '';
@@ -1933,7 +1936,7 @@
                 const nomesMasters = uMasters.map(id => obterNomeUnidade(id)).join(', ');
                 const perms = isMasterPerfil
                     ? [`Master em: ${nomesMasters || obterNomeUnidade(uId)}`]
-                    : (Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades').map(k => mapaLabels[k] || k) : []);
+                    : filtrarPermissoesConfiguraveis(f.permissoes).map(k => mapaLabels[k] || k);
                 return `
                     <div class="func-item-card">
                         <div class="func-item-info">
