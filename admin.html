@@ -742,27 +742,42 @@
         }
         .btn-chamada-voltar {
             flex: 1;
-            padding: 9px 12px;
+            padding: 9px 10px;
             border-radius: 8px;
             border: 1px solid rgba(245, 158, 11, 0.45);
             background: rgba(245, 158, 11, 0.15);
             color: var(--warning);
             font-weight: 700;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             line-height: 1.2;
             cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-chamada-proximo {
+            flex: 1;
+            padding: 9px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            background: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+            font-weight: 800;
+            font-size: 0.82rem;
+            line-height: 1.2;
+            cursor: pointer;
+            white-space: nowrap;
         }
         .btn-chamada-confirmar {
             flex: 1;
-            padding: 9px 12px;
+            padding: 9px 10px;
             border-radius: 8px;
             border: none;
             background: var(--success);
             color: #06281e;
             font-weight: 800;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             line-height: 1.2;
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .backup-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
@@ -935,6 +950,7 @@
 
         <div class="chamada-footer">
             <button type="button" class="btn-chamada-voltar" onclick="devolverChamadaParaFila()">Cancelar</button>
+            <button type="button" class="btn-chamada-proximo" onclick="chamarProximoDaFila()">Próximo</button>
             <button type="button" class="btn-chamada-confirmar" onclick="confirmarChamadaBipagem()">Confirmar</button>
         </div>
     </div>
@@ -1836,7 +1852,7 @@
                 </div>
                 <div class="item-actions">
                     <button type="button" class="btn-sm btn-approve" onclick="aprovarLiberacaoAparelho('${item.deviceId}')">✓ Aprovar</button>
-                    <button type="button" class="btn-sm btn-del" onclick="recusarLiberacaoAparelho('${item.deviceId}')">✕ Recusar</button>
+                    <button type="button" class="btn-sm btn-del" onclick="recusarLiberacaoAparelho('${item.deviceId}')">🗑️ Recusar</button>
                 </div>
             </div>
         `).join('');
@@ -2708,6 +2724,12 @@
         filaRef.child(id).update({ prioridade: !estadoAtual });
     }
 
+    function obterFilaAguardandoOrdenada(excluirId = null) {
+        return filaItens
+            .filter(f => !f.bipado && !f.emBipagem && f.id !== excluirId)
+            .sort((a, b) => (a.prioridade !== b.prioridade ? (a.prioridade ? -1 : 1) : a.ordem - b.ordem));
+    }
+
     function preencherDadosModalChamada(item) {
         const nomeEl = document.getElementById('chamadaTagMotorista');
         const subEl = document.getElementById('chamadaSubOperador');
@@ -2789,6 +2811,63 @@
         });
     }
 
+    async function chamarProximoDaFila() {
+        const idAtual = chamadaAtivaId;
+        if (!idAtual) return;
+
+        const candidatos = obterFilaAguardandoOrdenada(idAtual);
+        const proximo = candidatos[0] || null;
+
+        const itemAtual = filaItens.find(f => f.id === idAtual);
+        if (itemAtual) {
+            itemAtual.emBipagem = false;
+            itemAtual.emBipagemPor = '';
+            itemAtual.emBipagemEm = 0;
+        }
+
+        if (!proximo) {
+            fecharModalChamadaBipagem();
+            try {
+                await filaRef.child(idAtual).update({
+                    emBipagem: false,
+                    emBipagemPor: null,
+                    emBipagemEm: 0
+                });
+            } catch (err) {
+                console.error('Erro ao devolver motorista atual:', err);
+            }
+            await abrirPopup({
+                tipo: 'info',
+                icone: 'ℹ️',
+                titulo: 'Fila de Espera Vazia',
+                mensagem: 'Não há outro motorista aguardando na fila. O motorista atual foi devolvido para a espera.',
+                textoConfirmar: 'Entendi',
+                somenteOk: true
+            });
+            return;
+        }
+
+        const quemChamou = usuarioLogado ? usuarioLogado.login : 'OPERADOR';
+        const agora = Date.now();
+        proximo.emBipagem = true;
+        proximo.emBipagemPor = quemChamou;
+        proximo.emBipagemEm = agora;
+        abrirModalChamadaBipagem(proximo.id);
+
+        try {
+            await filaRef.update({
+                [`${idAtual}/emBipagem`]: false,
+                [`${idAtual}/emBipagemPor`]: null,
+                [`${idAtual}/emBipagemEm`]: 0,
+                [`${proximo.id}/emBipagem`]: true,
+                [`${proximo.id}/emBipagemPor`]: quemChamou,
+                [`${proximo.id}/emBipagemEm`]: agora
+            });
+        } catch (err) {
+            console.error('Erro ao chamar próximo motorista:', err);
+        }
+    }
+
     async function marcarBipagem(id, estadoBipado) {
         if (estadoBipado) {
             iniciarChamadaBipagem(id);
@@ -2862,9 +2941,7 @@
             return;
         }
 
-        const aguardando = filaItens
-            .filter(f => !f.bipado && !f.emBipagem)
-            .sort((a, b) => (a.prioridade !== b.prioridade ? (a.prioridade ? -1 : 1) : a.ordem - b.ordem));
+        const aguardando = obterFilaAguardandoOrdenada();
         const emBipagem = filaItens
             .filter(f => !f.bipado && f.emBipagem)
             .sort((a, b) => a.emBipagemEm - b.emBipagemEm);
