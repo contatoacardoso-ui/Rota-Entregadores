@@ -717,20 +717,30 @@
             border: 1px solid rgba(245, 158, 11, 0.35);
             padding: 3px 9px;
             border-radius: 999px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .chamada-motorista-destaque .label-motorista {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 4px;
         }
         .chamada-motorista-destaque .nome-motorista {
-            font-size: 1.2rem;
+            display: block;
+            font-size: 1.25rem;
             font-weight: 800;
             color: var(--text);
             text-transform: uppercase;
             word-break: break-word;
-            margin-top: 2px;
+            line-height: 1.25;
         }
         .chamada-motorista-destaque .sub-operador {
             font-size: 0.8rem;
             color: var(--muted);
-            margin-top: 6px;
+            margin-top: 8px;
         }
         .chamada-footer {
             display: flex;
@@ -909,7 +919,7 @@
     </footer>
 </div>
 
-<!-- Modal Confirmação de Chamada para Bipagem (bloqueado até Cancelar ou Confirmar) -->
+<!-- Modal Confirmação de Chamada para Bipagem (bloqueado até Cancelar ou Confirmar; bloqueia reload) -->
 <div id="modalChamadaBipagem" class="modal-backdrop">
     <div class="modal-card tipo-bipagem">
         <div class="modal-header">
@@ -921,7 +931,8 @@
 
         <div class="chamada-motorista-destaque">
             <span class="tag-temp">⏳ FORA DA FILA DE ESPERA</span>
-            <div class="nome-motorista" id="chamadaTagMotorista">-</div>
+            <span class="label-motorista">MOTORISTA</span>
+            <span class="nome-motorista" id="chamadaTagMotorista">-</span>
             <div class="sub-operador" id="chamadaSubOperador">-</div>
         </div>
 
@@ -1337,13 +1348,24 @@
         atualizarEstadoBotaoInstalacao();
     });
 
+    function chamadaEstaAberta() {
+        const modalChamada = document.getElementById('modalChamadaBipagem');
+        return Boolean(modalChamada && modalChamada.classList.contains('aberto'));
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+        if (!chamadaEstaAberta()) return;
+        e.preventDefault();
+        e.returnValue = 'Confirme ou cancele a chamada para bipagem antes de sair ou atualizar.';
+        return e.returnValue;
+    });
+
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            const modalChamada = document.getElementById('modalChamadaBipagem');
-            if (modalChamada && modalChamada.classList.contains('aberto')) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
+        if (!chamadaEstaAberta()) return;
+        const isReloadShortcut = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'r');
+        if (e.key === 'Escape' || isReloadShortcut) {
+            e.preventDefault();
+            e.stopPropagation();
         }
     }, true);
 
@@ -1589,6 +1611,11 @@
 
     function normalizar(texto) {
         return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : "";
+    }
+
+    function obterNomeMotoristaItem(item) {
+        if (!item) return "";
+        return String(item.motorista || item.nome || item.motoristaNome || "").toUpperCase().trim();
     }
 
     function ehPerfilMasterPrincipal(obj) {
@@ -2506,9 +2533,10 @@
                 const dataItem = raw.dataFila || obterDataIsoDeTimestamp(tsCriacao) || hojeIso;
                 if (dataItem < hojeIso) { haRegistrosDiaAnterior = true; return; }
 
+                const nomeLimpo = String(raw.motorista || raw.nome || raw.motoristaNome || "").toUpperCase().trim();
                 filaItens.push({
                     id,
-                    motorista: String(raw.motorista || "").toUpperCase().trim(),
+                    motorista: nomeLimpo,
                     ordem: Number(raw.ordem) || 0,
                     bipado: Boolean(raw.bipado),
                     bipadoEm: Number(raw.bipadoEm) || 0,
@@ -2703,26 +2731,32 @@
         filaRef.child(id).update({ motorista: novoNome });
     }
 
+    function preencherDadosModalChamada(item) {
+        const nomeEl = document.getElementById('chamadaTagMotorista');
+        const subEl = document.getElementById('chamadaSubOperador');
+        const nomeMotorista = obterNomeMotoristaItem(item) || 'MOTORISTA SEM NOME';
+        if (nomeEl) nomeEl.textContent = nomeMotorista;
+        const operador = (item && item.emBipagemPor) || (usuarioLogado ? usuarioLogado.login : 'OPERADOR');
+        const horaChamada = formatarHoraInclusao(item && item.emBipagemEm);
+        if (subEl) subEl.textContent = `Chamado por ${operador} às ${horaChamada}`;
+    }
+
     function sincronizarModalChamada() {
         const modal = document.getElementById('modalChamadaBipagem');
         if (!modal || !modal.classList.contains('aberto') || !chamadaAtivaId) return;
         const item = filaItens.find(f => f.id === chamadaAtivaId);
-        if (!item || !item.emBipagem || item.bipado) {
+        if (!item || item.bipado) {
             fecharModalChamadaBipagem();
             return;
         }
-        const nomeMotorista = item.motorista || '-';
-        document.getElementById('chamadaTagMotorista').innerText = nomeMotorista;
-        const operador = item.emBipagemPor || (usuarioLogado ? usuarioLogado.login : 'OPERADOR');
-        const horaChamada = formatarHoraInclusao(item.emBipagemEm);
-        document.getElementById('chamadaSubOperador').innerText = `Chamado por ${operador} às ${horaChamada}`;
+        preencherDadosModalChamada(item);
     }
 
     function abrirModalChamadaBipagem(id) {
         const item = filaItens.find(f => f.id === id);
         if (!item) return;
         chamadaAtivaId = id;
-        sincronizarModalChamada();
+        preencherDadosModalChamada(item);
         document.getElementById('modalChamadaBipagem').classList.add('aberto');
     }
 
@@ -2735,13 +2769,17 @@
         const item = filaItens.find(f => f.id === id);
         if (!item || item.bipado) return;
         const quemChamou = usuarioLogado ? usuarioLogado.login : 'OPERADOR';
+        const agora = Date.now();
+        item.emBipagem = true;
+        item.emBipagemPor = quemChamou;
+        item.emBipagemEm = agora;
+        abrirModalChamadaBipagem(id);
         try {
             await filaRef.child(id).update({
                 emBipagem: true,
                 emBipagemPor: quemChamou,
-                emBipagemEm: Date.now()
+                emBipagemEm: agora
             });
-            abrirModalChamadaBipagem(id);
         } catch (err) {
             console.error('Erro ao puxar motorista para bipagem:', err);
         }
@@ -2864,13 +2902,14 @@
             html += emBipagem.map(item => {
                 const horaChamada = formatarHoraInclusao(item.emBipagemEm);
                 const quemChamou = item.emBipagemPor ? `Chamado por ${item.emBipagemPor}` : 'Em chamada';
+                const nomeMotorista = obterNomeMotoristaItem(item);
                 return `
                     <div class="fila-card em-bipagem">
                         <div class="fila-topo-linha">
                             <div class="fila-info">
                                 <span class="fila-pos">📦</span>
                                 <div class="fila-nome-wrap">
-                                    <div class="fila-nome">${item.motorista}</div>
+                                    <div class="fila-nome">${nomeMotorista}</div>
                                     <div class="fila-em-bip-meta">⏳ ${quemChamou} às ${horaChamada}</div>
                                 </div>
                             </div>
@@ -2887,7 +2926,8 @@
         if (aguardando.length > 0) {
             html += `<div class="fila-section-title"><span>Aguardando Bipagem</span><span>${aguardando.length}</span></div>`;
             html += aguardando.map((item, idx) => {
-                const nomeEscapado = item.motorista.replace(/'/g, "\\'");
+                const nomeMotorista = obterNomeMotoristaItem(item);
+                const nomeEscapado = nomeMotorista.replace(/'/g, "\\'");
                 const horaInclusao = formatarHoraInclusao(item.criadoEm);
                 const tagPrio = item.prioridade ? `<div><span class="fila-prio-tag">⭐ PRIORIDADE</span></div>` : '';
                 return `
@@ -2896,7 +2936,7 @@
                             <div class="fila-info">
                                 <span class="fila-pos">#${idx + 1}</span>
                                 <div class="fila-nome-wrap">
-                                    <div class="fila-nome">${item.motorista}</div>
+                                    <div class="fila-nome">${nomeMotorista}</div>
                                     ${tagPrio}
                                 </div>
                             </div>
@@ -2918,7 +2958,8 @@
         if (bipados.length > 0) {
             html += `<div class="fila-section-title" style="margin-top:20px;"><span>Enviados para Bipagem</span><span>${bipados.length}</span></div>`;
             html += bipados.map(item => {
-                const nomeEscapado = item.motorista.replace(/'/g, "\\'");
+                const nomeMotorista = obterNomeMotoristaItem(item);
+                const nomeEscapado = nomeMotorista.replace(/'/g, "\\'");
                 const horaBipado = formatarHoraInclusao(item.bipadoEm);
                 const quemBipouLabel = item.bipadoPor ? `<div class="fila-bip-meta">✓ Bipado por: ${item.bipadoPor}</div>` : '';
                 return `
@@ -2927,7 +2968,7 @@
                             <div class="fila-info">
                                 <span class="fila-hora-bipado">🕒 ${horaBipado}</span>
                                 <div class="fila-nome-wrap">
-                                    <div class="fila-nome">${item.motorista}</div>
+                                    <div class="fila-nome">${nomeMotorista}</div>
                                     ${quemBipouLabel}
                                 </div>
                             </div>
