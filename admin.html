@@ -223,7 +223,7 @@
         .popup-opcao-btn.ativa { border-color: var(--success); background: rgba(16, 185, 129, 0.14); color: #ecfdf5; }
         .popup-opcao-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
 
-        .install-footer { margin-top: auto; padding-top: 26px; padding-bottom: 6px; text-align: center; }
+        .install-footer { display: none; margin-top: auto; padding-top: 26px; padding-bottom: 6px; text-align: center; }
         .btn-install-discreto { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; font-weight: 600; padding: 7px 14px; border-radius: 20px; cursor: pointer; }
 
         .qr-box-preview { background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 12px 0; color: #0f172a; }
@@ -398,7 +398,7 @@
         <div class="ajustes-menu-list">
             <button type="button" class="btn-ajuste-item" id="btnAjusteUnidadesMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalUnidades();"><span>🏢 Galpões e Empresas</span><span class="ajuste-sub">Master Geral</span></button>
             <button type="button" class="btn-ajuste-item" id="btnAjusteLoginsMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalFuncionarios();"><span>👥 Logins e Permissões</span><span class="ajuste-sub" id="ajusteSubLogins">Master</span></button>
-            <button type="button" class="btn-ajuste-item" id="btnAjusteConfigSistema" style="display:none;" onclick="fecharModalAjustes(); abrirModalConfigSistema();"><span>🛠️ Configurações do Sistema</span><span class="ajuste-sub">Senha, backup e tela</span></button>
+            <button type="button" class="btn-ajuste-item" id="btnAjusteConfigSistema" style="display:none;" onclick="fecharModalAjustes(); abrirModalConfigSistema();"><span>🛠️ Configurações do Sistema</span><span class="ajuste-sub">Senha e backup</span></button>
         </div>
 
         <div class="ajustes-secao-label">Sessão</div>
@@ -427,12 +427,7 @@
         </div>
 
         <div class="perm-section-box">
-            <div class="perm-section-title"><span>Modo de Tela e Conexão</span></div>
-            <div class="item-actions" style="margin-bottom:8px;">
-                <button type="button" class="btn-sm btn-edit" onclick="definirModoTela('auto')">Auto</button>
-                <button type="button" class="btn-sm btn-approve" onclick="definirModoTela('mobile')">Mobile</button>
-                <button type="button" class="btn-sm" style="background:var(--primary); color:#fff;" onclick="definirModoTela('desktop')">Desktop</button>
-            </div>
+            <div class="perm-section-title"><span>Conexão</span></div>
             <button type="button" class="btn-seletor-popup" style="width:100%; justify-content:center;" onclick="destacarRefsUnidade()">🔄 Reconectar Firebase da Unidade</button>
         </div>
 
@@ -618,7 +613,6 @@
     const CHAVE_LOGIN_SALVO = "adminLoginSalvo";
     const CHAVE_PIN_SALVO = "adminPinSalvo";
     const CHAVE_CACHE_UNIDADES = "bipAdminUnidadesCache";
-    const CHAVE_MODO_TELA = "bipAdminModoTela";
 
     function carregarCacheUnidades() {
         try {
@@ -640,6 +634,7 @@
     let senhaMasterBanco = null, usuarioLogado = null;
     let erroBancoFila = false, codigoErroBanco = "";
     let chamadaAtivaId = null;
+    let deferredInstallPrompt = null;
 
     function normalizar(t) { return t ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : ""; }
     function slugUnidadeId(nome) {
@@ -675,20 +670,43 @@
         return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function aplicarModoTela(modo) {
-        const escolhido = modo || localStorage.getItem(CHAVE_MODO_TELA) || 'auto';
-        localStorage.setItem(CHAVE_MODO_TELA, escolhido);
+    function aplicarModoTelaAuto() {
         document.body.classList.remove('device-mobile', 'device-desktop');
-        if (escolhido === 'desktop') document.body.classList.add('device-desktop');
-        else if (escolhido === 'mobile') document.body.classList.add('device-mobile');
-        else document.body.classList.add(window.innerWidth >= 900 ? 'device-desktop' : 'device-mobile');
+        document.body.classList.add(window.innerWidth >= 900 ? 'device-desktop' : 'device-mobile');
     }
 
-    function definirModoTela(modo) {
-        aplicarModoTela(modo);
-        const st = document.getElementById('configSistemaStatusMsg');
-        if (st) { st.className = 'backup-status-msg ok'; st.innerText = `✓ Modo de tela: ${modo.toUpperCase()}`; }
+    function estaInstalado() {
+        return window.matchMedia('(display-mode: standalone)').matches
+            || window.matchMedia('(display-mode: fullscreen)').matches
+            || window.navigator.standalone === true;
     }
+
+    function atualizarVisibilidadeInstalacao() {
+        const footer = document.getElementById('installFooter');
+        if (!footer) return;
+        footer.style.display = (!estaInstalado() && deferredInstallPrompt) ? 'block' : 'none';
+    }
+
+    async function acaoBotaoInstalar() {
+        if (estaInstalado() || !deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+            const outcome = await deferredInstallPrompt.userChoice;
+            if (outcome && outcome.outcome === 'accepted') deferredInstallPrompt = null;
+        } catch (_) {}
+        atualizarVisibilidadeInstalacao();
+    }
+
+    window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        atualizarVisibilidadeInstalacao();
+    });
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        atualizarVisibilidadeInstalacao();
+    });
+    window.addEventListener('resize', aplicarModoTelaAuto);
 
     function abrirPopupSelecaoUnidade(modo) {
         if ((modo === 'filtroFunc' || modo === 'formFunc') && !ehMasterGlobal(usuarioLogado)) return;
@@ -1411,10 +1429,10 @@
         document.getElementById('modalQrDiario').classList.add('aberto');
     }
     function fecharModalQrDiario() { document.getElementById('modalQrDiario').classList.remove('aberto'); }
-    function acaoBotaoInstalar() { alert('Use o menu do navegador para instalar na tela inicial.'); }
 
     (function init() {
-        aplicarModoTela();
+        aplicarModoTelaAuto();
+        atualizarVisibilidadeInstalacao();
         const loginSalvo = localStorage.getItem(CHAVE_LOGIN_SALVO);
         const pinSalvo = localStorage.getItem(CHAVE_PIN_SALVO);
         if (loginSalvo) document.getElementById('loginUsuarioInput').value = loginSalvo;
