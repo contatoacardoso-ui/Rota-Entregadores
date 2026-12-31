@@ -2826,10 +2826,21 @@
         });
     }
 
-    function marcarBipagem(id, estadoBipado) {
+    async function marcarBipagem(id, estadoBipado) {
         if (estadoBipado) {
             iniciarChamadaBipagem(id);
         } else {
+            if (!usuarioLogado || usuarioLogado.role !== 'master') {
+                await abrirPopup({
+                    tipo: 'warning',
+                    icone: '🔒',
+                    titulo: 'Acesso Restrito',
+                    mensagem: 'Apenas usuários <strong>MASTER</strong> podem devolver um motorista bipado para a fila.',
+                    textoConfirmar: 'Entendi',
+                    somenteOk: true
+                });
+                return;
+            }
             filaRef.child(id).update({
                 bipado: false,
                 bipadoEm: 0,
@@ -2903,6 +2914,7 @@
             return;
         }
 
+        const isMaster = Boolean(usuarioLogado && usuarioLogado.role === 'master');
         const podePrio = temPermissao('podeMarcarPrioridadeFila');
         const podeEditarFila = temPermissao('podeEditarMotoristaFila');
         const podeExcluirFila = temPermissao('podeExcluirMotoristaFila');
@@ -2989,7 +3001,7 @@
                         </div>
                         <div class="fila-actions">
                             ${podeEditarFila ? `<button class="btn-edit-fila" onclick="editarMotoristaFila('${item.id}', '${nomeEscapado}')" title="Editar motorista">✏️</button>` : ''}
-                            <button class="btn-desfazer-bip" onclick="marcarBipagem('${item.id}', false)">↩ Voltar</button>
+                            ${isMaster ? `<button class="btn-desfazer-bip" onclick="marcarBipagem('${item.id}', false)">↩ Voltar</button>` : ''}
                             ${podeExcluirFila ? `<button class="btn-rm-fila" onclick="removerDaFila('${item.id}')" title="Remover">✕</button>` : ''}
                         </div>
                     </div>
