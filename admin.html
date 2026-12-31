@@ -431,7 +431,7 @@
         <input type="hidden" id="editUnidadeIdOriginal">
         <div class="form-group">
             <label for="editUnidadeNomeInput">Nome do Galpão / Empresa *</label>
-            <input type="text" id="editUnidadeNomeInput" placeholder="Ex: J&T - Nova Franquia">
+            <input type="text" id="editUnidadeNomeInput" placeholder="Ex: J&T - Taquara">
         </div>
         <label class="perm-check-card" for="editUnidadeMigrarChaveCheck" style="margin-bottom: 8px;">
             <input type="checkbox" id="editUnidadeMigrarChaveCheck">
@@ -445,7 +445,7 @@
     </div>
 </div>
 
-<!-- Demais modais mantidos (Reset, Senha, Funcionários, Perfil, QR, Backup, Popup) -->
+<!-- Demais modais -->
 <div id="modalResetIngresso" class="modal-backdrop" onclick="if(event.target===this) fecharModalResetIngresso()">
     <div class="modal-card tipo-warning">
         <div class="modal-header"><div class="modal-header-left"><div class="modal-icon">🎟️</div><h3>Resetar Ingresso do Dia</h3></div><button class="btn-modal-x" onclick="fecharModalResetIngresso()">✕</button></div>
@@ -599,8 +599,6 @@
     const MASTER_SENHA_PADRAO = "1234";
     const CHAVE_MASTER_SENHA_LOCAL = "adminMasterSenhaOverride";
     const CHAVE_UNIDADE_MASTER_LOCAL = "masterUnidadeAtiva";
-    const CHAVE_LOGIN_SALVO = "adminLoginSalvo";
-    const CHAVE_PIN_SALVO = "adminPinSalvo";
     const CHAVE_SESSAO_ATIVA = "sessaoAdminAtiva";
 
     let unidades = { ...UNIDADES_PADRAO };
@@ -609,7 +607,7 @@
     let filaItens = [], funcionarios = [], liberacoesPendentes = [];
     let senhaMasterBanco = null, usuarioLogado = null;
     let erroBancoFila = false, codigoErroBanco = "";
-    let chamadaAtivaId = null, resolverPopup = null, eventoInstalacaoPendente = null;
+    let chamadaAtivaId = null;
 
     function normalizar(t) { return t ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : ""; }
     function slugUnidadeId(nome) {
@@ -638,11 +636,6 @@
             podeMarcarPrioridadeFila: p.podeMarcarPrioridadeFila !== false,
             podeExcluirMotoristaFila: p.podeExcluirMotoristaFila !== false
         };
-    }
-    function temPermissao(chave) {
-        if (!usuarioLogado) return false;
-        if (ehMasterGlobal(usuarioLogado) || usuarioLogado.role === 'master') return true;
-        return Boolean(normalizarPermissoes(usuarioLogado.perms, usuarioLogado.role)[chave]);
     }
     function obterDataHojeIso(d = new Date()) {
         const pad = n => String(n).padStart(2, '0');
@@ -744,30 +737,41 @@
         }
 
         try {
-            const novoId = migrarChave ? slugUnidadeId(novoNome) : antigoId;
-            if (!migrarChave || novoId === antigoId) {
-                await unidadesConfigRef.child(antigoId).update({ nome: novoNome, atualizadoEm: Date.now() });
+            await unidadesConfigRef.child(antigoId).update({ nome: novoNome, atualizadoEm: Date.now() });
+
+            if (!migrarChave) {
                 st.className = 'backup-status-msg ok';
                 st.innerText = '✓ Nome atualizado para todos os usuários vinculados.';
                 setTimeout(() => fecharModalEditarUnidade(), 900);
                 return;
             }
 
-            // Migra chave (ID) + atualiza todos os usuários e dados da unidade
-            const [snapUnidDados, snapFunc] = await Promise.all([
-                db.ref(`unidades/${antigoId}`).once('value'),
-                funcionariosRef.once('value')
-            ]);
-
-            const updates = {};
-            updates[`config/unidades/${novoId}`] = { id: novoId, nome: novoNome, ativa: true, atualizadoEm: Date.now() };
-            updates[`config/unidades/${antigoId}`] = null;
-
-            if (snapUnidDados.exists()) {
-                updates[`unidades/${novoId}`] = snapUnidDados.val();
-                updates[`unidades/${antigoId}`] = null;
+            const novoId = slugUnidadeId(novoNome);
+            if (novoId === antigoId) {
+                st.className = 'backup-status-msg ok';
+                st.innerText = '✓ Nome atualizado (chave mantida).';
+                setTimeout(() => fecharModalEditarUnidade(), 900);
+                return;
             }
 
+            const updates = {
+                [`config/unidades/${novoId}`]: { id: novoId, nome: novoNome, ativa: true, atualizadoEm: Date.now() },
+                [`config/unidades/${antigoId}`]: null
+            };
+
+            let unidadeMigrada = false;
+            try {
+                const snapUnidDados = await db.ref(`unidades/${antigoId}`).once('value');
+                if (snapUnidDados.exists()) {
+                    updates[`unidades/${novoId}`] = snapUnidDados.val();
+                    updates[`unidades/${antigoId}`] = null;
+                    unidadeMigrada = true;
+                }
+            } catch (_) {
+                // Ignora se o nó da unidade ainda não existir ou estiver bloqueado
+            }
+
+            const snapFunc = await funcionariosRef.once('value');
             const funcData = snapFunc.val() || {};
             let usuariosAtualizados = 0;
             Object.entries(funcData).forEach(([fid, fval]) => {
@@ -778,13 +782,22 @@
             });
 
             await db.ref().update(updates);
+
             if (unidadeAtivaId === antigoId) {
                 unidadeAtivaId = novoId;
                 localStorage.setItem(CHAVE_UNIDADE_MASTER_LOCAL, novoId);
             }
+
             st.className = 'backup-status-msg ok';
-            st.innerText = `✓ Unidade migrada e ${usuariosAtualizados} usuário(s) atualizados.`;
-            setTimeout(() => { fecharModalEditarUnidade(); destacarRefsUnidade(); }, 1000);
+            st.innerText = unidadeMigrada
+                ? `✓ Unidade migrada e ${usuariosAtualizados} usuário(s) atualizados.`
+                : `✓ Nome e ${usuariosAtualizados} usuário(s) atualizados (nó legado sem dados).`;
+
+            setTimeout(() => {
+                fecharModalEditarUnidade();
+                aplicarPermissoesSessao();
+                destacarRefsUnidade();
+            }, 1000);
         } catch (err) {
             st.className = 'backup-status-msg erro';
             st.innerText = `✕ Erro: ${err.message || err}`;
@@ -821,7 +834,7 @@
             container.innerHTML = `
                 <div class="erro-banco-box">
                     <p>Erro de acesso ao banco Firebase em unidades/${unidadeAtivaId}/fila_bipagem.</p>
-                    <small>Código: ${codigoErroBanco}. Verifique nas Realtime Database Rules do Firebase se <code>config/unidades</code> e <code>unidades/$unidadeId</code> têm permissão de leitura/escrita.</small>
+                    <small>Código: ${codigoErroBanco}. Publique as regras incluindo <code>unidades</code> no Firebase Realtime Database.</small>
                     <button type="button" class="btn-retry-db" onclick="destacarRefsUnidade()">🔄 Tentar novamente</button>
                 </div>
             `;
@@ -874,7 +887,6 @@
         container.innerHTML = html;
     }
 
-    // Funções auxiliares de autenticação, UI e listeners
     function popularSeletorUnidades(el, incluirTodas, valor) {
         if (!el) return;
         const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
@@ -1001,7 +1013,6 @@
         if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
     });
 
-    // Demais handlers mínimos para manter funcionamento completo
     function renderizarLiberacoesPendentes() { document.getElementById('boxLiberacoesAparelho').style.display = liberacoesPendentes.length ? 'block' : 'none'; }
     function abrirModalResetIngresso() { document.getElementById('modalResetIngresso').classList.add('aberto'); }
     function fecharModalResetIngresso() { document.getElementById('modalResetIngresso').classList.remove('aberto'); }
