@@ -171,13 +171,19 @@
             line-height: 1.35;
         }
         .status-solicitacao.recusado { color: var(--danger); }
+        .verificando { text-align: center; }
         .bloqueado { text-align: center; border-color: rgba(239, 68, 68, 0.5); }
         .bloqueado h1 { color: var(--danger); }
     </style>
 </head>
 <body>
 
-<div class="card" id="telaValida">
+<div class="card verificando" id="telaVerificando">
+    <h1>Validando acesso...</h1>
+    <p class="sub" id="subVerificando">Aguarde um instante.</p>
+</div>
+
+<div class="card" id="telaValida" style="display:none;">
     <div>
         <span class="badge-dia" id="labelDataHoje">📅 Hoje</span>
         <span class="token-pill" id="labelTokenStatus">Ingresso único</span>
@@ -300,7 +306,6 @@
     const tokenEsperadoHoje = gerarTokenDia(hojeIso);
     const deviceId = obterDeviceId();
 
-    // Aceita leitura direta do QR com data de hoje mesmo sem tk na URL
     const qrValidoHoje = /^\d{4}-\d{2}-\d{2}$/.test(diaParam)
         && diaParam === hojeIso
         && (!tkParam || tkParam === tokenEsperadoHoje);
@@ -362,8 +367,15 @@
         msg.style.display = 'block';
     }
 
+    function exibirFormularioValido() {
+        document.getElementById('telaVerificando').style.display = 'none';
+        document.getElementById('telaBloqueada').style.display = 'none';
+        document.getElementById('telaValida').style.display = 'block';
+    }
+
     function bloquearTela(titulo, motivo, mostrarBotaoLiberar = false) {
         pararTimerTicket();
+        document.getElementById('telaVerificando').style.display = 'none';
         document.getElementById('telaValida').style.display = 'none';
         document.getElementById('telaBloqueada').style.display = 'block';
         document.getElementById('tituloBloqueio').innerText = titulo;
@@ -547,12 +559,16 @@
             document.getElementById('subDescricao').innerText = 'Link único vinculado a este aparelho (válido por 20s, 1 uso).';
             document.getElementById('nomeMotorista').disabled = false;
             document.getElementById('btnEnviarFila').disabled = false;
+            exibirFormularioValido();
             iniciarTimerTicket(reserva.dados && reserva.dados.expiraEm ? reserva.dados.expiraEm : dados.expiraEm);
             setTimeout(() => document.getElementById('nomeMotorista').focus(), 40);
         } catch (err) {
             console.error('Erro ao validar ingresso:', err);
-            document.getElementById('subDescricao').innerText = 'Não foi possível validar o ingresso no banco.';
-            mostrarMensagem(`Erro em ${baseUnidade}/tickets_fila: ${err.code || err.message || err}`, true);
+            bloquearTela(
+                'Erro de Validação',
+                `Não foi possível validar o ingresso em ${baseUnidade}/tickets_fila (${err.code || err.message || err}).`,
+                false
+            );
         }
     }
 
