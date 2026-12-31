@@ -479,7 +479,7 @@
     </div>
 </div>
 
-<!-- Modal Editar / Migrar Unidade -->
+<!-- Modal Editar Unidade -->
 <div id="modalEditarUnidade" class="modal-backdrop" onclick="if(event.target===this) fecharModalEditarUnidade()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
@@ -491,10 +491,6 @@
             <label for="editUnidadeNomeInput">Nome do Galpão / Empresa *</label>
             <input type="text" id="editUnidadeNomeInput" placeholder="Ex: J&T - Taquara">
         </div>
-        <label class="perm-check-card" for="editUnidadeMigrarChaveCheck" style="margin-bottom: 8px;">
-            <input type="checkbox" id="editUnidadeMigrarChaveCheck">
-            <span>Também migrar a chave (ID) e atualizar automaticamente todos os usuários e filas vinculados</span>
-        </label>
         <div id="editUnidadeStatusMsg" class="backup-status-msg"></div>
         <div class="modal-footer">
             <button type="button" class="btn-modal-cancel" onclick="fecharModalEditarUnidade()">Cancelar</button>
@@ -901,7 +897,6 @@
         if (!u) return;
         document.getElementById('editUnidadeIdOriginal').value = unidadeId;
         document.getElementById('editUnidadeNomeInput').value = u.nome || '';
-        document.getElementById('editUnidadeMigrarChaveCheck').checked = false;
         const st = document.getElementById('editUnidadeStatusMsg');
         st.className = 'backup-status-msg';
         st.innerText = '';
@@ -913,7 +908,6 @@
         if (!ehMasterGlobal(usuarioLogado)) return;
         const antigoId = document.getElementById('editUnidadeIdOriginal').value;
         const novoNome = document.getElementById('editUnidadeNomeInput').value.trim();
-        const migrarChave = document.getElementById('editUnidadeMigrarChaveCheck').checked;
         const st = document.getElementById('editUnidadeStatusMsg');
 
         if (!novoNome) {
@@ -927,52 +921,11 @@
             unidades[antigoId] = { ...(unidades[antigoId] || { id: antigoId, ativa: true }), nome: novoNome };
             salvarCacheUnidades(unidades);
 
-            if (!migrarChave) {
-                aplicarPermissoesSessao();
-                renderizarListaUnidades();
-                st.className = 'backup-status-msg ok';
-                st.innerText = '✓ Nome atualizado para todos os usuários vinculados.';
-                setTimeout(() => fecharModalEditarUnidade(), 900);
-                return;
-            }
-
-            const novoId = slugUnidadeId(novoNome);
-            if (novoId === antigoId) {
-                aplicarPermissoesSessao();
-                st.className = 'backup-status-msg ok';
-                st.innerText = '✓ Nome atualizado (chave mantida).';
-                setTimeout(() => fecharModalEditarUnidade(), 900);
-                return;
-            }
-
-            const updates = {
-                [`config/unidades/${novoId}`]: { id: novoId, nome: novoNome, ativa: true, atualizadoEm: Date.now() },
-                [`config/unidades/${antigoId}`]: null
-            };
-            try {
-                const snapUnidDados = await db.ref(`unidades/${antigoId}`).once('value');
-                if (snapUnidDados.exists()) {
-                    updates[`unidades/${novoId}`] = snapUnidDados.val();
-                    updates[`unidades/${antigoId}`] = null;
-                }
-            } catch (_) {}
-
-            const snapFunc = await funcionariosRef.once('value');
-            const funcData = snapFunc.val() || {};
-            Object.entries(funcData).forEach(([fid, fval]) => {
-                if (fval && typeof fval === 'object' && (fval.unidadeId || UNIDADE_PADRAO_ID) === antigoId) {
-                    updates[`funcionarios/${fid}/unidadeId`] = novoId;
-                }
-            });
-
-            await db.ref().update(updates);
-            if (unidadeAtivaId === antigoId) {
-                unidadeAtivaId = novoId;
-                localStorage.setItem(CHAVE_UNIDADE_MASTER_LOCAL, novoId);
-            }
+            aplicarPermissoesSessao();
+            renderizarListaUnidades();
             st.className = 'backup-status-msg ok';
-            st.innerText = '✓ Unidade migrada e usuários atualizados.';
-            setTimeout(() => { fecharModalEditarUnidade(); aplicarPermissoesSessao(); destacarRefsUnidade(); }, 1000);
+            st.innerText = '✓ Nome atualizado para todos os usuários vinculados.';
+            setTimeout(() => fecharModalEditarUnidade(), 900);
         } catch (err) {
             st.className = 'backup-status-msg erro';
             st.innerText = `✕ Erro: ${err.code || err.message || err}`;
