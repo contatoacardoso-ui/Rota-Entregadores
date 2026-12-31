@@ -72,6 +72,30 @@
             font-weight: 700;
             flex-wrap: wrap;
         }
+        .session-unidade-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .unidade-pill {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border);
+            padding: 4px 9px;
+            border-radius: 7px;
+            white-space: nowrap;
+        }
+        .session-unidade-select {
+            width: auto;
+            min-width: 190px;
+            padding: 5px 9px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            border-radius: 7px;
+        }
         .session-role-group {
             display: inline-flex;
             align-items: center;
@@ -504,6 +528,10 @@
         .func-item-info span { display: block; font-size: 0.77rem; color: var(--muted); margin-top: 3px; }
         .func-status-inativo { color: var(--danger) !important; font-weight: 700; }
 
+        .unidade-add-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .unidade-add-row input { flex: 1; }
+        .unidade-add-row button { padding: 0 14px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
         .install-footer { margin-top: auto; padding-top: 26px; padding-bottom: 6px; text-align: center; }
         .btn-install-discreto {
             background: transparent;
@@ -606,6 +634,7 @@
             overscroll-behavior: contain;
         }
         #modalPerfilForm { z-index: 1040; }
+        #modalUnidades { z-index: 1045; }
         #modalResetIngresso { z-index: 1050; }
         #modalChamadaBipagem { z-index: 1055; }
         #modalPopup { z-index: 1060; }
@@ -852,7 +881,7 @@
 <div class="container">
     <div id="loginScreen" class="box">
         <h2 style="margin-bottom: 6px; font-size: 1.2rem;">Acesso ao Galpão</h2>
-        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 16px;">Entre com seu login de funcionário ou acesso Master</p>
+        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 16px;">Entre com seu login de funcionário ou acesso Master Geral</p>
 
         <div class="form-group">
             <label for="loginUsuarioInput">Login</label>
@@ -885,6 +914,10 @@
                     <button type="button" class="btn-config-gear" id="btnEngrenagemAjustes" onclick="abrirModalAjustes()" title="Ajustes da Conta">⚙️</button>
                 </div>
             </div>
+            <div class="session-unidade-wrap">
+                <span class="unidade-pill" id="sessaoUnidadeLabel">🏢 -</span>
+                <select id="seletorUnidadeMaster" class="session-unidade-select" style="display:none;" onchange="trocarUnidadeAtivaMaster(this.value)" title="Trocar Galpão / Empresa"></select>
+            </div>
         </div>
 
         <main id="conteudoFilaPrincipal">
@@ -892,7 +925,7 @@
                 <div class="fila-qr-bar">
                     <div class="fila-qr-info">
                         <p>Entrada na fila via QR Code</p>
-                        <span>Acesso exclusivo pela leitura do QR Code do dia.</span>
+                        <span id="qrUnidadeDescricao">Acesso exclusivo pela leitura do QR Code do dia.</span>
                     </div>
                     <button type="button" class="btn-qr-dia" id="btnQrDiario" onclick="abrirModalQrDiario()">📱 QR Code do Dia</button>
                 </div>
@@ -961,12 +994,13 @@
 
         <div class="modal-highlight-box" style="margin-top:0;">
             <p><strong id="ajustePerfilLogin">-</strong></p>
+            <p id="ajusteUnidadeAtual">-</p>
         </div>
 
         <div class="ajustes-menu-list">
             <button type="button" class="btn-ajuste-item" id="btnAjusteResetIngresso" onclick="fecharModalAjustes(); abrirModalResetIngresso();">
                 <span>🎟️ Resetar Ingresso do Dia</span>
-                <span class="ajuste-sub">Master / Autorizado</span>
+                <span class="ajuste-sub">Unidade atual</span>
             </button>
 
             <button type="button" class="btn-ajuste-item" onclick="fecharModalAjustes(); abrirModalTrocarSenha();">
@@ -974,9 +1008,14 @@
                 <span class="ajuste-sub">Alterar senha</span>
             </button>
 
+            <button type="button" class="btn-ajuste-item" id="btnAjusteUnidadesMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalUnidades();">
+                <span>🏢 Galpões e Empresas</span>
+                <span class="ajuste-sub">Master Geral</span>
+            </button>
+
             <button type="button" class="btn-ajuste-item" id="btnAjusteLoginsMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalFuncionarios();">
                 <span>👥 Logins e Permissões</span>
-                <span class="ajuste-sub">Master</span>
+                <span class="ajuste-sub">Master Geral</span>
             </button>
 
             <button type="button" class="btn-ajuste-item" id="btnAjusteBackupMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalBackup();">
@@ -996,6 +1035,40 @@
     </div>
 </div>
 
+<!-- Modal Galpões / Empresas (Apenas MASTER Geral) -->
+<div id="modalUnidades" class="modal-backdrop" onclick="if(event.target===this) fecharModalUnidades()">
+    <div class="modal-card tipo-info">
+        <div class="modal-header">
+            <div class="modal-header-left">
+                <div class="modal-icon">🏢</div>
+                <h3>Galpões e Empresas</h3>
+            </div>
+            <button class="btn-modal-x" onclick="fecharModalUnidades()" title="Fechar">✕</button>
+        </div>
+
+        <p class="modal-body" style="margin-bottom: 10px;">
+            Cadastre franquias ou empresas para isolar filas, tickets, QR Codes e usuários.
+        </p>
+
+        <div class="unidade-add-row">
+            <input type="text" id="novaUnidadeNomeInput" placeholder="Ex: Imile - Franquia Curicica" onkeydown="if(event.key==='Enter') cadastrarUnidade()">
+            <button type="button" onclick="cadastrarUnidade()">➕ Adicionar</button>
+        </div>
+
+        <div id="unidadeStatusMsg" class="backup-status-msg"></div>
+
+        <div class="fila-section-title">
+            <span>Unidades Cadastradas</span>
+            <span id="unidadesQtdBadge">0</span>
+        </div>
+        <div id="listaUnidadesContainer"></div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-cancel" onclick="fecharModalUnidades()">Fechar</button>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Resetar Ingresso Único -->
 <div id="modalResetIngresso" class="modal-backdrop" onclick="if(event.target===this) fecharModalResetIngresso()">
     <div class="modal-card tipo-warning">
@@ -1008,12 +1081,12 @@
         </div>
 
         <div class="modal-body" style="margin-bottom: 10px;">
-            Libera este dispositivo caso um motorista sem celular precise usar o aparelho novamente hoje, e opcionalmente consulta/invalida um ticket em <strong>tickets_fila</strong> ou <strong>tokens_fila</strong>.
+            Libera este dispositivo caso um motorista sem celular precise usar o aparelho novamente hoje na unidade ativa, e opcionalmente consulta/invalida um ticket.
         </div>
 
         <div class="form-group">
             <label for="resetPinGalpaoInput">PIN / Senha de Autorização *</label>
-            <input type="password" id="resetPinGalpaoInput" placeholder="Digite a senha do Master ou funcionário autorizado" onkeydown="if(event.key==='Enter') confirmarResetIngresso()">
+            <input type="password" id="resetPinGalpaoInput" placeholder="Digite a senha do Master ou responsável da unidade" onkeydown="if(event.key==='Enter') confirmarResetIngresso()">
         </div>
 
         <div class="form-group">
@@ -1065,7 +1138,7 @@
     </div>
 </div>
 
-<!-- Modal Lista de Funcionários e Permissões -->
+<!-- Modal Lista de Funcionários e Permissões (Apenas MASTER Geral) -->
 <div id="modalFuncionarios" class="modal-backdrop" onclick="if(event.target===this) fecharModalFuncionarios()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
@@ -1077,8 +1150,13 @@
         </div>
 
         <div class="func-header-bar">
-            <p>Gerencie os acessos e permissões da bipagem por usuário.</p>
+            <p>Gerencie os acessos por galpão/empresa. Usuários com "Master" no nome pertencem apenas à unidade vinculada.</p>
             <button type="button" class="btn-novo-func-popup" onclick="abrirModalNovoPerfil()">➕ Novo Funcionário</button>
+        </div>
+
+        <div class="form-group">
+            <label for="filtroFuncUnidadeSelect">Filtrar por Galpão / Empresa</label>
+            <select id="filtroFuncUnidadeSelect" onchange="renderizarListaFuncionarios()"></select>
         </div>
 
         <div class="fila-section-title" style="margin-top: 2px;">
@@ -1107,8 +1185,13 @@
         <input type="hidden" id="funcEditId">
 
         <div class="form-group">
+            <label for="funcUnidadeSelect">Galpão / Empresa *</label>
+            <select id="funcUnidadeSelect"></select>
+        </div>
+
+        <div class="form-group">
             <label for="funcLoginInput">Nome / Login *</label>
-            <input type="text" id="funcLoginInput" class="upper" placeholder="Ex: CARLOS">
+            <input type="text" id="funcLoginInput" class="upper" placeholder="Ex: CARLOS ou CARLOS MASTER">
         </div>
 
         <div class="form-group">
@@ -1129,7 +1212,7 @@
         <div style="margin-bottom: 10px;">
             <label class="perm-check-card" for="permFuncMaster">
                 <input type="checkbox" id="permFuncMaster" onchange="aoMudarCheckboxMasterFunc()">
-                <span>👑 Função Master (Acesso Total à Bipagem)</span>
+                <span>👑 Master da Unidade (Acesso Total Somente Nesta Unidade)</span>
             </label>
         </div>
 
@@ -1151,7 +1234,7 @@
                 </label>
                 <label class="perm-check-card" for="permZerarFila">
                     <input type="checkbox" id="permZerarFila" checked>
-                    <span>🗑️ Zerar Fila Bipagem</span>
+                    <span>🗑️ Reset Automático</span>
                 </label>
 
                 <label class="perm-check-card" for="permMarcarPrioridadeFila">
@@ -1211,6 +1294,7 @@
 
         <div style="text-align:center;">
             <span class="qr-data-badge" id="qrBadgeData">Válido apenas hoje</span>
+            <p id="qrUnidadeBadgeTexto" style="font-size:0.84rem; font-weight:700; color:var(--text); margin-bottom:4px;"></p>
             <p style="font-size:0.82rem; color:var(--muted);">
                 Imprima e deixe no galpão. Acesso exclusivo pela leitura do QR Code; o código muda todo dia.
             </p>
@@ -1232,10 +1316,11 @@
 
 <div id="areaImpressaoQr">
     <h2>FILA DE BIPAGEM — MOTORISTAS</h2>
+    <p class="sub" id="qrPrintUnidadeLabel"></p>
     <p class="sub" id="qrPrintDataLabel"></p>
     <div class="qr-print-frame" id="qrContainerPrint"></div>
     <p class="aviso">
-        Escaneie com a câmera do celular para gerar seu ingresso único e entrar na fila de hoje. QR Code válido exclusivamente na data impressa.
+        Escaneie com a câmera do celular para gerar seu ingresso único e entrar na fila de hoje. QR Code válido exclusivamente na unidade e data impressas.
     </p>
 </div>
 
@@ -1252,12 +1337,12 @@
 
         <div class="backup-stats">
             <div class="backup-stat-card">
-                <span>Fila</span>
+                <span>Fila (Unid.)</span>
                 <strong id="backupQtdFila">0</strong>
             </div>
             <div class="backup-stat-card">
-                <span>Tickets</span>
-                <strong id="backupQtdTickets">0</strong>
+                <span>Unidades</span>
+                <strong id="backupQtdUnidades">0</strong>
             </div>
             <div class="backup-stat-card">
                 <span>Perfis</span>
@@ -1267,7 +1352,7 @@
 
         <div class="backup-section">
             <h4>📤 Exportar Backup (.JSON)</h4>
-            <p>Salva fila de bipagem, histórico de tickets (<code>tickets_fila</code>), solicitações de liberação e perfis de acesso em um arquivo JSON.</p>
+            <p>Salva todas as unidades (<code>unidades</code>), funcionários e configurações em um arquivo JSON.</p>
             <button class="btn-export-json" onclick="exportarBackupJson()">⬇️ Baixar Backup JSON</button>
         </div>
 
@@ -1588,16 +1673,28 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
-    const filaRef = db.ref('fila_bipagem');
-    const ticketsRef = db.ref('tickets_fila');
-    const tokensRef = db.ref('tokens_fila');
-    const liberacoesRef = db.ref('liberacoes_aparelho');
+
+    const UNIDADE_PADRAO_ID = "jt_taquara";
+    const UNIDADES_PADRAO = {
+        jt_taquara: { id: "jt_taquara", nome: "J&T - Franquia Taquara", ativa: true },
+        imile_curicica: { id: "imile_curicica", nome: "Imile - Franquia Curicica", ativa: true }
+    };
+
+    const unidadesConfigRef = db.ref('config/unidades');
     const funcionariosRef = db.ref('funcionarios');
     const masterConfigRef = db.ref('config/master');
 
     const MASTER_LOGIN_PADRAO = "MASTER";
     const MASTER_SENHA_PADRAO = "1234";
     const CHAVE_MASTER_SENHA_LOCAL = "adminMasterSenhaOverride";
+    const CHAVE_UNIDADE_MASTER_LOCAL = "masterUnidadeAtiva";
+
+    let unidades = { ...UNIDADES_PADRAO };
+    let unidadeAtivaId = UNIDADE_PADRAO_ID;
+    let filaRef = null;
+    let ticketsRef = null;
+    let tokensRef = null;
+    let liberacoesRef = null;
 
     let filaItens = [];
     let ticketsQtd = 0;
@@ -1615,15 +1712,38 @@
         return texto ? texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : "";
     }
 
-    function obterNomeMotoristaItem(item) {
-        if (!item) return "";
-        return String(item.motorista || item.nome || item.motoristaNome || "").toUpperCase().trim();
+    function slugUnidadeId(nome) {
+        const limpo = (nome || '')
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_+|_+$/g, "");
+        return limpo || `unidade_${Date.now()}`;
+    }
+
+    function obterNomeUnidade(unidadeId) {
+        const id = unidadeId || UNIDADE_PADRAO_ID;
+        if (unidades[id] && unidades[id].nome) return unidades[id].nome;
+        if (UNIDADES_PADRAO[id]) return UNIDADES_PADRAO[id].nome;
+        return id;
+    }
+
+    function ehMasterGlobal(obj) {
+        if (!obj) return false;
+        const loginNorm = normalizar(obj.login || obj.nome || '');
+        return loginNorm === normalizar(MASTER_LOGIN_PADRAO) && !obj.unidadeId;
     }
 
     function ehPerfilMasterPrincipal(obj) {
         if (!obj) return false;
         const loginNorm = normalizar(obj.login || obj.nome || '');
         return loginNorm === normalizar(MASTER_LOGIN_PADRAO);
+    }
+
+    function obterNomeMotoristaItem(item) {
+        if (!item) return "";
+        return String(item.motorista || item.nome || item.motoristaNome || "").toUpperCase().trim();
     }
 
     function obterSenhaMasterAtual() {
@@ -1659,9 +1779,108 @@
 
     function temPermissao(chave) {
         if (!usuarioLogado) return false;
-        if (usuarioLogado.role === 'master' || ehPerfilMasterPrincipal(usuarioLogado)) return true;
+        if (ehMasterGlobal(usuarioLogado)) return true;
+        if (usuarioLogado.role === 'master') return true;
         const perms = normalizarPermissoes(usuarioLogado.perms, usuarioLogado.role);
         return Boolean(perms[chave]);
+    }
+
+    function destacarRefsUnidade() {
+        if (filaRef) filaRef.off();
+        if (ticketsRef) ticketsRef.off();
+        if (tokensRef) tokensRef.off();
+        if (liberacoesRef) liberacoesRef.off();
+
+        const base = `unidades/${unidadeAtivaId}`;
+        filaRef = db.ref(`${base}/fila_bipagem`);
+        ticketsRef = db.ref(`${base}/tickets_fila`);
+        tokensRef = db.ref(`${base}/tokens_fila`);
+        liberacoesRef = db.ref(`${base}/liberacoes_aparelho`);
+
+        filaItens = [];
+        ticketsQtd = 0;
+        liberacoesPendentes = [];
+        erroBancoFila = false;
+        renderizarLiberacoesPendentes();
+        renderizarFila();
+
+        liberacoesRef.on('value', (snapshot) => {
+            const hojeIso = obterDataHojeIso();
+            const data = snapshot.val();
+            const lista = [];
+            if (data && typeof data === 'object') {
+                Object.entries(data).forEach(([deviceId, raw]) => {
+                    if (!raw || typeof raw !== 'object') return;
+                    if (raw.dataDia === hojeIso && raw.status === 'pendente') {
+                        lista.push({ deviceId, solicitadoEm: Number(raw.solicitadoEm) || 0 });
+                    }
+                });
+            }
+            liberacoesPendentes = lista.sort((a, b) => a.solicitadoEm - b.solicitadoEm);
+            renderizarLiberacoesPendentes();
+        });
+
+        ticketsRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            ticketsQtd = data && typeof data === 'object' ? Object.keys(data).length : 0;
+            atualizarResumoBackup();
+        });
+
+        filaRef.on('value', (snapshot) => {
+            erroBancoFila = false;
+            filaItens = [];
+            const data = snapshot.val();
+            const hojeIso = obterDataHojeIso();
+            let haRegistrosDiaAnterior = false;
+
+            if (data && typeof data === 'object') {
+                Object.keys(data).forEach(id => {
+                    const raw = data[id];
+                    if (!raw || typeof raw !== 'object') return;
+                    const tsCriacao = Number(raw.criadoEm) || extrairTimestampFirebasePush(id) || 0;
+                    const dataItem = raw.dataFila || obterDataIsoDeTimestamp(tsCriacao) || hojeIso;
+                    if (dataItem < hojeIso) { haRegistrosDiaAnterior = true; return; }
+
+                    const nomeLimpo = String(raw.motorista || raw.nome || raw.motoristaNome || "").toUpperCase().trim();
+                    filaItens.push({
+                        id,
+                        motorista: nomeLimpo,
+                        ordem: Number(raw.ordem) || 0,
+                        bipado: Boolean(raw.bipado),
+                        bipadoEm: Number(raw.bipadoEm) || 0,
+                        bipadoPor: String(raw.bipadoPor || raw.bipadoPorLogin || "").toUpperCase().trim(),
+                        bipadoPorLogin: String(raw.bipadoPorLogin || raw.bipadoPor || "").toUpperCase().trim(),
+                        emBipagem: Boolean(raw.emBipagem),
+                        emBipagemPor: String(raw.emBipagemPor || "").toUpperCase().trim(),
+                        emBipagemEm: Number(raw.emBipagemEm) || 0,
+                        criadoEm: tsCriacao,
+                        dataFila: dataItem,
+                        origem: raw.origem || 'qrcode',
+                        tokenId: String(raw.tokenId || '').trim(),
+                        prioridade: Boolean(raw.prioridade)
+                    });
+                });
+            }
+
+            if (haRegistrosDiaAnterior && !resetEmAndamento) { resetarFilaViradaDia('registros-dia-anterior'); return; }
+            atualizarResumoBackup();
+            renderizarFila();
+            sincronizarModalChamada();
+        }, (err) => {
+            erroBancoFila = true;
+            console.error('Erro ao ler fila_bipagem:', err);
+            renderizarFila();
+        });
+    }
+
+    function trocarUnidadeAtivaMaster(novaUnidadeId) {
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
+        if (!novaUnidadeId || novaUnidadeId === unidadeAtivaId) return;
+        fecharModalChamadaBipagem();
+        unidadeAtivaId = novaUnidadeId;
+        localStorage.setItem(CHAVE_UNIDADE_MASTER_LOCAL, unidadeAtivaId);
+        aplicarPermissoesSessao();
+        destacarRefsUnidade();
     }
 
     function obterDataHojeIso(dataObj = new Date()) {
@@ -1713,6 +1932,7 @@
         const funcAutorizado = funcionarios.find(f =>
             !ehPerfilMasterPrincipal(f) &&
             f.ativo !== false &&
+            (f.unidadeId || UNIDADE_PADRAO_ID) === unidadeAtivaId &&
             String(f.senha || '').trim() === pin &&
             (f.role === 'master' || normalizarPermissoes(f.perms, f.role).podeLiberarAcesso)
         );
@@ -1736,7 +1956,7 @@
                 tipo: 'warning',
                 icone: '🔒',
                 titulo: 'Acesso Restrito',
-                mensagem: 'Apenas perfis <strong>MASTER</strong> ou funcionários com permissão <strong>Liberar Acesso</strong> podem resetar ingressos.',
+                mensagem: 'Apenas o <strong>MASTER</strong> geral ou responsáveis com permissão <strong>Liberar Acesso</strong> na unidade podem resetar ingressos.',
                 textoConfirmar: 'Entendi',
                 somenteOk: true
             });
@@ -1765,7 +1985,7 @@
 
         const auth = validarPinAutorizacao(pin);
         if (!auth) {
-            setStatusResetIngresso('✕ PIN inválido ou sem permissão de Liberar Acesso.', 'erro');
+            setStatusResetIngresso('✕ PIN inválido ou sem permissão nesta unidade.', 'erro');
             return;
         }
 
@@ -1773,6 +1993,7 @@
         let acoes = [];
 
         try {
+            localStorage.removeItem(`fila_token_usado_${unidadeAtivaId}_${hojeIso}`);
             localStorage.removeItem(`fila_token_usado_${hojeIso}`);
             sessionStorage.removeItem(`fila_ticket_${hojeIso}`);
             sessionStorage.removeItem(`fila_slot_${hojeIso}`);
@@ -1786,7 +2007,7 @@
                 } else {
                     const snapAntigo = await tokensRef.child(ticketId).once('value');
                     if (!snapAntigo.exists()) {
-                        setStatusResetIngresso(`✕ Ticket "${ticketId}" não encontrado em tickets_fila nem em tokens_fila.`, 'erro');
+                        setStatusResetIngresso(`✕ Ticket "${ticketId}" não encontrado nesta unidade.`, 'erro');
                         return;
                     }
                     await tokensRef.child(ticketId).remove();
@@ -1853,7 +2074,7 @@
     let resetEmAndamento = false;
 
     async function resetarFilaViradaDia(motivo = '00:00') {
-        if (resetEmAndamento) return;
+        if (resetEmAndamento || !filaRef) return;
         resetEmAndamento = true;
         try {
             await filaRef.remove();
@@ -1897,8 +2118,8 @@
         }
     });
 
-    function gerarTokenDia(dataIso) {
-        const base = `${dataIso}|${SEGREDO_QR_DIARIO}`;
+    function gerarTokenDia(dataIso, unidadeId = unidadeAtivaId) {
+        const base = `${unidadeId}|${dataIso}|${SEGREDO_QR_DIARIO}`;
         let h1 = 0x811c9dc5;
         let h2 = 0x01000193;
         for (let i = 0; i < base.length; i++) {
@@ -1911,11 +2132,11 @@
         return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).slice(0, 12);
     }
 
-    function construirUrlQrDia(dataIso = obterDataHojeIso()) {
+    function construirUrlQrDia(dataIso = obterDataHojeIso(), unidadeId = unidadeAtivaId) {
         const baseAtual = window.location.href.split('#')[0].split('?')[0];
         const pastaBase = baseAtual.substring(0, baseAtual.lastIndexOf('/') + 1);
-        const token = gerarTokenDia(dataIso);
-        return `${pastaBase}${ARQUIVO_FILA_MOTORISTA}?dia=${encodeURIComponent(dataIso)}&tk=${encodeURIComponent(token)}`;
+        const token = gerarTokenDia(dataIso, unidadeId);
+        return `${pastaBase}${ARQUIVO_FILA_MOTORISTA}?unidade=${encodeURIComponent(unidadeId)}&dia=${encodeURIComponent(dataIso)}&tk=${encodeURIComponent(token)}`;
     }
 
     async function abrirModalQrDiario() {
@@ -1924,7 +2145,7 @@
                 tipo: 'warning',
                 icone: '🔒',
                 titulo: 'Função Desabilitada',
-                mensagem: 'Seu login não tem permissão para <strong>Gerar QR Code</strong>. Solicite ao acesso <strong>MASTER</strong>.',
+                mensagem: 'Seu login não tem permissão para <strong>Gerar QR Code</strong>.',
                 textoConfirmar: 'Entendi',
                 somenteOk: true
             });
@@ -1933,9 +2154,11 @@
 
         const hojeIso = obterDataHojeIso();
         const hojeBr = formatarDataBr(hojeIso);
-        const urlQr = construirUrlQrDia(hojeIso);
+        const nomeUnidade = obterNomeUnidade(unidadeAtivaId);
+        const urlQr = construirUrlQrDia(hojeIso, unidadeAtivaId);
 
         document.getElementById('qrBadgeData').innerText = `📅 Válido apenas hoje: ${hojeBr}`;
+        document.getElementById('qrUnidadeBadgeTexto').innerText = `🏢 ${nomeUnidade}`;
         document.getElementById('btnQrResetIngresso').style.display = temPermissao('podeLiberarAcesso') ? 'block' : 'none';
 
         const statusEl = document.getElementById('qrStatusFeedback');
@@ -1946,6 +2169,7 @@
         containerModal.innerHTML = '';
         containerPrint.innerHTML = '';
 
+        document.getElementById('qrPrintUnidadeLabel').innerText = `Unidade: ${nomeUnidade}`;
         document.getElementById('qrPrintDataLabel').innerText = `Data válida: ${hojeBr}`;
 
         if (typeof QRCode !== 'undefined') {
@@ -2041,7 +2265,15 @@
         if (!loginNorm || !senha) return null;
 
         if (loginNorm === normalizar(MASTER_LOGIN_PADRAO) && senha === obterSenhaMasterAtual()) {
-            return { id: null, login: MASTER_LOGIN_PADRAO, nome: MASTER_LOGIN_PADRAO, role: 'master', perms: obterPermissoesPadrao() };
+            return {
+                id: null,
+                login: MASTER_LOGIN_PADRAO,
+                nome: MASTER_LOGIN_PADRAO,
+                role: 'master',
+                masterGlobal: true,
+                unidadeId: null,
+                perms: obterPermissoesPadrao()
+            };
         }
 
         const funcEncontrado = funcionarios.find(f => !ehPerfilMasterPrincipal(f) && normalizar(f.login) === loginNorm && String(f.senha || '') === senha);
@@ -2049,16 +2281,27 @@
         if (funcEncontrado.ativo === false) return { bloqueado: true, nome: funcEncontrado.login };
 
         const roleEfetiva = funcEncontrado.role === 'master' ? 'master' : 'operador';
-        return { id: funcEncontrado.id, login: funcEncontrado.login, nome: funcEncontrado.login, role: roleEfetiva, perms: normalizarPermissoes(funcEncontrado.perms, roleEfetiva) };
+        const unidadeFunc = funcEncontrado.unidadeId || UNIDADE_PADRAO_ID;
+        return {
+            id: funcEncontrado.id,
+            login: funcEncontrado.login,
+            nome: funcEncontrado.login,
+            role: roleEfetiva,
+            masterGlobal: false,
+            unidadeId: unidadeFunc,
+            perms: normalizarPermissoes(funcEncontrado.perms, roleEfetiva)
+        };
     }
 
     function sincronizarSessaoComBanco() {
         if (!usuarioLogado) return;
-        if (ehPerfilMasterPrincipal(usuarioLogado)) {
+        if (ehMasterGlobal(usuarioLogado)) {
             usuarioLogado.id = null;
             usuarioLogado.login = MASTER_LOGIN_PADRAO;
             usuarioLogado.nome = MASTER_LOGIN_PADRAO;
             usuarioLogado.role = 'master';
+            usuarioLogado.masterGlobal = true;
+            usuarioLogado.unidadeId = null;
             usuarioLogado.perms = obterPermissoesPadrao();
             return;
         }
@@ -2070,19 +2313,35 @@
             usuarioLogado.login = atualizado.login;
             usuarioLogado.nome = atualizado.login;
             usuarioLogado.role = roleEfetiva;
+            usuarioLogado.masterGlobal = false;
+            usuarioLogado.unidadeId = atualizado.unidadeId || UNIDADE_PADRAO_ID;
             usuarioLogado.perms = normalizarPermissoes(atualizado.perms, roleEfetiva);
             sessionStorage.setItem(CHAVE_SESSAO_ATIVA, JSON.stringify(usuarioLogado));
         }
     }
 
+    function popularSeletorUnidades(selectEl, incluirTodas = false, valorSelecionado = '') {
+        if (!selectEl) return;
+        const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+        let html = '';
+        if (incluirTodas) html += `<option value="">Todas as unidades</option>`;
+        html += lista.map(u => `<option value="${u.id}">${u.nome}</option>`).join('');
+        selectEl.innerHTML = html;
+        if (valorSelecionado) selectEl.value = valorSelecionado;
+    }
+
     function abrirModalAjustes() {
         if (!usuarioLogado) return;
         sincronizarSessaoComBanco();
-        const isMaster = usuarioLogado.role === 'master';
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
         document.getElementById('ajustePerfilLogin').innerText = usuarioLogado.nome || usuarioLogado.login;
+        document.getElementById('ajusteUnidadeAtual').innerText = isMasterGeral
+            ? `Visualizando: ${obterNomeUnidade(unidadeAtivaId)} (Acesso Global)`
+            : `Unidade: ${obterNomeUnidade(unidadeAtivaId)}`;
         document.getElementById('btnAjusteResetIngresso').style.display = temPermissao('podeLiberarAcesso') ? 'flex' : 'none';
-        document.getElementById('btnAjusteLoginsMaster').style.display = isMaster ? 'flex' : 'none';
-        document.getElementById('btnAjusteBackupMaster').style.display = isMaster ? 'flex' : 'none';
+        document.getElementById('btnAjusteUnidadesMaster').style.display = isMasterGeral ? 'flex' : 'none';
+        document.getElementById('btnAjusteLoginsMaster').style.display = isMasterGeral ? 'flex' : 'none';
+        document.getElementById('btnAjusteBackupMaster').style.display = isMasterGeral ? 'flex' : 'none';
         document.getElementById('modalAjustes').classList.add('aberto');
     }
 
@@ -2090,12 +2349,17 @@
 
     function aplicarPermissoesSessao() {
         sincronizarSessaoComBanco();
-        const isMaster = usuarioLogado && usuarioLogado.role === 'master';
+        const isMasterGeral = Boolean(usuarioLogado && ehMasterGlobal(usuarioLogado));
+        const isMasterUnidade = Boolean(usuarioLogado && !isMasterGeral && usuarioLogado.role === 'master');
+
         const barra = document.getElementById('sessionBar');
         const nomeEl = document.getElementById('sessaoNomeUsuario');
         const badgeEl = document.getElementById('sessaoBadgePerfil');
         const btnGear = document.getElementById('btnEngrenagemAjustes');
         const btnQr = document.getElementById('btnQrDiario');
+        const unidadePill = document.getElementById('sessaoUnidadeLabel');
+        const seletorUnidade = document.getElementById('seletorUnidadeMaster');
+        const qrDesc = document.getElementById('qrUnidadeDescricao');
 
         if (!usuarioLogado) {
             barra.style.display = 'none';
@@ -2106,26 +2370,51 @@
 
         barra.style.display = 'flex';
         nomeEl.innerText = usuarioLogado.login;
-        badgeEl.innerText = isMaster ? 'MASTER' : 'FUNCIONÁRIO';
-        badgeEl.className = `role-badge ${isMaster ? 'master' : 'operador'}`;
+
+        if (isMasterGeral) {
+            badgeEl.innerText = 'MASTER GERAL';
+            badgeEl.className = 'role-badge master';
+            unidadePill.style.display = 'none';
+            seletorUnidade.style.display = 'inline-block';
+            popularSeletorUnidades(seletorUnidade, false, unidadeAtivaId);
+        } else if (isMasterUnidade) {
+            badgeEl.innerText = 'MASTER UNIDADE';
+            badgeEl.className = 'role-badge master';
+            unidadePill.style.display = 'inline-block';
+            unidadePill.innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)}`;
+            seletorUnidade.style.display = 'none';
+        } else {
+            badgeEl.innerText = 'FUNCIONÁRIO';
+            badgeEl.className = 'role-badge operador';
+            unidadePill.style.display = 'inline-block';
+            unidadePill.innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)}`;
+            seletorUnidade.style.display = 'none';
+        }
+
+        if (qrDesc) qrDesc.innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)} — o código muda todo dia.`;
         if (btnGear) btnGear.style.display = 'inline-flex';
         if (btnQr) btnQr.style.display = temPermissao('podeGerarQr') ? 'inline-flex' : 'none';
 
         if (document.getElementById('modalAjustes').classList.contains('aberto')) {
-            document.getElementById('ajustePerfilLogin').innerText = usuarioLogado.nome || usuarioLogado.login;
-            document.getElementById('btnAjusteResetIngresso').style.display = temPermissao('podeLiberarAcesso') ? 'flex' : 'none';
-            document.getElementById('btnAjusteLoginsMaster').style.display = isMaster ? 'flex' : 'none';
-            document.getElementById('btnAjusteBackupMaster').style.display = isMaster ? 'flex' : 'none';
+            document.getElementById('btnAjusteUnidadesMaster').style.display = isMasterGeral ? 'flex' : 'none';
+            document.getElementById('btnAjusteLoginsMaster').style.display = isMasterGeral ? 'flex' : 'none';
+            document.getElementById('btnAjusteBackupMaster').style.display = isMasterGeral ? 'flex' : 'none';
         }
 
         renderizarLiberacoesPendentes();
     }
 
     function mostrarPainelLogado() {
+        if (ehMasterGlobal(usuarioLogado)) {
+            const salvo = localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL);
+            unidadeAtivaId = (salvo && unidades[salvo]) ? salvo : (Object.keys(unidades)[0] || UNIDADE_PADRAO_ID);
+        } else {
+            unidadeAtivaId = usuarioLogado.unidadeId || UNIDADE_PADRAO_ID;
+        }
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appScreen').style.display = 'block';
         aplicarPermissoesSessao();
-        renderizarFila();
+        destacarRefsUnidade();
     }
 
     function sairSessao() {
@@ -2225,7 +2514,7 @@
         if (novaSenha.length < 4) { setStatusTrocaSenha('A nova senha deve ter pelo menos 4 caracteres.', 'erro'); return; }
         if (novaSenha !== confirmarSenha) { setStatusTrocaSenha('A confirmação da nova senha não confere.', 'erro'); return; }
 
-        const isMasterPadrao = ehPerfilMasterPrincipal(usuarioLogado) && !usuarioLogado.id;
+        const isMasterPadrao = ehMasterGlobal(usuarioLogado) && !usuarioLogado.id;
         if (isMasterPadrao) {
             if (senhaAtual !== obterSenhaMasterAtual()) { setStatusTrocaSenha('Senha atual do Master incorreta.', 'erro'); return; }
             try { await masterConfigRef.update({ login: MASTER_LOGIN_PADRAO, senha: novaSenha, atualizadoEm: Date.now() }); } catch (_) {}
@@ -2249,6 +2538,61 @@
         } catch (err) {
             setStatusTrocaSenha(`✕ Erro ao salvar nova senha: ${err.message || err}`, 'erro');
         }
+    }
+
+    function setStatusUnidade(texto, tipo = 'ok') {
+        const el = document.getElementById('unidadeStatusMsg');
+        if (!el) return;
+        el.className = `backup-status-msg ${tipo}`;
+        el.innerText = texto;
+    }
+
+    function abrirModalUnidades() {
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
+        const el = document.getElementById('unidadeStatusMsg');
+        if (el) { el.className = 'backup-status-msg'; el.innerText = ''; }
+        renderizarListaUnidades();
+        document.getElementById('modalUnidades').classList.add('aberto');
+    }
+
+    function fecharModalUnidades() { document.getElementById('modalUnidades').classList.remove('aberto'); }
+
+    async function cadastrarUnidade() {
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
+        const input = document.getElementById('novaUnidadeNomeInput');
+        const nome = String(input.value || '').trim();
+        if (!nome) { setStatusUnidade('Informe o nome do galpão ou empresa.', 'erro'); return; }
+        const id = slugUnidadeId(nome);
+        try {
+            await unidadesConfigRef.child(id).set({ id, nome, ativa: true, criadoEm: Date.now() });
+            input.value = '';
+            setStatusUnidade(`✓ Unidade "${nome}" cadastrada!`, 'ok');
+        } catch (err) {
+            setStatusUnidade(`✕ Erro ao cadastrar: ${err.message || err}`, 'erro');
+        }
+    }
+
+    function renderizarListaUnidades() {
+        const container = document.getElementById('listaUnidadesContainer');
+        const badge = document.getElementById('unidadesQtdBadge');
+        if (!container) return;
+        const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+        if (badge) badge.innerText = lista.length;
+        container.innerHTML = lista.map(u => {
+            const qtdFunc = funcionarios.filter(f => (f.unidadeId || UNIDADE_PADRAO_ID) === u.id).length;
+            const ativaAtual = u.id === unidadeAtivaId;
+            return `
+                <div class="func-item-card">
+                    <div class="func-item-info">
+                        <strong>${u.nome} ${ativaAtual ? '● Atual' : ''}</strong>
+                        <span>ID: <code>${u.id}</code> · ${qtdFunc} usuário(s)</span>
+                    </div>
+                    <div class="item-actions">
+                        <button type="button" class="btn-sm btn-approve" onclick="trocarUnidadeAtivaMaster('${u.id}'); fecharModalUnidades();">Abrir Fila</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
     }
 
     function setStatusFunc(texto, tipo = 'ok') {
@@ -2283,6 +2627,7 @@
 
     function limparFormFuncionario() {
         document.getElementById('funcEditId').value = '';
+        popularSeletorUnidades(document.getElementById('funcUnidadeSelect'), false, unidadeAtivaId);
         document.getElementById('funcLoginInput').value = '';
         document.getElementById('funcSenhaInput').value = '';
         document.getElementById('funcAtivoSelect').value = 'true';
@@ -2298,7 +2643,7 @@
     }
 
     function abrirModalNovoPerfil() {
-        if (!usuarioLogado || usuarioLogado.role !== 'master') return;
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
         limparFormFuncionario();
         document.getElementById('funcFormIcon').innerText = '➕';
         document.getElementById('funcFormTitulo').innerText = 'Novo Funcionário';
@@ -2313,7 +2658,9 @@
     }
 
     function abrirModalFuncionarios() {
-        if (!usuarioLogado || usuarioLogado.role !== 'master') return;
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
+        const filtroEl = document.getElementById('filtroFuncUnidadeSelect');
+        popularSeletorUnidades(filtroEl, true, filtroEl.value || '');
         renderizarListaFuncionarios();
         document.getElementById('modalFuncionarios').classList.add('aberto');
     }
@@ -2324,19 +2671,20 @@
     }
 
     function editarFuncionario(id) {
-        if (!usuarioLogado || usuarioLogado.role !== 'master') return;
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
         const func = funcionarios.find(f => f.id === id);
         if (!func || ehPerfilMasterPrincipal(func)) return;
-        const isMasterFunc = func.role === 'master';
+        const isMasterUnidade = func.role === 'master';
         const perms = normalizarPermissoes(func.perms, func.role);
         const loginExibicao = func.login || func.nome || '';
 
         limparFormFuncionario();
         document.getElementById('funcEditId').value = func.id;
+        popularSeletorUnidades(document.getElementById('funcUnidadeSelect'), false, func.unidadeId || UNIDADE_PADRAO_ID);
         document.getElementById('funcLoginInput').value = loginExibicao;
         document.getElementById('funcSenhaInput').value = func.senha || '';
         document.getElementById('funcAtivoSelect').value = func.ativo === false ? 'false' : 'true';
-        document.getElementById('permFuncMaster').checked = isMasterFunc;
+        document.getElementById('permFuncMaster').checked = isMasterUnidade;
         document.getElementById('permGerarQr').checked = perms.podeGerarQr;
         document.getElementById('permLiberarAcesso').checked = perms.podeLiberarAcesso;
         document.getElementById('permLimparBipados').checked = perms.podeLimparBipados;
@@ -2353,30 +2701,23 @@
     }
 
     async function salvarFuncionario() {
-        if (!usuarioLogado || usuarioLogado.role !== 'master') return;
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
         const editId = document.getElementById('funcEditId').value.trim();
-        if (editId) {
-            const funcAtual = funcionarios.find(f => f.id === editId);
-            if (funcAtual && ehPerfilMasterPrincipal(funcAtual)) {
-                setStatusFunc('O perfil MASTER principal não pode ser modificado.', 'erro');
-                return;
-            }
-        }
-
+        const unidadeId = document.getElementById('funcUnidadeSelect').value || UNIDADE_PADRAO_ID;
         const login = document.getElementById('funcLoginInput').value.toUpperCase().trim();
         const senha = document.getElementById('funcSenhaInput').value.trim();
         const ativo = document.getElementById('funcAtivoSelect').value === 'true';
-        const promoverMaster = document.getElementById('permFuncMaster').checked;
+        const promoverMasterUnidade = document.getElementById('permFuncMaster').checked;
 
         if (!login || !senha) { setStatusFunc('Preencha o nome/login e a senha.', 'erro'); return; }
-        if (normalizar(login) === normalizar(MASTER_LOGIN_PADRAO)) { setStatusFunc('Este login é reservado para o acesso MASTER principal.', 'erro'); return; }
+        if (normalizar(login) === normalizar(MASTER_LOGIN_PADRAO)) { setStatusFunc('Este login é reservado para o MASTER Geral.', 'erro'); return; }
         if (funcionarios.some(f => f.id !== editId && normalizar(f.login) === normalizar(login))) {
             setStatusFunc(`O login "${login}" já está em uso por outro perfil.`, 'erro');
             return;
         }
 
-        const roleFinal = promoverMaster ? 'master' : 'operador';
-        const permsFinal = promoverMaster
+        const roleFinal = promoverMasterUnidade ? 'master' : 'operador';
+        const permsFinal = promoverMasterUnidade
             ? obterPermissoesPadrao()
             : {
                 podeGerarQr: document.getElementById('permGerarQr').checked,
@@ -2387,16 +2728,26 @@
                 podeExcluirMotoristaFila: document.getElementById('permExcluirMotoristaFila').checked
             };
 
-        const payload = { nome: login, login, senha, ativo, role: roleFinal, perms: permsFinal, atualizadoEm: Date.now() };
+        const payload = {
+            nome: login,
+            login,
+            senha,
+            ativo,
+            unidadeId,
+            role: roleFinal,
+            masterGlobal: false,
+            perms: permsFinal,
+            atualizadoEm: Date.now()
+        };
 
         try {
             if (editId) {
                 await funcionariosRef.child(editId).update(payload);
-                setStatusFunc(`✓ Perfil ${login} atualizado!`, 'ok');
+                setStatusFunc(`✓ Perfil ${login} atualizado em ${obterNomeUnidade(unidadeId)}!`, 'ok');
             } else {
                 payload.criadoEm = Date.now();
                 await funcionariosRef.push(payload);
-                setStatusFunc(`✓ Perfil ${login} cadastrado!`, 'ok');
+                setStatusFunc(`✓ Perfil ${login} cadastrado em ${obterNomeUnidade(unidadeId)}!`, 'ok');
             }
             setTimeout(() => fecharModalPerfilForm(), 700);
         } catch (err) {
@@ -2405,12 +2756,7 @@
     }
 
     async function excluirFuncionario(id, nomeFunc) {
-        if (!usuarioLogado || usuarioLogado.role !== 'master') return;
-        const funcAlvo = funcionarios.find(f => f.id === id);
-        if ((funcAlvo && ehPerfilMasterPrincipal(funcAlvo)) || normalizar(nomeFunc) === normalizar(MASTER_LOGIN_PADRAO)) {
-            await abrirPopup({ tipo: 'warning', icone: '🛡️', titulo: 'Ação Bloqueada', mensagem: 'O perfil <strong>MASTER</strong> principal é protegido.', textoConfirmar: 'Entendi', somenteOk: true });
-            return;
-        }
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
         const confirmado = await abrirPopup({ tipo: 'danger', icone: '🗑️', titulo: 'Excluir Perfil', mensagem: `Deseja remover o acesso de <strong>${nomeFunc}</strong>?`, textoConfirmar: 'Excluir Perfil', textoCancelar: 'Cancelar' });
         if (confirmado) {
             await funcionariosRef.child(id).remove();
@@ -2421,29 +2767,36 @@
     function renderizarListaFuncionarios() {
         const container = document.getElementById('listaFuncionariosContainer');
         const badge = document.getElementById('funcQtdBadge');
+        const filtroEl = document.getElementById('filtroFuncUnidadeSelect');
         if (!container) return;
 
-        const gerenciaveis = funcionarios.filter(f => !ehPerfilMasterPrincipal(f));
+        const filtroUnidade = filtroEl ? filtroEl.value : '';
+        const gerenciaveis = funcionarios.filter(f => {
+            if (ehPerfilMasterPrincipal(f)) return false;
+            if (!filtroUnidade) return true;
+            return (f.unidadeId || UNIDADE_PADRAO_ID) === filtroUnidade;
+        });
+
         if (badge) badge.innerText = gerenciaveis.length;
 
         if (gerenciaveis.length === 0) {
-            container.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.84rem; padding:14px 0;">Nenhum perfil de funcionário cadastrado ainda.</p>`;
+            container.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.84rem; padding:14px 0;">Nenhum perfil encontrado para este filtro.</p>`;
             return;
         }
 
         const ordenados = [...gerenciaveis].sort((a, b) => (a.login || '').localeCompare(b.login || ''));
         container.innerHTML = ordenados.map(f => {
             const ativo = f.ativo !== false;
-            const isMasterFunc = f.role === 'master';
-            const perms = normalizarPermissoes(f.perms, f.role);
+            const isMasterUnidade = f.role === 'master';
             const nomeExibicao = f.login || f.nome || '';
             const nomeEscapado = nomeExibicao.replace(/'/g, "\\'");
+            const nomeUnidade = obterNomeUnidade(f.unidadeId || UNIDADE_PADRAO_ID);
 
             return `
                 <div class="func-item-card">
                     <div class="func-item-info">
-                        <strong>${nomeExibicao} ${isMasterFunc ? '👑' : ''}</strong>
-                        <span>Senha: <strong>${f.senha}</strong> · Liberar Acesso: <strong>${(isMasterFunc || perms.podeLiberarAcesso) ? 'Sim' : 'Não'}</strong></span>
+                        <strong>${nomeExibicao} ${isMasterUnidade ? '👑 (Unidade)' : ''}</strong>
+                        <span>🏢 ${nomeUnidade} · Senha: <strong>${f.senha}</strong></span>
                         <span class="${ativo ? '' : 'func-status-inativo'}">${ativo ? '● Ativo' : '● Inativo / Bloqueado'}</span>
                     </div>
                     <div class="item-actions">
@@ -2468,6 +2821,23 @@
         if (val && typeof val === 'object' && val.senha) senhaMasterBanco = String(val.senha).trim();
     });
 
+    unidadesConfigRef.on('value', (snapshot) => {
+        const data = snapshot.val();
+        unidades = { ...UNIDADES_PADRAO };
+        if (data && typeof data === 'object') {
+            Object.entries(data).forEach(([id, raw]) => {
+                if (raw && typeof raw === 'object') {
+                    unidades[id] = { id, nome: String(raw.nome || id).trim(), ativa: raw.ativa !== false };
+                }
+            });
+        } else {
+            unidadesConfigRef.update(UNIDADES_PADRAO).catch(() => {});
+        }
+        atualizarResumoBackup();
+        if (usuarioLogado) aplicarPermissoesSessao();
+        if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
+    });
+
     funcionariosRef.on('value', (snapshot) => {
         funcionarios = [];
         const data = snapshot.val();
@@ -2477,13 +2847,19 @@
                 if (!raw || typeof raw !== 'object') return;
                 const roleVal = raw.role === 'master' ? 'master' : 'operador';
                 const loginLimpo = String(raw.login || raw.nome || '').toUpperCase().trim();
+                const unidadeFunc = String(raw.unidadeId || UNIDADE_PADRAO_ID).trim();
+                if (!raw.unidadeId && !ehPerfilMasterPrincipal(raw)) {
+                    funcionariosRef.child(id).update({ unidadeId: UNIDADE_PADRAO_ID, masterGlobal: false }).catch(() => {});
+                }
                 funcionarios.push({
                     id,
                     nome: loginLimpo,
                     login: loginLimpo,
                     senha: String(raw.senha || ''),
                     ativo: raw.ativo !== false,
+                    unidadeId: unidadeFunc,
                     role: roleVal,
+                    masterGlobal: false,
                     perms: normalizarPermissoes(raw.perms, roleVal)
                 });
             });
@@ -2491,84 +2867,17 @@
         atualizarResumoBackup();
         if (usuarioLogado) { aplicarPermissoesSessao(); renderizarFila(); }
         if (document.getElementById('modalFuncionarios').classList.contains('aberto')) renderizarListaFuncionarios();
-    });
-
-    liberacoesRef.on('value', (snapshot) => {
-        const hojeIso = obterDataHojeIso();
-        const data = snapshot.val();
-        const lista = [];
-        if (data && typeof data === 'object') {
-            Object.entries(data).forEach(([deviceId, raw]) => {
-                if (!raw || typeof raw !== 'object') return;
-                if (raw.dataDia === hojeIso && raw.status === 'pendente') {
-                    lista.push({ deviceId, solicitadoEm: Number(raw.solicitadoEm) || 0 });
-                }
-            });
-        }
-        liberacoesPendentes = lista.sort((a, b) => a.solicitadoEm - b.solicitadoEm);
-        renderizarLiberacoesPendentes();
-    });
-
-    ticketsRef.on('value', (snapshot) => {
-        const data = snapshot.val();
-        ticketsQtd = data && typeof data === 'object' ? Object.keys(data).length : 0;
-        atualizarResumoBackup();
-    });
-
-    filaRef.on('value', (snapshot) => {
-        erroBancoFila = false;
-        filaItens = [];
-        const data = snapshot.val();
-        const hojeIso = obterDataHojeIso();
-        let haRegistrosDiaAnterior = false;
-
-        if (data && typeof data === 'object') {
-            Object.keys(data).forEach(id => {
-                const raw = data[id];
-                if (!raw || typeof raw !== 'object') return;
-                const tsCriacao = Number(raw.criadoEm) || extrairTimestampFirebasePush(id) || 0;
-                const dataItem = raw.dataFila || obterDataIsoDeTimestamp(tsCriacao) || hojeIso;
-                if (dataItem < hojeIso) { haRegistrosDiaAnterior = true; return; }
-
-                const nomeLimpo = String(raw.motorista || raw.nome || raw.motoristaNome || "").toUpperCase().trim();
-                filaItens.push({
-                    id,
-                    motorista: nomeLimpo,
-                    ordem: Number(raw.ordem) || 0,
-                    bipado: Boolean(raw.bipado),
-                    bipadoEm: Number(raw.bipadoEm) || 0,
-                    bipadoPor: String(raw.bipadoPor || raw.bipadoPorLogin || "").toUpperCase().trim(),
-                    bipadoPorLogin: String(raw.bipadoPorLogin || raw.bipadoPor || "").toUpperCase().trim(),
-                    emBipagem: Boolean(raw.emBipagem),
-                    emBipagemPor: String(raw.emBipagemPor || "").toUpperCase().trim(),
-                    emBipagemEm: Number(raw.emBipagemEm) || 0,
-                    criadoEm: tsCriacao,
-                    dataFila: dataItem,
-                    origem: raw.origem || 'qrcode',
-                    tokenId: String(raw.tokenId || '').trim(),
-                    prioridade: Boolean(raw.prioridade)
-                });
-            });
-        }
-
-        if (haRegistrosDiaAnterior && !resetEmAndamento) { resetarFilaViradaDia('registros-dia-anterior'); return; }
-        atualizarResumoBackup();
-        renderizarFila();
-        sincronizarModalChamada();
-    }, (err) => {
-        erroBancoFila = true;
-        console.error('Erro ao ler fila_bipagem:', err);
-        renderizarFila();
+        if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
     });
 
     inicializarLogin();
 
     function atualizarResumoBackup() {
         const elFila = document.getElementById('backupQtdFila');
-        const elTickets = document.getElementById('backupQtdTickets');
+        const elUnid = document.getElementById('backupQtdUnidades');
         const elFunc = document.getElementById('backupQtdFunc');
         if (elFila) elFila.innerText = filaItens.length;
-        if (elTickets) elTickets.innerText = ticketsQtd;
+        if (elUnid) elUnid.innerText = Object.keys(unidades).length;
         if (elFunc) elFunc.innerText = funcionarios.filter(f => !ehPerfilMasterPrincipal(f)).length;
     }
 
@@ -2580,7 +2889,7 @@
     }
 
     function abrirModalBackup() {
-        if (!usuarioLogado || usuarioLogado.role !== 'master') return;
+        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado)) return;
         atualizarResumoBackup();
         const statusEl = document.getElementById('backupStatusMsg');
         if (statusEl) { statusEl.className = 'backup-status-msg'; statusEl.innerText = ''; }
@@ -2593,11 +2902,9 @@
 
     async function exportarBackupJson() {
         try {
-            const [snapFila, snapTickets, snapFunc, snapLib] = await Promise.all([
-                filaRef.once('value'),
-                ticketsRef.once('value'),
-                funcionariosRef.once('value'),
-                liberacoesRef.once('value')
+            const [snapUnidades, snapFunc] = await Promise.all([
+                db.ref('unidades').once('value'),
+                funcionariosRef.once('value')
             ]);
 
             const rawFunc = snapFunc.val() || {};
@@ -2607,15 +2914,14 @@
             });
 
             const payload = {
-                sistema: 'bipagem-admin',
-                versao: 5,
+                sistema: 'bipagem-admin-multitenant',
+                versao: 6,
                 exportadoEm: new Date().toISOString(),
                 bancoOrigem: firebaseConfig.databaseURL,
                 dados: {
-                    fila_bipagem: snapFila.val() || {},
-                    tickets_fila: snapTickets.val() || {},
-                    funcionarios: funcFiltrados,
-                    liberacoes_aparelho: snapLib.val() || {}
+                    config_unidades: unidades,
+                    unidades: snapUnidades.val() || {},
+                    funcionarios: funcFiltrados
                 }
             };
 
@@ -2633,7 +2939,7 @@
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-            setStatusBackup(`✓ Exportado (${Object.keys(payload.dados.fila_bipagem).length} fila, ${Object.keys(payload.dados.tickets_fila).length} tickets, ${Object.keys(payload.dados.funcionarios).length} perfis): ${nomeArquivo}`, 'ok');
+            setStatusBackup(`✓ Exportado (${Object.keys(unidades).length} unidades, ${Object.keys(funcFiltrados).length} perfis): ${nomeArquivo}`, 'ok');
         } catch (err) {
             setStatusBackup(`✕ Erro ao exportar: ${err.message || err}`, 'erro');
         }
@@ -2642,12 +2948,11 @@
     function extrairEstruturaBackup(parsed) {
         if (!parsed || typeof parsed !== 'object') return null;
         const src = parsed.dados && typeof parsed.dados === 'object' ? parsed.dados : parsed;
-        if (!src.fila_bipagem && !src.tickets_fila && !src.funcionarios && !src.liberacoes_aparelho) return null;
+        if (!src.unidades && !src.config_unidades && !src.funcionarios) return null;
         return {
-            fila_bipagem: src.fila_bipagem && typeof src.fila_bipagem === 'object' ? src.fila_bipagem : {},
-            tickets_fila: src.tickets_fila && typeof src.tickets_fila === 'object' ? src.tickets_fila : {},
-            funcionarios: src.funcionarios && typeof src.funcionarios === 'object' ? src.funcionarios : {},
-            liberacoes_aparelho: src.liberacoes_aparelho && typeof src.liberacoes_aparelho === 'object' ? src.liberacoes_aparelho : {}
+            config_unidades: src.config_unidades && typeof src.config_unidades === 'object' ? src.config_unidades : {},
+            unidades: src.unidades && typeof src.unidades === 'object' ? src.unidades : {},
+            funcionarios: src.funcionarios && typeof src.funcionarios === 'object' ? src.funcionarios : {}
         };
     }
 
@@ -2667,38 +2972,24 @@
                 if (v && typeof v === 'object' && !ehPerfilMasterPrincipal(v)) funcLimpos[k] = v;
             });
 
-            const qtdFila = Object.keys(estrutura.fila_bipagem).length;
-            const qtdTickets = Object.keys(estrutura.tickets_fila).length;
-            const qtdFunc = Object.keys(funcLimpos).length;
-
             const confirmado = await abrirPopup({
                 tipo: modo === 'replace' ? 'warning' : 'info',
                 icone: '📥',
                 titulo: 'Confirmar Importação',
-                mensagem: `Importar backup com <strong>${qtdFila} itens de fila</strong>, <strong>${qtdTickets} tickets</strong> e <strong>${qtdFunc} perfis</strong>?`,
+                mensagem: `Importar backup com <strong>${Object.keys(estrutura.unidades).length} unidades</strong> e <strong>${Object.keys(funcLimpos).length} perfis</strong>?`,
                 textoConfirmar: modo === 'replace' ? 'Substituir e Importar' : 'Importar Dados',
                 textoCancelar: 'Cancelar'
             });
 
             if (!confirmado) { event.target.value = ''; return; }
 
-            if (modo === 'replace') {
-                await db.ref().update({
-                    fila_bipagem: Object.keys(estrutura.fila_bipagem).length > 0 ? estrutura.fila_bipagem : null,
-                    tickets_fila: Object.keys(estrutura.tickets_fila).length > 0 ? estrutura.tickets_fila : null,
-                    funcionarios: Object.keys(funcLimpos).length > 0 ? funcLimpos : null,
-                    liberacoes_aparelho: Object.keys(estrutura.liberacoes_aparelho).length > 0 ? estrutura.liberacoes_aparelho : null
-                });
-            } else {
-                const updates = {};
-                Object.entries(estrutura.fila_bipagem).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`fila_bipagem/${k}`] = v; });
-                Object.entries(estrutura.tickets_fila).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`tickets_fila/${k}`] = v; });
-                Object.entries(funcLimpos).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`funcionarios/${k}`] = v; });
-                Object.entries(estrutura.liberacoes_aparelho).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`liberacoes_aparelho/${k}`] = v; });
-                if (Object.keys(updates).length > 0) await db.ref().update(updates);
-            }
+            const updates = {};
+            Object.entries(estrutura.config_unidades).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`config/unidades/${k}`] = v; });
+            Object.entries(estrutura.unidades).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`unidades/${k}`] = v; });
+            Object.entries(funcLimpos).forEach(([k, v]) => { if (v && typeof v === 'object') updates[`funcionarios/${k}`] = v; });
+            if (Object.keys(updates).length > 0) await db.ref().update(updates);
 
-            setStatusBackup(`✓ Importado com sucesso (${qtdFila} fila, ${qtdTickets} tickets, ${qtdFunc} perfis)!`, 'ok');
+            setStatusBackup('✓ Backup importado com sucesso!', 'ok');
         } catch (err) {
             setStatusBackup(`✕ Falha ao ler/importar JSON: ${err.message || err}`, 'erro');
         } finally {
@@ -2914,7 +3205,7 @@
         if (!container) return;
 
         if (erroBancoFila) {
-            container.innerHTML = '<p style="text-align:center; color:var(--danger); margin-top:24px;">Erro de acesso ao banco Firebase em <strong>fila_bipagem</strong>.</p>';
+            container.innerHTML = `<p style="text-align:center; color:var(--danger); margin-top:24px;">Erro de acesso ao banco Firebase em <strong>unidades/${unidadeAtivaId}/fila_bipagem</strong>.</p>`;
             return;
         }
 
@@ -2927,7 +3218,7 @@
             .sort((a, b) => a.bipadoEm - b.bipadoEm);
 
         if (aguardando.length === 0 && emBipagem.length === 0 && bipados.length === 0) {
-            container.innerHTML = '<p style="text-align:center; color:var(--muted); margin-top:24px;">Nenhum motorista na fila de bipagem hoje.</p>';
+            container.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:24px;">Nenhum motorista na fila de <strong>${obterNomeUnidade(unidadeAtivaId)}</strong> hoje.</p>`;
             return;
         }
 
