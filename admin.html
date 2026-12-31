@@ -132,6 +132,7 @@
             border-radius: 9px; padding: 9px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text); cursor: pointer;
         }
         .perm-check-card input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); flex-shrink: 0; }
+        .perm-check-card.disabled { opacity: 0.45; cursor: not-allowed; }
 
         .master-delegado-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
         .master-delegado-item {
@@ -235,6 +236,7 @@
         .func-item-info span { display: block; font-size: 0.77rem; color: var(--muted); margin-top: 3px; }
         .func-perms-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
         .func-perm-pill { font-size: 0.67rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(59, 130, 246, 0.14); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .func-perm-pill.master-pill { background: rgba(245, 158, 11, 0.18); color: var(--warning); border-color: rgba(245, 158, 11, 0.4); }
 
         .unidade-add-row { display: flex; gap: 8px; margin-bottom: 12px; }
         .unidade-add-row input { flex: 1; }
@@ -521,7 +523,7 @@
             <div class="modal-header-left"><div class="modal-icon">🏢</div><h3>Galpões e Empresas</h3></div>
             <button class="btn-modal-x" onclick="fecharModalUnidades()">✕</button>
         </div>
-        <p class="modal-body" style="margin-bottom: 10px;">Cadastre ou renomeie unidades. O nome exibido atualiza na hora para todos os usuários vinculados.</p>
+        <p class="modal-body" style="margin-bottom: 10px;">Cadastre, renomeie ou exclua unidades. O nome exibido atualiza na hora para todos os usuários vinculados.</p>
         <div class="unidade-add-row">
             <input type="text" id="novaUnidadeNomeInput" placeholder="Ex: Imile - Franquia Curicica" onkeydown="if(event.key==='Enter') cadastrarUnidade()">
             <button type="button" onclick="cadastrarUnidade()">➕ Adicionar</button>
@@ -567,14 +569,14 @@
     </div>
 </div>
 
-<!-- Modal Form Funcionário com Permissões Individuais -->
+<!-- Modal Form Funcionário com Permissões Individuais e Multi-Unidade -->
 <div id="modalPerfilForm" class="modal-backdrop" onclick="if(event.target===this) fecharModalPerfilForm()">
     <div class="modal-card tipo-info">
         <div class="modal-header"><div class="modal-header-left"><div class="modal-icon" id="funcFormIcon">➕</div><h3 id="funcFormTitulo">Novo Funcionário</h3></div><button class="btn-modal-x" onclick="fecharModalPerfilForm()">✕</button></div>
         <input type="hidden" id="funcEditId">
         <input type="hidden" id="funcUnidadeValor">
         <div class="form-group">
-            <label>Galpão / Empresa *</label>
+            <label>Galpão / Empresa Principal *</label>
             <button type="button" class="btn-seletor-popup" id="btnFuncUnidadePopup" style="width:100%; justify-content:space-between;" onclick="abrirPopupSelecaoUnidade('formFunc')">
                 <span id="lblFuncUnidadePopup">-</span>
                 <span>▾</span>
@@ -587,8 +589,17 @@
             <div class="perm-section-title"><span>Nível de Acesso</span></div>
             <label class="perm-check-card" for="permFuncMaster">
                 <input type="checkbox" id="permFuncMaster" onchange="sincronizarCheckboxesPermissao()">
-                <span>👑 Master da Unidade (Acesso Total Somente Nesta Unidade)</span>
+                <span>👑 Master (Acesso Total nos Galpões Selecionados — sem ser Master Geral)</span>
             </label>
+        </div>
+
+        <div class="perm-section-box" id="boxUnidadesMasterDelegadas">
+            <div class="perm-section-title">
+                <span>Galpões / Empresas com Acesso Master</span>
+                <span id="resumoUnidadesMasterCount" style="color:var(--warning);">0</span>
+            </div>
+            <p class="modal-body" style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;" id="descUnidadesMasterDelegadas">Marque os galpões em que este perfil terá acesso Master (apenas dentro dos galpões que você gerencia).</p>
+            <div class="perms-grid" id="listaCheckboxesUnidadesMaster"></div>
         </div>
 
         <div class="perm-section-box">
@@ -711,14 +722,30 @@
         if (obj.masterGlobal === true) return true;
         return normalizar(obj.login || obj.nome || '') === normalizar(MASTER_LOGIN_PADRAO) && !obj.unidadeId;
     }
-    function ehMasterUnidade(obj) { return Boolean(obj && !ehMasterGlobal(obj) && obj.role === 'master'); }
+    function obterUnidadesGerenciadas(obj) {
+        if (!obj) return [];
+        if (ehMasterGlobal(obj)) return Object.keys(unidades);
+        const lista = new Set();
+        if (Array.isArray(obj.unidadesGerenciadas)) obj.unidadesGerenciadas.forEach(id => id && lista.add(id));
+        if (obj.role === 'master' && obj.unidadeId) lista.add(obj.unidadeId);
+        return Array.from(lista);
+    }
+    function ehMasterUnidade(obj) {
+        if (!obj || ehMasterGlobal(obj)) return false;
+        return obj.role === 'master' || obterUnidadesGerenciadas(obj).length > 0;
+    }
+    function ehMasterDaUnidade(obj, unidadeId) {
+        if (!obj) return false;
+        if (ehMasterGlobal(obj)) return true;
+        return obterUnidadesGerenciadas(obj).includes(unidadeId || UNIDADE_PADRAO_ID);
+    }
     function ehPerfilMasterPrincipal(obj) { return Boolean(obj && (obj.masterGlobal === true || normalizar(obj.login || obj.nome || '') === normalizar(MASTER_LOGIN_PADRAO))); }
     function temPermissao(permKey) {
         if (!usuarioLogado) return false;
         if (permKey === "ver_fila") return true;
         if (ehMasterGlobal(usuarioLogado)) return true;
         if (permKey === "gerenciar_unidades") return false;
-        if (ehMasterUnidade(usuarioLogado)) return true;
+        if (ehMasterDaUnidade(usuarioLogado, unidadeAtivaId)) return true;
         const perms = Array.isArray(usuarioLogado.permissoes) ? usuarioLogado.permissoes : [];
         return perms.includes(permKey);
     }
@@ -776,24 +803,30 @@
     window.addEventListener('resize', aplicarModoTelaAuto);
 
     function abrirPopupSelecaoUnidade(modo) {
-        if ((modo === 'filtroFunc' || modo === 'formFunc') && !ehMasterGlobal(usuarioLogado)) return;
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const gerenciadas = obterUnidadesGerenciadas(usuarioLogado);
+        if ((modo === 'filtroFunc' || modo === 'formFunc') && !isMasterGeral && !gerenciadas.length) return;
+        if (modo === 'master' && !isMasterGeral && gerenciadas.length <= 1) return;
 
-        const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+        const todasOrdenadas = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+        const permitidas = isMasterGeral ? todasOrdenadas : todasOrdenadas.filter(u => gerenciadas.includes(u.id));
         const tituloEl = document.getElementById('seletorOpcoesTitulo');
         const container = document.getElementById('seletorOpcoesLista');
 
         let itens = [];
         if (modo === 'filtroFunc') {
             tituloEl.innerText = 'Filtrar por Galpão / Empresa';
-            itens.push({ id: '__TODAS__', nome: 'Todas as unidades (separadas)', sub: 'Agrupar por galpão/empresa', ativa: filtroFuncUnidade === '__TODAS__' });
-            lista.forEach(u => itens.push({ id: u.id, nome: u.nome, sub: u.id, ativa: filtroFuncUnidade === u.id }));
+            if (permitidas.length > 1) {
+                itens.push({ id: '__TODAS__', nome: isMasterGeral ? 'Todas as unidades (separadas)' : 'Meus galpões (separados)', sub: 'Agrupar por galpão/empresa', ativa: filtroFuncUnidade === '__TODAS__' });
+            }
+            permitidas.forEach(u => itens.push({ id: u.id, nome: u.nome, sub: u.id, ativa: filtroFuncUnidade === u.id }));
         } else if (modo === 'formFunc') {
-            tituloEl.innerText = 'Galpão do Funcionário';
+            tituloEl.innerText = 'Galpão / Empresa Principal';
             const atual = document.getElementById('funcUnidadeValor').value || unidadeAtivaId;
-            lista.forEach(u => itens.push({ id: u.id, nome: u.nome, sub: u.id, ativa: atual === u.id }));
+            permitidas.forEach(u => itens.push({ id: u.id, nome: u.nome, sub: u.id, ativa: atual === u.id }));
         } else {
             tituloEl.innerText = 'Selecionar Galpão / Empresa';
-            lista.forEach(u => itens.push({ id: u.id, nome: u.nome, sub: u.id, ativa: unidadeAtivaId === u.id }));
+            permitidas.forEach(u => itens.push({ id: u.id, nome: u.nome, sub: u.id, ativa: unidadeAtivaId === u.id }));
         }
 
         container.innerHTML = itens.map(item => `
@@ -814,12 +847,13 @@
         fecharModalSeletorOpcoes();
         if (modo === 'filtroFunc') {
             filtroFuncUnidade = valorId;
-            const labelFiltro = valorId === '__TODAS__' ? 'Todas (separadas)' : obterNomeUnidade(valorId);
+            const labelFiltro = valorId === '__TODAS__' ? 'Meus galpões' : obterNomeUnidade(valorId);
             document.getElementById('btnFiltroFuncUnidade').innerText = `🏢 Galpão: ${labelFiltro} ▾`;
             renderizarListaFuncionarios();
         } else if (modo === 'formFunc') {
             document.getElementById('funcUnidadeValor').value = valorId;
             document.getElementById('lblFuncUnidadePopup').innerText = obterNomeUnidade(valorId);
+            renderizarCheckboxesUnidadesMaster(coletarUnidadesMasterSelecionadas());
         } else {
             trocarUnidadeAtivaMaster(valorId);
         }
@@ -941,9 +975,13 @@
     }
 
     function trocarUnidadeAtivaMaster(novaId) {
-        if (!usuarioLogado || !ehMasterGlobal(usuarioLogado) || !novaId) return;
+        if (!usuarioLogado || !novaId) return;
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const gerenciadas = obterUnidadesGerenciadas(usuarioLogado);
+        if (!isMasterGeral && !gerenciadas.includes(novaId)) return;
+
         unidadeAtivaId = novaId;
-        localStorage.setItem(CHAVE_UNIDADE_MASTER_LOCAL, unidadeAtivaId);
+        if (isMasterGeral) localStorage.setItem(CHAVE_UNIDADE_MASTER_LOCAL, unidadeAtivaId);
         aplicarPermissoesSessao();
         destacarRefsUnidade();
     }
@@ -989,13 +1027,61 @@
         }
     }
 
+    async function excluirUnidade(unidadeId) {
+        if (!ehMasterGlobal(usuarioLogado)) return;
+        const st = document.getElementById('unidadeStatusMsg');
+        const totalUnidades = Object.keys(unidades).length;
+        if (totalUnidades <= 1) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = 'Não é possível excluir a última unidade cadastrada.';
+            return;
+        }
+        const vinculados = funcionarios.filter(f =>
+            !ehPerfilMasterPrincipal(f) &&
+            ((f.unidadeId || UNIDADE_PADRAO_ID) === unidadeId || obterUnidadesGerenciadas(f).includes(unidadeId))
+        );
+        if (vinculados.length) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = `Existem ${vinculados.length} usuário(s) vinculados a este galpão. Reatribua ou exclua antes de remover.`;
+            return;
+        }
+        const nomeUnidade = obterNomeUnidade(unidadeId);
+        if (!confirm(`Excluir permanentemente o galpão "${nomeUnidade}" e sua fila no Firebase?`)) return;
+
+        try {
+            await Promise.all([
+                unidadesConfigRef.child(unidadeId).remove(),
+                db.ref(`unidades/${unidadeId}`).remove()
+            ]);
+            delete unidades[unidadeId];
+            salvarCacheUnidades(unidades);
+
+            if (unidadeAtivaId === unidadeId) {
+                const restante = Object.keys(unidades)[0] || UNIDADE_PADRAO_ID;
+                unidadeAtivaId = restante;
+                localStorage.setItem(CHAVE_UNIDADE_MASTER_LOCAL, unidadeAtivaId);
+                aplicarPermissoesSessao();
+                destacarRefsUnidade();
+            }
+            renderizarListaUnidades();
+            st.className = 'backup-status-msg ok';
+            st.innerText = `✓ Galpão "${nomeUnidade}" excluído.`;
+        } catch (err) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = `✕ Erro ao excluir: ${err.code || err.message || err}`;
+        }
+    }
+
     function renderizarListaUnidades() {
         const container = document.getElementById('listaUnidadesContainer');
         const badge = document.getElementById('unidadesQtdBadge');
         const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
         if (badge) badge.innerText = lista.length;
         container.innerHTML = lista.map(u => {
-            const qtdFunc = funcionarios.filter(f => !ehPerfilMasterPrincipal(f) && (f.unidadeId || UNIDADE_PADRAO_ID) === u.id).length;
+            const qtdFunc = funcionarios.filter(f =>
+                !ehPerfilMasterPrincipal(f) &&
+                ((f.unidadeId || UNIDADE_PADRAO_ID) === u.id || obterUnidadesGerenciadas(f).includes(u.id))
+            ).length;
             return `
                 <div class="func-item-card">
                     <div class="func-item-info">
@@ -1004,7 +1090,7 @@
                     </div>
                     <div class="item-actions">
                         <button type="button" class="btn-sm btn-edit" onclick="abrirModalEditarUnidade('${u.id}')">Renomear</button>
-                        <button type="button" class="btn-sm btn-approve" onclick="trocarUnidadeAtivaMaster('${u.id}'); fecharModalUnidades();">Abrir Fila</button>
+                        <button type="button" class="btn-sm btn-del" onclick="excluirUnidade('${u.id}')">Excluir</button>
                     </div>
                 </div>
             `;
@@ -1076,12 +1162,13 @@
     function aplicarPermissoesSessao() {
         if (!usuarioLogado) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const gerenciadas = obterUnidadesGerenciadas(usuarioLogado);
         const isMasterLocal = ehMasterUnidade(usuarioLogado);
 
         document.getElementById('sessionBar').style.display = 'flex';
         document.getElementById('sessaoNomeUsuario').innerText = usuarioLogado.login;
         const badge = document.getElementById('sessaoBadgePerfil');
-        badge.innerText = isMasterGeral ? 'MASTER GERAL' : (isMasterLocal ? 'MASTER UNIDADE' : 'FUNCIONÁRIO');
+        badge.innerText = isMasterGeral ? 'MASTER GERAL' : (isMasterLocal ? (gerenciadas.length > 1 ? 'MASTER MULTI' : 'MASTER UNIDADE') : 'FUNCIONÁRIO');
         badge.className = `role-badge ${(isMasterGeral || isMasterLocal) ? 'master' : 'operador'}`;
 
         document.getElementById('btnEngrenagemAjustes').style.display = 'inline-flex';
@@ -1089,7 +1176,7 @@
 
         const pill = document.getElementById('sessaoUnidadeLabel');
         const btnTrocar = document.getElementById('btnTrocarUnidadeMaster');
-        if (isMasterGeral) {
+        if (isMasterGeral || gerenciadas.length > 1) {
             pill.style.display = 'none';
             btnTrocar.style.display = 'inline-flex';
             btnTrocar.innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)} ▾`;
@@ -1105,20 +1192,22 @@
     function autenticarCredenciais(loginDigitado, senha) {
         const lNorm = normalizar(loginDigitado);
         if (lNorm === normalizar(MASTER_LOGIN_PADRAO) && senha === obterSenhaMasterAtual()) {
-            return { id: null, login: MASTER_LOGIN_PADRAO, nome: MASTER_LOGIN_PADRAO, role: 'master', masterGlobal: true, unidadeId: null, permissoes: ['ver_fila', ...PERMISSOES_LISTA.map(p => p.key)] };
+            return { id: null, login: MASTER_LOGIN_PADRAO, nome: MASTER_LOGIN_PADRAO, role: 'master', masterGlobal: true, unidadeId: null, unidadesGerenciadas: Object.keys(unidades), permissoes: ['ver_fila', ...PERMISSOES_LISTA.map(p => p.key)] };
         }
         const f = funcionarios.find(x => normalizar(x.login) === lNorm && String(x.senha || '') === senha);
         if (!f) return null;
         if (f.ativo === false) return { bloqueado: true, nome: f.login };
         const isGlobal = f.masterGlobal === true;
+        const gerenciadas = obterUnidadesGerenciadas(f);
         const permsBase = Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades') : [];
         return {
             id: f.id,
             login: f.login,
             nome: f.login,
-            role: (isGlobal || f.role === 'master') ? 'master' : 'operador',
+            role: (isGlobal || f.role === 'master' || gerenciadas.length > 0) ? 'master' : 'operador',
             masterGlobal: isGlobal,
-            unidadeId: isGlobal ? null : (f.unidadeId || UNIDADE_PADRAO_ID),
+            unidadeId: isGlobal ? null : (f.unidadeId || gerenciadas[0] || UNIDADE_PADRAO_ID),
+            unidadesGerenciadas: isGlobal ? Object.keys(unidades) : gerenciadas,
             permissoes: isGlobal ? ['ver_fila', ...PERMISSOES_LISTA.map(p => p.key)] : ['ver_fila', ...permsBase]
         };
     }
@@ -1140,7 +1229,10 @@
 
         usuarioLogado = res;
         sessionStorage.setItem(CHAVE_SESSAO_ATIVA, JSON.stringify(res));
-        unidadeAtivaId = ehMasterGlobal(res) ? (localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL) || UNIDADE_PADRAO_ID) : (res.unidadeId || UNIDADE_PADRAO_ID);
+        const gerenciadas = obterUnidadesGerenciadas(res);
+        unidadeAtivaId = ehMasterGlobal(res)
+            ? (localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL) || UNIDADE_PADRAO_ID)
+            : (gerenciadas.includes(res.unidadeId) ? res.unidadeId : (gerenciadas[0] || res.unidadeId || UNIDADE_PADRAO_ID));
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appScreen').style.display = 'block';
         aplicarPermissoesSessao();
@@ -1158,6 +1250,7 @@
     function abrirModalAjustes() {
         if (!usuarioLogado) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const gerenciadas = obterUnidadesGerenciadas(usuarioLogado);
         const isMasterLocal = ehMasterUnidade(usuarioLogado);
         const podeGerirFunc = temPermissao('gerenciar_funcionarios');
         document.getElementById('ajustePerfilLogin').innerText = usuarioLogado.login;
@@ -1165,7 +1258,7 @@
         document.getElementById('btnAjusteUnidadesMaster').style.display = isMasterGeral ? 'flex' : 'none';
         document.getElementById('btnAjusteLoginsMaster').style.display = (isMasterGeral || isMasterLocal || podeGerirFunc) ? 'flex' : 'none';
         document.getElementById('btnAjusteConfigSistema').style.display = isMasterGeral ? 'flex' : 'none';
-        document.getElementById('ajusteSubLogins').innerText = isMasterGeral ? 'Master Geral' : 'Unidade atual';
+        document.getElementById('ajusteSubLogins').innerText = isMasterGeral ? 'Master Geral' : (gerenciadas.length > 1 ? `${gerenciadas.length} galpões` : 'Unidade atual');
         document.getElementById('modalAjustes').classList.add('aberto');
     }
     function fecharModalAjustes() { document.getElementById('modalAjustes').classList.remove('aberto'); }
@@ -1284,6 +1377,7 @@
                     role: 'master',
                     masterGlobal: true,
                     unidadeId: null,
+                    unidadesGerenciadas: Object.keys(unidades),
                     ativo: true,
                     permissoes: PERMISSOES_LISTA.map(p => p.key)
                 };
@@ -1302,6 +1396,7 @@
                     role: 'master',
                     masterGlobal: true,
                     unidadeId: null,
+                    unidadesGerenciadas: Object.keys(unidades),
                     permissoes: PERMISSOES_LISTA.map(p => p.key)
                 });
             }
@@ -1319,10 +1414,12 @@
         if (!ehMasterGlobal(usuarioLogado)) return;
         const f = funcionarios.find(x => x.id === id);
         if (!f) return;
+        const uPadrao = unidadeAtivaId || UNIDADE_PADRAO_ID;
         await funcionariosRef.child(id).update({
             masterGlobal: false,
             role: 'operador',
-            unidadeId: unidadeAtivaId || UNIDADE_PADRAO_ID,
+            unidadeId: uPadrao,
+            unidadesGerenciadas: [],
             permissoes: ['chamar_bipagem']
         });
     }
@@ -1410,13 +1507,15 @@
                         if (f && normalizar(f.login) !== normalizar(MASTER_LOGIN_PADRAO)) {
                             const id = f.id || funcionariosRef.push().key;
                             const isGlobal = f.masterGlobal === true;
+                            const gerenciadas = Array.isArray(f.unidadesGerenciadas) ? f.unidadesGerenciadas : [];
                             mapa[id] = {
                                 login: f.login,
                                 senha: f.senha,
                                 ativo: f.ativo !== false,
                                 masterGlobal: isGlobal,
-                                unidadeId: isGlobal ? null : (f.unidadeId || UNIDADE_PADRAO_ID),
-                                role: (isGlobal || f.role === 'master') ? 'master' : 'operador',
+                                unidadeId: isGlobal ? null : (f.unidadeId || gerenciadas[0] || UNIDADE_PADRAO_ID),
+                                unidadesGerenciadas: isGlobal ? [] : gerenciadas,
+                                role: (isGlobal || f.role === 'master' || gerenciadas.length > 0) ? 'master' : 'operador',
                                 permissoes: Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades') : []
                             };
                         }
@@ -1455,7 +1554,14 @@
         event.target.value = '';
     }
 
-    function abrirModalUnidades() { if (!ehMasterGlobal(usuarioLogado)) return; renderizarListaUnidades(); document.getElementById('modalUnidades').classList.add('aberto'); }
+    function abrirModalUnidades() {
+        if (!ehMasterGlobal(usuarioLogado)) return;
+        const st = document.getElementById('unidadeStatusMsg');
+        st.className = 'backup-status-msg';
+        st.innerText = '';
+        renderizarListaUnidades();
+        document.getElementById('modalUnidades').classList.add('aberto');
+    }
     function fecharModalUnidades() { document.getElementById('modalUnidades').classList.remove('aberto'); }
     async function cadastrarUnidade() {
         if (!ehMasterGlobal(usuarioLogado)) return;
@@ -1513,23 +1619,83 @@
     });
     funcionariosRef.on('value', s => {
         const data = s.val() || {};
-        funcionarios = Object.entries(data).map(([id, r]) => ({
-            id,
-            login: String(r.login || r.nome || '').toUpperCase().trim(),
-            senha: String(r.senha || ''),
-            ativo: r.ativo !== false,
-            masterGlobal: r.masterGlobal === true,
-            unidadeId: r.masterGlobal === true ? null : (r.unidadeId || UNIDADE_PADRAO_ID),
-            role: (r.masterGlobal === true || r.role === 'master') ? 'master' : 'operador',
-            permissoes: Array.isArray(r.permissoes) ? r.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades') : []
-        }));
+        funcionarios = Object.entries(data).map(([id, r]) => {
+            const isGlobal = r.masterGlobal === true;
+            const gerenciadas = Array.isArray(r.unidadesGerenciadas) ? r.unidadesGerenciadas.filter(Boolean) : [];
+            const uPrincipal = r.unidadeId || gerenciadas[0] || UNIDADE_PADRAO_ID;
+            if (r.role === 'master' && !gerenciadas.length && r.unidadeId) gerenciadas.push(r.unidadeId);
+            return {
+                id,
+                login: String(r.login || r.nome || '').toUpperCase().trim(),
+                senha: String(r.senha || ''),
+                ativo: r.ativo !== false,
+                masterGlobal: isGlobal,
+                unidadeId: isGlobal ? null : uPrincipal,
+                unidadesGerenciadas: isGlobal ? [] : Array.from(new Set(gerenciadas)),
+                role: (isGlobal || r.role === 'master' || gerenciadas.length > 0) ? 'master' : 'operador',
+                permissoes: Array.isArray(r.permissoes) ? r.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades') : []
+            };
+        });
         if (document.getElementById('modalFuncionarios').classList.contains('aberto')) renderizarListaFuncionarios();
         if (document.getElementById('modalUnidades').classList.contains('aberto')) renderizarListaUnidades();
         if (document.getElementById('modalConfigSistema').classList.contains('aberto')) renderizarMastersGerais();
     });
 
+    function renderizarCheckboxesUnidadesMaster(selecionadas = []) {
+        const container = document.getElementById('listaCheckboxesUnidadesMaster');
+        const resumo = document.getElementById('resumoUnidadesMasterCount');
+        const desc = document.getElementById('descUnidadesMasterDelegadas');
+        if (!container) return;
+
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const gerenciadasAtor = obterUnidadesGerenciadas(usuarioLogado);
+        const isMasterMarcado = document.getElementById('permFuncMaster').checked;
+        const unidadePrincipal = document.getElementById('funcUnidadeValor').value || unidadeAtivaId;
+
+        const disponiveis = Object.values(unidades)
+            .filter(u => isMasterGeral || gerenciadasAtor.includes(u.id))
+            .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+
+        const setSel = new Set(Array.isArray(selecionadas) ? selecionadas : []);
+        if (isMasterMarcado && !setSel.size && unidadePrincipal) setSel.add(unidadePrincipal);
+
+        desc.innerText = isMasterGeral
+            ? 'Marque um ou mais galpões para este perfil ter acesso Master (sem virar Master Geral).'
+            : 'Você só pode definir acesso Master dentro dos galpões que você gerencia.';
+
+        container.innerHTML = disponiveis.map(u => {
+            const checked = setSel.has(u.id);
+            const disabledAttr = !isMasterMarcado ? 'disabled' : '';
+            return `
+                <label class="perm-check-card ${!isMasterMarcado ? 'disabled' : ''}" for="umaster_${u.id}">
+                    <input type="checkbox" class="unid-master-item" id="umaster_${u.id}" value="${u.id}" ${checked ? 'checked' : ''} ${disabledAttr} onchange="atualizarResumoUnidadesMaster()">
+                    <span>${u.nome}</span>
+                </label>
+            `;
+        }).join('');
+        atualizarResumoUnidadesMaster();
+    }
+
+    function coletarUnidadesMasterSelecionadas() {
+        return Array.from(document.querySelectorAll('.unid-master-item'))
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+    }
+
+    function atualizarResumoUnidadesMaster() {
+        const resumo = document.getElementById('resumoUnidadesMasterCount');
+        if (!resumo) return;
+        const isMasterMarcado = document.getElementById('permFuncMaster').checked;
+        const qtd = isMasterMarcado ? coletarUnidadesMasterSelecionadas().length : 0;
+        resumo.innerText = `${qtd} galpão(ões)`;
+    }
+
     function sincronizarCheckboxesPermissao() {
         const isMasterLocal = document.getElementById('permFuncMaster').checked;
+        const atual = coletarUnidadesMasterSelecionadas();
+        const unidadePrincipal = document.getElementById('funcUnidadeValor').value || unidadeAtivaId;
+        if (isMasterLocal && !atual.length && unidadePrincipal) atual.push(unidadePrincipal);
+        renderizarCheckboxesUnidadesMaster(atual);
         document.querySelectorAll('.perm-item').forEach(cb => {
             if (isMasterLocal) cb.checked = true;
         });
@@ -1563,10 +1729,15 @@
     function abrirModalFuncionarios() {
         if (!ehMasterGlobal(usuarioLogado) && !temPermissao('gerenciar_funcionarios')) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const gerenciadas = obterUnidadesGerenciadas(usuarioLogado);
         const btnFiltro = document.getElementById('btnFiltroFuncUnidade');
 
         if (isMasterGeral) {
             filtroFuncUnidade = unidadeAtivaId || UNIDADE_PADRAO_ID;
+            btnFiltro.disabled = false;
+            btnFiltro.innerText = `🏢 Galpão: ${obterNomeUnidade(filtroFuncUnidade)} ▾`;
+        } else if (gerenciadas.length > 1) {
+            filtroFuncUnidade = gerenciadas.includes(unidadeAtivaId) ? unidadeAtivaId : gerenciadas[0];
             btnFiltro.disabled = false;
             btnFiltro.innerText = `🏢 Galpão: ${obterNomeUnidade(filtroFuncUnidade)} ▾`;
         } else {
@@ -1582,8 +1753,9 @@
     function abrirModalNovoPerfil() {
         if (!ehMasterGlobal(usuarioLogado) && !temPermissao('gerenciar_funcionarios')) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
-        const unidadeAlvo = isMasterGeral
-            ? ((filtroFuncUnidade && filtroFuncUnidade !== '__TODAS__') ? filtroFuncUnidade : unidadeAtivaId)
+        const gerenciadas = obterUnidadesGerenciadas(usuarioLogado);
+        const unidadeAlvo = (isMasterGeral || gerenciadas.length > 1)
+            ? ((filtroFuncUnidade && filtroFuncUnidade !== '__TODAS__') ? filtroFuncUnidade : (gerenciadas[0] || unidadeAtivaId))
             : (usuarioLogado.unidadeId || unidadeAtivaId);
         const btnUnidade = document.getElementById('btnFuncUnidadePopup');
 
@@ -1591,10 +1763,11 @@
         document.getElementById('funcEditId').value = '';
         document.getElementById('funcUnidadeValor').value = unidadeAlvo;
         document.getElementById('lblFuncUnidadePopup').innerText = obterNomeUnidade(unidadeAlvo);
-        btnUnidade.disabled = !isMasterGeral;
+        btnUnidade.disabled = !(isMasterGeral || gerenciadas.length > 1);
         document.getElementById('funcLoginInput').value = '';
         document.getElementById('funcSenhaInput').value = '';
         document.getElementById('permFuncMaster').checked = false;
+        renderizarCheckboxesUnidadesMaster([]);
         preencherCheckboxesPermissao(['chamar_bipagem']);
         const st = document.getElementById('funcStatusMsg');
         st.className = 'backup-status-msg';
@@ -1609,18 +1782,22 @@
         if (!f || ehPerfilMasterPrincipal(f)) return;
 
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
-        const unidadePermitida = usuarioLogado.unidadeId || unidadeAtivaId;
-        if (!isMasterGeral && (f.unidadeId || UNIDADE_PADRAO_ID) !== unidadePermitida) return;
+        const gerenciadasAtor = obterUnidadesGerenciadas(usuarioLogado);
+        const uFunc = f.unidadeId || UNIDADE_PADRAO_ID;
+        const uFuncMasters = obterUnidadesGerenciadas(f);
+        const temAcesso = isMasterGeral || gerenciadasAtor.includes(uFunc) || uFuncMasters.some(u => gerenciadasAtor.includes(u));
+        if (!temAcesso) return;
 
         const btnUnidade = document.getElementById('btnFuncUnidadePopup');
         document.getElementById('funcFormTitulo').innerText = `Editar: ${f.login}`;
         document.getElementById('funcEditId').value = f.id;
-        document.getElementById('funcUnidadeValor').value = f.unidadeId || UNIDADE_PADRAO_ID;
-        document.getElementById('lblFuncUnidadePopup').innerText = obterNomeUnidade(f.unidadeId || UNIDADE_PADRAO_ID);
-        btnUnidade.disabled = !isMasterGeral;
+        document.getElementById('funcUnidadeValor').value = uFunc;
+        document.getElementById('lblFuncUnidadePopup').innerText = obterNomeUnidade(uFunc);
+        btnUnidade.disabled = !(isMasterGeral || gerenciadasAtor.length > 1);
         document.getElementById('funcLoginInput').value = f.login;
         document.getElementById('funcSenhaInput').value = f.senha;
-        document.getElementById('permFuncMaster').checked = f.role === 'master';
+        document.getElementById('permFuncMaster').checked = f.role === 'master' || uFuncMasters.length > 0;
+        renderizarCheckboxesUnidadesMaster(uFuncMasters);
         preencherCheckboxesPermissao(f.permissoes);
         const st = document.getElementById('funcStatusMsg');
         st.className = 'backup-status-msg';
@@ -1631,6 +1808,7 @@
     async function salvarFuncionario() {
         if (!ehMasterGlobal(usuarioLogado) && !temPermissao('gerenciar_funcionarios')) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const gerenciadasAtor = obterUnidadesGerenciadas(usuarioLogado);
         const unidadePermitida = usuarioLogado.unidadeId || unidadeAtivaId;
         const editId = document.getElementById('funcEditId').value;
         const loginLimpo = document.getElementById('funcLoginInput').value.toUpperCase().trim();
@@ -1648,23 +1826,47 @@
             return;
         }
 
-        const unidadeEscolhida = isMasterGeral
+        const unidadeEscolhida = (isMasterGeral || gerenciadasAtor.length > 1)
             ? (document.getElementById('funcUnidadeValor').value || UNIDADE_PADRAO_ID)
             : unidadePermitida;
 
-        if (editId) {
-            const atual = funcionarios.find(x => x.id === editId);
-            if (!atual || ehPerfilMasterPrincipal(atual)) return;
-            if (!isMasterGeral && (atual.unidadeId || UNIDADE_PADRAO_ID) !== unidadePermitida) return;
+        const isMasterMarcado = document.getElementById('permFuncMaster').checked;
+        let unidadesMasterFinal = [];
+
+        if (isMasterMarcado) {
+            const marcadas = coletarUnidadesMasterSelecionadas();
+            const baseMarcadas = marcadas.length ? marcadas : [unidadeEscolhida];
+            if (editId) {
+                const atual = funcionarios.find(x => x.id === editId);
+                if (!atual || ehPerfilMasterPrincipal(atual)) return;
+                const antigas = obterUnidadesGerenciadas(atual);
+                if (isMasterGeral) {
+                    unidadesMasterFinal = Array.from(new Set(baseMarcadas));
+                } else {
+                    const mantidasFora = antigas.filter(u => !gerenciadasAtor.includes(u));
+                    const permitidasNovas = baseMarcadas.filter(u => gerenciadasAtor.includes(u));
+                    unidadesMasterFinal = Array.from(new Set([...mantidasFora, ...permitidasNovas]));
+                }
+            } else {
+                unidadesMasterFinal = isMasterGeral
+                    ? Array.from(new Set(baseMarcadas))
+                    : Array.from(new Set(baseMarcadas.filter(u => gerenciadasAtor.includes(u))));
+            }
+            if (!unidadesMasterFinal.length) {
+                st.className = 'backup-status-msg erro';
+                st.innerText = 'Selecione ao menos um galpão que você gerencia para o acesso Master.';
+                return;
+            }
         }
 
         const payload = {
             unidadeId: unidadeEscolhida,
             masterGlobal: false,
+            unidadesGerenciadas: unidadesMasterFinal,
             login: loginLimpo,
             senha: senhaLimpa,
             ativo: true,
-            role: document.getElementById('permFuncMaster').checked ? 'master' : 'operador',
+            role: unidadesMasterFinal.length > 0 ? 'master' : 'operador',
             permissoes: coletarPermissoesSelecionadas()
         };
 
@@ -1679,8 +1881,11 @@
         if (!f || ehPerfilMasterPrincipal(f)) return;
 
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
-        const unidadePermitida = usuarioLogado.unidadeId || unidadeAtivaId;
-        if (!isMasterGeral && (f.unidadeId || UNIDADE_PADRAO_ID) !== unidadePermitida) return;
+        const gerenciadasAtor = obterUnidadesGerenciadas(usuarioLogado);
+        const uFunc = f.unidadeId || UNIDADE_PADRAO_ID;
+        const uFuncMasters = obterUnidadesGerenciadas(f);
+        const temAcesso = isMasterGeral || gerenciadasAtor.includes(uFunc) || uFuncMasters.some(u => gerenciadasAtor.includes(u));
+        if (!temAcesso) return;
 
         await funcionariosRef.child(id).remove();
         renderizarListaFuncionarios();
@@ -1688,12 +1893,19 @@
 
     function renderizarListaFuncionarios() {
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
-        const unidadeEfetiva = isMasterGeral ? filtroFuncUnidade : (usuarioLogado.unidadeId || unidadeAtivaId);
+        const gerenciadasAtor = obterUnidadesGerenciadas(usuarioLogado);
+        const unidadeEfetiva = (isMasterGeral || gerenciadasAtor.length > 1) ? filtroFuncUnidade : (usuarioLogado.unidadeId || unidadeAtivaId);
 
         const listaBase = funcionarios.filter(f => {
             if (ehPerfilMasterPrincipal(f)) return false;
             const uFunc = f.unidadeId || UNIDADE_PADRAO_ID;
-            return !unidadeEfetiva || unidadeEfetiva === '__TODAS__' || uFunc === unidadeEfetiva;
+            const uMasters = obterUnidadesGerenciadas(f);
+            if (!isMasterGeral) {
+                const pertenceAoEscopo = gerenciadasAtor.includes(uFunc) || uMasters.some(u => gerenciadasAtor.includes(u));
+                if (!pertenceAoEscopo) return false;
+            }
+            if (!unidadeEfetiva || unidadeEfetiva === '__TODAS__') return true;
+            return uFunc === unidadeEfetiva || uMasters.includes(unidadeEfetiva);
         });
 
         const mapaLabels = Object.fromEntries(PERMISSOES_LISTA.map(p => [p.key, p.label]));
@@ -1712,19 +1924,22 @@
             return;
         }
 
-        const mostrarCabecalhoGrupo = isMasterGeral && unidadeEfetiva === '__TODAS__';
+        const mostrarCabecalhoGrupo = (isMasterGeral || gerenciadasAtor.length > 1) && unidadeEfetiva === '__TODAS__';
 
         document.getElementById('listaFuncionariosContainer').innerHTML = idsGrupos.map(uId => {
             const cards = grupos[uId].map(f => {
-                const perms = f.role === 'master'
-                    ? ['Acesso total da unidade']
+                const uMasters = obterUnidadesGerenciadas(f);
+                const isMasterPerfil = f.role === 'master' || uMasters.length > 0;
+                const nomesMasters = uMasters.map(id => obterNomeUnidade(id)).join(', ');
+                const perms = isMasterPerfil
+                    ? [`Master em: ${nomesMasters || obterNomeUnidade(uId)}`]
                     : (Array.isArray(f.permissoes) ? f.permissoes.filter(k => k !== 'ver_fila' && k !== 'gerenciar_unidades').map(k => mapaLabels[k] || k) : []);
                 return `
                     <div class="func-item-card">
                         <div class="func-item-info">
-                            <strong>${f.login} ${f.role === 'master' ? '👑' : ''}</strong>
-                            <span>🏢 ${obterNomeUnidade(uId)} · Senha: ${f.senha}</span>
-                            <div class="func-perms-pills">${perms.map(p => `<span class="func-perm-pill">${p}</span>`).join('')}</div>
+                            <strong>${f.login} ${isMasterPerfil ? '👑' : ''}</strong>
+                            <span>🏢 Principal: ${obterNomeUnidade(uId)} · Senha: ${f.senha}</span>
+                            <div class="func-perms-pills">${perms.map(p => `<span class="func-perm-pill ${isMasterPerfil ? 'master-pill' : ''}">${p}</span>`).join('')}</div>
                         </div>
                         <div class="item-actions">
                             <button class="btn-sm btn-edit" onclick="editarFuncionario('${f.id}')">Editar</button>
@@ -1775,7 +1990,10 @@
         if (salvo) {
             try {
                 usuarioLogado = JSON.parse(salvo);
-                unidadeAtivaId = ehMasterGlobal(usuarioLogado) ? (localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL) || UNIDADE_PADRAO_ID) : (usuarioLogado.unidadeId || UNIDADE_PADRAO_ID);
+                const gerenciadas = obterUnidadesGerenciadas(usuarioLogado);
+                unidadeAtivaId = ehMasterGlobal(usuarioLogado)
+                    ? (localStorage.getItem(CHAVE_UNIDADE_MASTER_LOCAL) || UNIDADE_PADRAO_ID)
+                    : (gerenciadas.includes(usuarioLogado.unidadeId) ? usuarioLogado.unidadeId : (gerenciadas[0] || usuarioLogado.unidadeId || UNIDADE_PADRAO_ID));
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('appScreen').style.display = 'block';
                 aplicarPermissoesSessao();
