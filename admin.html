@@ -82,7 +82,8 @@
             gap: 6px;
             transition: all 0.15s ease;
         }
-        .btn-seletor-popup:hover { border-color: var(--primary); background: rgba(59, 130, 246, 0.24); color: #fff; }
+        .btn-seletor-popup:hover:not(:disabled) { border-color: var(--primary); background: rgba(59, 130, 246, 0.24); color: #fff; }
+        .btn-seletor-popup:disabled { opacity: 0.72; cursor: default; }
 
         .session-role-group { display: inline-flex; align-items: center; gap: 6px; }
         .role-badge { font-size: 0.68rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; line-height: 1; }
@@ -122,9 +123,6 @@
         input.upper::placeholder { text-transform: none; }
         input:focus { border-color: var(--primary); }
 
-        .perm-section-box { background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 10px; }
-        .perm-section-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); margin-bottom: 8px; }
-        .perms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .perm-check-card {
             display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border);
             border-radius: 9px; padding: 9px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text); cursor: pointer;
@@ -133,7 +131,6 @@
 
         button.action-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; color: #fff; }
         .btn-save { background: var(--primary); }
-        .feedback-msg { display: none; margin-top: 10px; padding: 9px 10px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); color: var(--success); font-size: 0.83rem; font-weight: 600; text-align: center; }
 
         .item-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
         .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 6px; border: none; font-weight: 700; cursor: pointer; }
@@ -284,18 +281,18 @@
 <div class="container">
     <div id="loginScreen" class="box">
         <h2 style="margin-bottom: 6px; font-size: 1.2rem;">Acesso ao Galpão</h2>
-        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 16px;">Entre com seu login de funcionário ou acesso Master Geral</p>
+        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 16px;">Entre com o seu login de funcionário ou acesso Master Geral</p>
         <div class="form-group">
             <label for="loginUsuarioInput">Login</label>
             <input type="text" id="loginUsuarioInput" class="upper" placeholder="Ex: MASTER ou CARLOS" autocomplete="username" onkeydown="if(event.key==='Enter') verificarLogin()">
         </div>
         <div class="form-group">
             <label for="pinInput">Senha / PIN</label>
-            <input type="password" id="pinInput" placeholder="Digite sua senha ou PIN" autocomplete="current-password" onkeydown="if(event.key==='Enter') verificarLogin()">
+            <input type="password" id="pinInput" placeholder="Digite a sua senha ou PIN" autocomplete="current-password" onkeydown="if(event.key==='Enter') verificarLogin()">
         </div>
         <label class="remember-row" for="salvarSenhaCheck">
             <input type="checkbox" id="salvarSenhaCheck">
-            <span>Salvar login e senha neste dispositivo</span>
+            <span>Guardar login e senha neste dispositivo</span>
         </label>
         <button class="action-btn btn-save" onclick="verificarLogin()" style="width: 100%;">Entrar</button>
     </div>
@@ -313,7 +310,7 @@
                 </div>
             </div>
             <div class="session-unidade-wrap">
-                <span class="unidade-pill" id="sessaoUnidadeLabel">🏢 Carregando...</span>
+                <span class="unidade-pill" id="sessaoUnidadeLabel">🏢 A carregar...</span>
                 <button type="button" class="btn-seletor-popup" id="btnTrocarUnidadeMaster" style="display:none;" onclick="abrirPopupSelecaoUnidade('master')">🏢 Trocar Galpão ▾</button>
             </div>
         </div>
@@ -331,22 +328,22 @@
 
             <div class="box liberacoes-box" id="boxLiberacoesAparelho">
                 <div class="liberacoes-header">
-                    <p>🔓 Solicitações de Liberação de Aparelho</p>
+                    <p>🔓 Pedidos de Libertação de Dispositivo</p>
                     <span class="liberacoes-badge" id="qtdLiberacoesPendentes">0</span>
                 </div>
                 <div id="listaLiberacoesPendentes"></div>
             </div>
 
-            <div id="conteudoFila"><p style="text-align:center; color:var(--muted); margin-top:24px;">Carregando fila de bipagem...</p></div>
+            <div id="conteudoFila"><p style="text-align:center; color:var(--muted); margin-top:24px;">A carregar fila de bipagem...</p></div>
         </main>
     </div>
 
     <footer class="install-footer" id="installFooter">
-        <button type="button" class="btn-install-discreto" id="btnInstalarApp" onclick="acaoBotaoInstalar()">📲 Instalar aplicativo na tela inicial</button>
+        <button type="button" class="btn-install-discreto" id="btnInstalarApp" onclick="acaoBotaoInstalar()">📲 Instalar aplicação no ecrã inicial</button>
     </footer>
 </div>
 
-<!-- Pop-up Seletor Moderno (Galpão Ativo / Filtro de Funcionários / Unidade do Perfil) -->
+<!-- Pop-up Seletor Moderno -->
 <div id="modalSeletorOpcoes" class="modal-backdrop" onclick="if(event.target===this) fecharModalSeletorOpcoes()">
     <div class="modal-card tipo-info">
         <div class="modal-header">
@@ -362,14 +359,14 @@
 <div id="modalChamadaBipagem" class="modal-backdrop">
     <div class="modal-card tipo-bipagem">
         <div class="modal-header">
-            <div class="modal-header-left"><div class="modal-icon">📦</div><h3>Chamando para Bipagem</h3></div>
+            <div class="modal-header-left"><div class="modal-icon">📦</div><h3>A chamar para Bipagem</h3></div>
         </div>
         <div class="chamada-motorista-destaque">
             <span class="tag-temp">⏳ FORA DA FILA DE ESPERA</span>
             <span class="nome-motorista" id="chamadaTagMotorista">-</span>
             <div class="sub-operador" id="chamadaSubOperador">-</div>
         </div>
-        <p class="modal-body" style="margin-bottom: 6px; text-align:center;">O motorista foi para bipagem com você?</p>
+        <p class="modal-body" style="margin-bottom: 6px; text-align:center;">O motorista foi para bipagem consigo?</p>
         <div class="chamada-footer">
             <button type="button" class="btn-chamada-voltar" onclick="devolverChamadaParaFila()">Cancelar</button>
             <button type="button" class="btn-chamada-proximo" onclick="chamarProximoDaFila()">Próximo</button>
@@ -391,8 +388,8 @@
         </div>
         <div class="ajustes-menu-list">
             <button type="button" class="btn-ajuste-item" id="btnAjusteUnidadesMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalUnidades();"><span>🏢 Galpões e Empresas</span><span class="ajuste-sub">Master Geral</span></button>
-            <button type="button" class="btn-ajuste-item" id="btnAjusteLoginsMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalFuncionarios();"><span>👥 Logins e Permissões</span><span class="ajuste-sub">Master Geral</span></button>
-            <button type="button" class="btn-ajuste-item btn-ajuste-sair" onclick="fecharModalAjustes(); sairSessao();"><span>🚪 Sair da Conta</span><span class="ajuste-sub">Encerrar sessão</span></button>
+            <button type="button" class="btn-ajuste-item" id="btnAjusteLoginsMaster" style="display:none;" onclick="fecharModalAjustes(); abrirModalFuncionarios();"><span>👥 Logins e Permissões</span><span class="ajuste-sub" id="ajusteSubLogins">Master</span></button>
+            <button type="button" class="btn-ajuste-item btn-ajuste-sair" onclick="fecharModalAjustes(); sairSessao();"><span>🚪 Sair da Conta</span><span class="ajuste-sub">Terminar sessão</span></button>
         </div>
         <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalAjustes()">Fechar</button></div>
     </div>
@@ -405,13 +402,13 @@
             <div class="modal-header-left"><div class="modal-icon">🏢</div><h3>Galpões e Empresas</h3></div>
             <button class="btn-modal-x" onclick="fecharModalUnidades()">✕</button>
         </div>
-        <p class="modal-body" style="margin-bottom: 10px;">Cadastre ou renomeie unidades. O nome exibido atualiza na hora para todos os usuários vinculados.</p>
+        <p class="modal-body" style="margin-bottom: 10px;">Registe ou renomeie unidades. O nome apresentado atualiza de imediato para todos os utilizadores associados.</p>
         <div class="unidade-add-row">
             <input type="text" id="novaUnidadeNomeInput" placeholder="Ex: Imile - Franquia Curicica" onkeydown="if(event.key==='Enter') cadastrarUnidade()">
             <button type="button" onclick="cadastrarUnidade()">➕ Adicionar</button>
         </div>
         <div id="unidadeStatusMsg" class="backup-status-msg"></div>
-        <div class="fila-section-title"><span>Unidades Cadastradas</span><span id="unidadesQtdBadge">0</span></div>
+        <div class="fila-section-title"><span>Unidades Registadas</span><span id="unidadesQtdBadge">0</span></div>
         <div id="listaUnidadesContainer"></div>
         <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalUnidades()">Fechar</button></div>
     </div>
@@ -431,12 +428,12 @@
         </div>
         <label class="perm-check-card" for="editUnidadeMigrarChaveCheck" style="margin-bottom: 8px;">
             <input type="checkbox" id="editUnidadeMigrarChaveCheck">
-            <span>Também migrar a chave (ID) e atualizar automaticamente todos os usuários e filas vinculados</span>
+            <span>Migrar também a chave (ID) e atualizar automaticamente todos os utilizadores e filas associados</span>
         </label>
         <div id="editUnidadeStatusMsg" class="backup-status-msg"></div>
         <div class="modal-footer">
             <button type="button" class="btn-modal-cancel" onclick="fecharModalEditarUnidade()">Cancelar</button>
-            <button type="button" class="btn-modal-confirm" onclick="salvarEdicaoUnidade()">Salvar Alterações</button>
+            <button type="button" class="btn-modal-confirm" onclick="salvarEdicaoUnidade()">Guardar Alterações</button>
         </div>
     </div>
 </div>
@@ -449,7 +446,7 @@
             <button type="button" class="btn-seletor-popup" id="btnFiltroFuncUnidade" onclick="abrirPopupSelecaoUnidade('filtroFunc')">🏢 Filtro: Todas as unidades ▾</button>
             <button type="button" class="btn-novo-func-popup" onclick="abrirModalNovoPerfil()">➕ Novo Funcionário</button>
         </div>
-        <div class="fila-section-title"><span>Perfis Cadastrados</span><span id="funcQtdBadge">0</span></div>
+        <div class="fila-section-title"><span>Perfis Registados</span><span id="funcQtdBadge">0</span></div>
         <div id="listaFuncionariosContainer"></div>
         <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalFuncionarios()">Fechar</button></div>
     </div>
@@ -470,8 +467,9 @@
         </div>
         <div class="form-group"><label for="funcLoginInput">Nome / Login *</label><input type="text" id="funcLoginInput" class="upper" placeholder="Ex: CARLOS ou CARLOS MASTER"></div>
         <div class="form-group"><label for="funcSenhaInput">Senha *</label><input type="text" id="funcSenhaInput"></div>
-        <label class="perm-check-card" for="permFuncMaster" style="margin-bottom:10px;"><input type="checkbox" id="permFuncMaster"><span>👑 Master da Unidade (Acesso Total Somente Nesta Unidade)</span></label>
-        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalPerfilForm()">Cancelar</button><button type="button" class="btn-modal-confirm" onclick="salvarFuncionario()">Salvar Perfil</button></div>
+        <label class="perm-check-card" for="permFuncMaster" style="margin-bottom:10px;"><input type="checkbox" id="permFuncMaster"><span>👑 Master da Unidade (Controlo Total Apenas Nesta Unidade)</span></label>
+        <div id="funcStatusMsg" class="backup-status-msg"></div>
+        <div class="modal-footer"><button type="button" class="btn-modal-cancel" onclick="fecharModalPerfilForm()">Cancelar</button><button type="button" class="btn-modal-confirm" onclick="salvarFuncionario()">Guardar Perfil</button></div>
     </div>
 </div>
 
@@ -561,6 +559,7 @@
         return (unidades[uId] && unidades[uId].nome) || (UNIDADES_PADRAO[uId] && UNIDADES_PADRAO[uId].nome) || uId;
     }
     function ehMasterGlobal(obj) { return Boolean(obj && normalizar(obj.login || obj.nome || '') === normalizar(MASTER_LOGIN_PADRAO) && !obj.unidadeId); }
+    function ehMasterUnidade(obj) { return Boolean(obj && !ehMasterGlobal(obj) && obj.role === 'master'); }
     function ehPerfilMasterPrincipal(obj) { return Boolean(obj && normalizar(obj.login || obj.nome || '') === normalizar(MASTER_LOGIN_PADRAO)); }
     function obterSenhaMasterAtual() {
         return senhaMasterBanco || localStorage.getItem(CHAVE_MASTER_SENHA_LOCAL) || sessionStorage.getItem(CHAVE_MASTER_SENHA_LOCAL) || MASTER_SENHA_PADRAO;
@@ -578,6 +577,9 @@
     }
 
     function abrirPopupSelecaoUnidade(modo) {
+        if (modo === 'filtroFunc' && !ehMasterGlobal(usuarioLogado)) return;
+        if (modo === 'formFunc' && !ehMasterGlobal(usuarioLogado)) return;
+
         const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
         const tituloEl = document.getElementById('seletorOpcoesTitulo');
         const container = document.getElementById('seletorOpcoesLista');
@@ -684,6 +686,7 @@
     }
 
     function abrirModalEditarUnidade(unidadeId) {
+        if (!ehMasterGlobal(usuarioLogado)) return;
         const u = unidades[unidadeId];
         if (!u) return;
         document.getElementById('editUnidadeIdOriginal').value = unidadeId;
@@ -698,6 +701,7 @@
     function fecharModalEditarUnidade() { document.getElementById('modalEditarUnidade').classList.remove('aberto'); }
 
     async function salvarEdicaoUnidade() {
+        if (!ehMasterGlobal(usuarioLogado)) return;
         const antigoId = document.getElementById('editUnidadeIdOriginal').value;
         const novoNome = document.getElementById('editUnidadeNomeInput').value.trim();
         const migrarChave = document.getElementById('editUnidadeMigrarChaveCheck').checked;
@@ -705,7 +709,7 @@
 
         if (!novoNome) {
             st.className = 'backup-status-msg erro';
-            st.innerText = 'Informe o novo nome da unidade.';
+            st.innerText = 'Indique o novo nome da unidade.';
             return;
         }
 
@@ -718,7 +722,7 @@
                 aplicarPermissoesSessao();
                 renderizarListaUnidades();
                 st.className = 'backup-status-msg ok';
-                st.innerText = '✓ Nome atualizado para todos os usuários vinculados.';
+                st.innerText = '✓ Nome atualizado para todos os utilizadores associados.';
                 setTimeout(() => fecharModalEditarUnidade(), 900);
                 return;
             }
@@ -760,7 +764,7 @@
             }
 
             st.className = 'backup-status-msg ok';
-            st.innerText = '✓ Unidade migrada e usuários atualizados.';
+            st.innerText = '✓ Unidade migrada e utilizadores atualizados.';
             setTimeout(() => { fecharModalEditarUnidade(); aplicarPermissoesSessao(); destacarRefsUnidade(); }, 1000);
         } catch (err) {
             st.className = 'backup-status-msg erro';
@@ -774,12 +778,12 @@
         const lista = Object.values(unidades).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
         if (badge) badge.innerText = lista.length;
         container.innerHTML = lista.map(u => {
-            const qtdFunc = funcionarios.filter(f => (f.unidadeId || UNIDADE_PADRAO_ID) === u.id).length;
+            const qtdFunc = funcionarios.filter(f => !ehPerfilMasterPrincipal(f) && (f.unidadeId || UNIDADE_PADRAO_ID) === u.id).length;
             return `
                 <div class="func-item-card">
                     <div class="func-item-info">
                         <strong>${u.nome} ${u.id === unidadeAtivaId ? '● Atual' : ''}</strong>
-                        <span>ID: <code>${u.id}</code> · ${qtdFunc} usuário(s)</span>
+                        <span>ID: <code>${u.id}</code> · ${qtdFunc} utilizador(es)</span>
                     </div>
                     <div class="item-actions">
                         <button type="button" class="btn-sm btn-edit" onclick="abrirModalEditarUnidade('${u.id}')">Renomear</button>
@@ -797,7 +801,7 @@
         if (erroBancoFila) {
             container.innerHTML = `
                 <div class="erro-banco-box">
-                    <p>Erro de acesso ao banco Firebase em unidades/${unidadeAtivaId}/fila_bipagem.</p>
+                    <p>Erro de acesso ao Firebase em unidades/${unidadeAtivaId}/fila_bipagem.</p>
                     <small>Código: ${codigoErroBanco}. Publique as regras incluindo <code>unidades</code> no Firebase Realtime Database.</small>
                     <button type="button" class="btn-retry-db" onclick="destacarRefsUnidade()">🔄 Tentar novamente</button>
                 </div>
@@ -854,12 +858,12 @@
     function aplicarPermissoesSessao() {
         if (!usuarioLogado) return;
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
-        const isMasterUnidade = !isMasterGeral && usuarioLogado.role === 'master';
+        const isMasterLocal = ehMasterUnidade(usuarioLogado);
         document.getElementById('sessionBar').style.display = 'flex';
         document.getElementById('sessaoNomeUsuario').innerText = usuarioLogado.login;
         const badge = document.getElementById('sessaoBadgePerfil');
-        badge.innerText = isMasterGeral ? 'MASTER GERAL' : (isMasterUnidade ? 'MASTER UNIDADE' : 'FUNCIONÁRIO');
-        badge.className = `role-badge ${(isMasterGeral || isMasterUnidade) ? 'master' : 'operador'}`;
+        badge.innerText = isMasterGeral ? 'MASTER GERAL' : (isMasterLocal ? 'MASTER UNIDADE' : 'FUNCIONÁRIO');
+        badge.className = `role-badge ${(isMasterGeral || isMasterLocal) ? 'master' : 'operador'}`;
         document.getElementById('btnEngrenagemAjustes').style.display = 'inline-flex';
         const pill = document.getElementById('sessaoUnidadeLabel');
         const btnTrocar = document.getElementById('btnTrocarUnidadeMaster');
@@ -872,7 +876,7 @@
             pill.innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)}`;
             btnTrocar.style.display = 'none';
         }
-        document.getElementById('qrUnidadeDescricao').innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)} — o código muda todo dia.`;
+        document.getElementById('qrUnidadeDescricao').innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)} — o código muda todos os dias.`;
     }
 
     function autenticarCredenciais(loginDigitado, senha) {
@@ -920,17 +924,19 @@
 
     function abrirModalAjustes() {
         const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const isMasterLocal = ehMasterUnidade(usuarioLogado);
         document.getElementById('ajustePerfilLogin').innerText = usuarioLogado.login;
         document.getElementById('ajusteUnidadeAtual').innerText = `Unidade: ${obterNomeUnidade(unidadeAtivaId)}`;
-        ['btnAjusteUnidadesMaster', 'btnAjusteLoginsMaster'].forEach(id => {
-            document.getElementById(id).style.display = isMasterGeral ? 'flex' : 'none';
-        });
+        document.getElementById('btnAjusteUnidadesMaster').style.display = isMasterGeral ? 'flex' : 'none';
+        document.getElementById('btnAjusteLoginsMaster').style.display = (isMasterGeral || isMasterLocal) ? 'flex' : 'none';
+        document.getElementById('ajusteSubLogins').innerText = isMasterGeral ? 'Master Geral' : 'Unidade atual';
         document.getElementById('modalAjustes').classList.add('aberto');
     }
     function fecharModalAjustes() { document.getElementById('modalAjustes').classList.remove('aberto'); }
-    function abrirModalUnidades() { renderizarListaUnidades(); document.getElementById('modalUnidades').classList.add('aberto'); }
+    function abrirModalUnidades() { if (!ehMasterGlobal(usuarioLogado)) return; renderizarListaUnidades(); document.getElementById('modalUnidades').classList.add('aberto'); }
     function fecharModalUnidades() { document.getElementById('modalUnidades').classList.remove('aberto'); }
     async function cadastrarUnidade() {
+        if (!ehMasterGlobal(usuarioLogado)) return;
         const nome = document.getElementById('novaUnidadeNomeInput').value.trim();
         if (!nome) return;
         const id = slugUnidadeId(nome);
@@ -989,58 +995,149 @@
     });
 
     function abrirModalFuncionarios() {
-        filtroFuncUnidade = "";
-        document.getElementById('btnFiltroFuncUnidade').innerText = '🏢 Filtro: Todas as unidades ▾';
+        if (!ehMasterGlobal(usuarioLogado) && !ehMasterUnidade(usuarioLogado)) return;
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const btnFiltro = document.getElementById('btnFiltroFuncUnidade');
+
+        if (isMasterGeral) {
+            filtroFuncUnidade = "";
+            btnFiltro.disabled = false;
+            btnFiltro.innerText = '🏢 Filtro: Todas as unidades ▾';
+        } else {
+            filtroFuncUnidade = usuarioLogado.unidadeId || unidadeAtivaId;
+            btnFiltro.disabled = true;
+            btnFiltro.innerText = `🏢 Unidade: ${obterNomeUnidade(filtroFuncUnidade)}`;
+        }
+
         renderizarListaFuncionarios();
         document.getElementById('modalFuncionarios').classList.add('aberto');
     }
     function fecharModalFuncionarios() { document.getElementById('modalFuncionarios').classList.remove('aberto'); }
+
     function abrirModalNovoPerfil() {
+        if (!ehMasterGlobal(usuarioLogado) && !ehMasterUnidade(usuarioLogado)) return;
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const unidadeAlvo = isMasterGeral ? (filtroFuncUnidade || unidadeAtivaId) : (usuarioLogado.unidadeId || unidadeAtivaId);
+        const btnUnidade = document.getElementById('btnFuncUnidadePopup');
+
         document.getElementById('funcEditId').value = '';
-        document.getElementById('funcUnidadeValor').value = unidadeAtivaId;
-        document.getElementById('lblFuncUnidadePopup').innerText = obterNomeUnidade(unidadeAtivaId);
+        document.getElementById('funcUnidadeValor').value = unidadeAlvo;
+        document.getElementById('lblFuncUnidadePopup').innerText = obterNomeUnidade(unidadeAlvo);
+        btnUnidade.disabled = !isMasterGeral;
         document.getElementById('funcLoginInput').value = '';
         document.getElementById('funcSenhaInput').value = '';
         document.getElementById('permFuncMaster').checked = false;
+        const st = document.getElementById('funcStatusMsg');
+        st.className = 'backup-status-msg';
+        st.innerText = '';
         document.getElementById('modalPerfilForm').classList.add('aberto');
     }
     function fecharModalPerfilForm() { document.getElementById('modalPerfilForm').classList.remove('aberto'); }
+
     function editarFuncionario(id) {
+        if (!ehMasterGlobal(usuarioLogado) && !ehMasterUnidade(usuarioLogado)) return;
         const f = funcionarios.find(x => x.id === id);
-        if (!f) return;
+        if (!f || ehPerfilMasterPrincipal(f)) return;
+
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const unidadePermitida = usuarioLogado.unidadeId || unidadeAtivaId;
+        if (!isMasterGeral && (f.unidadeId || UNIDADE_PADRAO_ID) !== unidadePermitida) return;
+
+        const btnUnidade = document.getElementById('btnFuncUnidadePopup');
         document.getElementById('funcEditId').value = f.id;
         document.getElementById('funcUnidadeValor').value = f.unidadeId || UNIDADE_PADRAO_ID;
         document.getElementById('lblFuncUnidadePopup').innerText = obterNomeUnidade(f.unidadeId || UNIDADE_PADRAO_ID);
+        btnUnidade.disabled = !isMasterGeral;
         document.getElementById('funcLoginInput').value = f.login;
         document.getElementById('funcSenhaInput').value = f.senha;
         document.getElementById('permFuncMaster').checked = f.role === 'master';
+        const st = document.getElementById('funcStatusMsg');
+        st.className = 'backup-status-msg';
+        st.innerText = '';
         document.getElementById('modalPerfilForm').classList.add('aberto');
     }
+
     async function salvarFuncionario() {
+        if (!ehMasterGlobal(usuarioLogado) && !ehMasterUnidade(usuarioLogado)) return;
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const unidadePermitida = usuarioLogado.unidadeId || unidadeAtivaId;
         const editId = document.getElementById('funcEditId').value;
+        const loginLimpo = document.getElementById('funcLoginInput').value.toUpperCase().trim();
+        const senhaLimpa = document.getElementById('funcSenhaInput').value.trim();
+        const st = document.getElementById('funcStatusMsg');
+
+        if (!loginLimpo || !senhaLimpa) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = 'Preencha login e senha.';
+            return;
+        }
+        if (normalizar(loginLimpo) === normalizar(MASTER_LOGIN_PADRAO)) {
+            st.className = 'backup-status-msg erro';
+            st.innerText = 'Não é permitido criar ou alterar o utilizador MASTER.';
+            return;
+        }
+
+        const unidadeEscolhida = isMasterGeral
+            ? (document.getElementById('funcUnidadeValor').value || UNIDADE_PADRAO_ID)
+            : unidadePermitida;
+
+        if (editId) {
+            const atual = funcionarios.find(x => x.id === editId);
+            if (!atual || ehPerfilMasterPrincipal(atual)) return;
+            if (!isMasterGeral && (atual.unidadeId || UNIDADE_PADRAO_ID) !== unidadePermitida) return;
+        }
+
         const payload = {
-            unidadeId: document.getElementById('funcUnidadeValor').value || UNIDADE_PADRAO_ID,
-            login: document.getElementById('funcLoginInput').value.toUpperCase().trim(),
-            senha: document.getElementById('funcSenhaInput').value.trim(),
+            unidadeId: unidadeEscolhida,
+            login: loginLimpo,
+            senha: senhaLimpa,
             ativo: true,
             role: document.getElementById('permFuncMaster').checked ? 'master' : 'operador'
         };
-        if (!payload.login || !payload.senha) return;
+
         if (editId) await funcionariosRef.child(editId).update(payload);
         else await funcionariosRef.push(payload);
         fecharModalPerfilForm();
     }
-    async function excluirFuncionario(id) { await funcionariosRef.child(id).remove(); renderizarListaFuncionarios(); }
+
+    async function excluirFuncionario(id) {
+        if (!ehMasterGlobal(usuarioLogado) && !ehMasterUnidade(usuarioLogado)) return;
+        const f = funcionarios.find(x => x.id === id);
+        if (!f || ehPerfilMasterPrincipal(f)) return;
+
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const unidadePermitida = usuarioLogado.unidadeId || unidadeAtivaId;
+        if (!isMasterGeral && (f.unidadeId || UNIDADE_PADRAO_ID) !== unidadePermitida) return;
+
+        await funcionariosRef.child(id).remove();
+        renderizarListaFuncionarios();
+    }
+
     function renderizarListaFuncionarios() {
-        const lista = funcionarios.filter(f => !ehPerfilMasterPrincipal(f) && (!filtroFuncUnidade || (f.unidadeId || UNIDADE_PADRAO_ID) === filtroFuncUnidade));
+        const isMasterGeral = ehMasterGlobal(usuarioLogado);
+        const unidadeEfetiva = isMasterGeral ? filtroFuncUnidade : (usuarioLogado.unidadeId || unidadeAtivaId);
+
+        const lista = funcionarios.filter(f => {
+            if (ehPerfilMasterPrincipal(f)) return false;
+            const uFunc = f.unidadeId || UNIDADE_PADRAO_ID;
+            return !unidadeEfetiva || uFunc === unidadeEfetiva;
+        });
+
         document.getElementById('funcQtdBadge').innerText = lista.length;
         document.getElementById('listaFuncionariosContainer').innerHTML = lista.map(f => `
             <div class="func-item-card">
-                <div class="func-item-info"><strong>${f.login} ${f.role === 'master' ? '👑' : ''}</strong><span>🏢 ${obterNomeUnidade(f.unidadeId)} · Senha: ${f.senha}</span></div>
-                <div class="item-actions"><button class="btn-sm btn-edit" onclick="editarFuncionario('${f.id}')">Editar</button><button class="btn-sm btn-del" onclick="excluirFuncionario('${f.id}')">Excluir</button></div>
+                <div class="func-item-info">
+                    <strong>${f.login} ${f.role === 'master' ? '👑' : ''}</strong>
+                    <span>🏢 ${obterNomeUnidade(f.unidadeId)} · Senha: ${f.senha}</span>
+                </div>
+                <div class="item-actions">
+                    <button class="btn-sm btn-edit" onclick="editarFuncionario('${f.id}')">Editar</button>
+                    <button class="btn-sm btn-del" onclick="excluirFuncionario('${f.id}')">Excluir</button>
+                </div>
             </div>
         `).join('');
     }
+
     function abrirModalQrDiario() {
         const hoje = obterDataHojeIso();
         const url = `${location.href.split('?')[0].replace(/[^/]+$/, '')}fila-motorista.html?unidade=${encodeURIComponent(unidadeAtivaId)}&dia=${hoje}`;
@@ -1052,7 +1149,7 @@
         document.getElementById('modalQrDiario').classList.add('aberto');
     }
     function fecharModalQrDiario() { document.getElementById('modalQrDiario').classList.remove('aberto'); }
-    function acaoBotaoInstalar() { alert('Use o menu do navegador para instalar na tela inicial.'); }
+    function acaoBotaoInstalar() { alert('Use o menu do navegador para instalar no ecrã inicial.'); }
 
     (function init() {
         const loginSalvo = localStorage.getItem(CHAVE_LOGIN_SALVO);
