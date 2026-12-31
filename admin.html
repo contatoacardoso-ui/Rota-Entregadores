@@ -2752,7 +2752,7 @@
         if (nomeEl) nomeEl.textContent = nomeMotorista;
         const operador = (item && item.emBipagemPor) || (usuarioLogado ? usuarioLogado.login : 'OPERADOR');
         const horaChamada = formatarHoraInclusao(item && item.emBipagemEm);
-        if (subEl) subEl.textContent = `Chamado por ${operador} às ${horaChamada}`;
+        if (subEl) subEl.textContent = `${operador} · ${horaChamada}`;
     }
 
     function sincronizarModalChamada() {
@@ -2915,7 +2915,7 @@
             html += `<div class="fila-section-title em-bipagem"><span>Em Bipagem (Aguardando Confirmação)</span><span>${emBipagem.length}</span></div>`;
             html += emBipagem.map(item => {
                 const horaChamada = formatarHoraInclusao(item.emBipagemEm);
-                const quemChamou = item.emBipagemPor ? `Chamado por ${item.emBipagemPor}` : 'Em chamada';
+                const quemChamou = item.emBipagemPor || 'OPERADOR';
                 const nomeMotorista = obterNomeMotoristaItem(item);
                 return `
                     <div class="fila-card em-bipagem">
@@ -2924,7 +2924,7 @@
                                 <span class="fila-pos">📦</span>
                                 <div class="fila-nome-wrap">
                                     <div class="fila-nome">${nomeMotorista}</div>
-                                    <div class="fila-em-bip-meta">⏳ ${quemChamou} às ${horaChamada}</div>
+                                    <div class="fila-em-bip-meta">⏳ ${quemChamou} · ${horaChamada}</div>
                                 </div>
                             </div>
                         </div>
