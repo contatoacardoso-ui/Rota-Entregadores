@@ -262,8 +262,36 @@
 
         #areaImpressaoQr { display: none; }
         @media print {
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             body > *:not(#areaImpressaoQr) { display: none !important; }
-            #areaImpressaoQr { display: flex !important; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 95vh; background: #ffffff; color: #0f172a; padding: 24px; text-align: center; }
+            #areaImpressaoQr {
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                width: 100%;
+                min-height: 95vh;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 24px;
+                text-align: center;
+            }
+            #areaImpressaoQr h2 { font-size: 1.5rem; margin-bottom: 4px; color: #0f172a !important; }
+            #areaImpressaoQr .sub { font-size: 1rem; font-weight: 600; color: #334155 !important; }
+            #qrContainerPrint {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                padding: 12px;
+                background: #ffffff !important;
+            }
+            #qrContainerPrint img,
+            #qrContainerPrint canvas {
+                display: block !important;
+                width: 240px !important;
+                height: 240px !important;
+            }
         }
 
         .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
@@ -1968,12 +1996,40 @@
     function abrirModalQrDiario() {
         if (!temPermissao('qr_diario')) return;
         const hoje = obterDataHojeIso();
+        const unidadeNome = obterNomeUnidade(unidadeAtivaId);
         const url = `${location.href.split('?')[0].replace(/[^/]+$/, '')}fila-motorista.html?unidade=${encodeURIComponent(unidadeAtivaId)}&dia=${hoje}`;
+
         document.getElementById('qrBadgeData').innerText = `📅 Hoje: ${hoje}`;
-        document.getElementById('qrUnidadeBadgeTexto').innerText = `🏢 ${obterNomeUnidade(unidadeAtivaId)}`;
+        document.getElementById('qrUnidadeBadgeTexto').innerText = `🏢 ${unidadeNome}`;
+        document.getElementById('qrPrintUnidadeLabel').innerText = unidadeNome;
+        document.getElementById('qrPrintDataLabel').innerText = `Válido apenas hoje: ${hoje}`;
+
         const box = document.getElementById('qrContainerModal');
+        const printBox = document.getElementById('qrContainerPrint');
         box.innerHTML = '';
-        if (typeof QRCode !== 'undefined') new QRCode(box, { text: url, width: 200, height: 200 });
+        printBox.innerHTML = '';
+
+        if (typeof QRCode !== 'undefined') {
+            new QRCode(box, { text: url, width: 200, height: 200 });
+            setTimeout(() => {
+                const canvas = box.querySelector('canvas');
+                const img = box.querySelector('img');
+                if (canvas) {
+                    const printImg = document.createElement('img');
+                    printImg.src = canvas.toDataURL('image/png');
+                    printImg.alt = 'QR Code da Fila';
+                    printImg.style.width = '240px';
+                    printImg.style.height = '240px';
+                    printBox.appendChild(printImg);
+                } else if (img) {
+                    const clone = img.cloneNode(true);
+                    clone.style.width = '240px';
+                    clone.style.height = '240px';
+                    printBox.appendChild(clone);
+                }
+            }, 50);
+        }
+
         document.getElementById('modalQrDiario').classList.add('aberto');
     }
     function fecharModalQrDiario() { document.getElementById('modalQrDiario').classList.remove('aberto'); }
